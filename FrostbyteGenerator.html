@@ -286,6 +286,14 @@
             z-index: 1000;
         }
 
+        .visual-history-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 10px 20px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
         .modal {
             display: none;
             position: fixed;
@@ -398,6 +406,7 @@
             width: 60px;
             height: 30px;
             background: #ccc;
+            border: 0;
             border-radius: 30px;
             cursor: pointer;
             transition: background 0.3s;
@@ -493,6 +502,11 @@
             </button>
         </div>
 
+        <div class="visual-history-bar" role="group" aria-label="Visual edit history">
+            <button type="button" class="btn btn-secondary" id="undo-visual" onclick="stepVisualHistory(-1)" disabled>Undo visual edit</button>
+            <button type="button" class="btn btn-secondary" id="redo-visual" onclick="stepVisualHistory(1)" disabled>Redo visual edit</button>
+        </div>
+
         <!-- General Settings Tab -->
         <div id="general-tab" class="tab-content active">
             <div class="section">
@@ -580,10 +594,9 @@
                         <li><strong>Modal Input:</strong> Buttons marked with <i class="fas fa-edit" style="color: #ffc107;"></i> require user input</li>
                     </ul>
                 </div>
-                <button class="btn btn-success" onclick="addNewButton()">
+                <button class="btn btn-success" id="add-workflow-button" onclick="addNewButton()">
                     <i class="fas fa-plus"></i> Add New Button
                 </button>
-                <button type="button" class="btn btn-secondary" id="undo-button-deletion" onclick="undoButtonDeletion()" disabled>Undo last button deletion</button>
                 
                 <!-- Controls Bar -->
                 <div id="buttons-controls" style="margin-top: 20px; padding: 15px; background: white; border-radius: 8px; border: 1px solid #dee2e6; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between;">
@@ -614,37 +627,12 @@
         <div id="notes-tab" class="tab-content">
             <div class="section">
                 <h2>Notes Copy Format</h2>
-                <div class="info-box">
-                    <strong>Available Variables:</strong><br>
-                    <code>{techName}</code> - Technician Name<br>
-                    <code>{selectedSystem}</code> - Selected EMS System<br>
-                    <code>{storeNumber}</code> - Store Number<br>
-                    <code>{workOrder}</code> - Work Order<br>
-                    <code>{notes}</code> - Notes Content<br>
-                </div>
-                <div class="form-group">
-                    <label>Format Template</label>
-                    <textarea id="notes-format" placeholder="e.g., {techName} | {selectedSystem} | {storeNumber} | WO: {workOrder}{notes ? ' - ' + notes : ''}"></textarea>
-                </div>
-                <div class="form-group">
-                    <label>Separator</label>
-                    <input type="text" id="notes-separator" value=" | " placeholder="e.g., ' | '">
-                </div>
-            </div>
-
-            <div class="section">
-                <h2>Auto-formatting Rules</h2>
-                <div class="form-group checkbox-group">
-                    <input type="checkbox" id="auto-capitalize" checked>
-                    <label>Auto-capitalize first letter of notes</label>
-                </div>
-                <div class="form-group checkbox-group">
-                    <input type="checkbox" id="auto-period" checked>
-                    <label>Auto-add period at end if missing</label>
-                </div>
-                <div class="form-group checkbox-group">
-                    <input type="checkbox" id="trim-whitespace" checked>
-                    <label>Trim extra whitespace</label>
+                <p id="notes-format-status">Load the current Frostbyte template to edit how notes are copied.</p>
+                <div id="clipboard-format" hidden>
+                    <p>These options apply to Copy Notes, not individual quick buttons or saved notes.</p>
+                    <div id="clipboard-settings-fields"></div>
+                    <h3>Sample copied note</h3>
+                    <pre id="clipboard-format-sample" aria-live="polite" style="white-space: pre-wrap;"></pre>
                 </div>
             </div>
         </div>
@@ -664,11 +652,13 @@
                 </div>
                 <fieldset id="rule-scenario" class="form-group" hidden>
                     <legend>Preview a scenario</legend>
-                    <p>See what each rule would do. This does not run Frostbyte or change your export. Another rule or an app restriction can still hide a target.</p>
+                    <p>See what each rule would do, or check how the rules work together on the current layout. This does not run Frostbyte or change your export.</p>
                     <label for="rule-scenario-system">Selected EMS</label>
                     <select id="rule-scenario-system" onchange="renderRuleScenario()"></select>
                     <label><input type="checkbox" id="rule-scenario-rack" onchange="renderRuleScenario()"> A rack is selected</label>
                     <ul id="rule-scenario-results" aria-live="polite"></ul>
+                    <button type="button" class="btn btn-secondary" id="preview-combined-rules" onclick="generateFrostbyte('rule-scenario')">Check combined rules</button>
+                    <ul id="combined-rule-results" aria-live="polite"></ul>
                 </fieldset>
             </div>
         </div>
@@ -682,6 +672,13 @@
                 </div>
                 <label for="modal-search">Find a prompt</label>
                 <input id="modal-search" type="search" placeholder="e.g. RTU Setpoint" oninput="loadModals()">
+                <fieldset id="rtu-preview" class="form-group" hidden>
+                    <legend>Rehearse RTU Setpoint</legend>
+                    <p>Try the five questions with sample answers. Nothing is saved or copied.</p>
+                    <button type="button" id="start-rtu-preview" class="btn btn-secondary" onclick="startRtuPreview()">Start RTU rehearsal</button>
+                    <div id="rtu-preview-step"></div>
+                    <p id="rtu-preview-result" aria-live="polite" style="white-space: pre-wrap;"></p>
+                </fieldset>
                 <button id="add-legacy-modal" class="btn btn-success" onclick="addNewModal()" hidden>
                     <i class="fas fa-plus"></i> Add New Modal
                 </button>
@@ -698,9 +695,10 @@
                 <div class="info-box">
                     <strong>Info:</strong> Manage DAE templates that populate the DAE text area when selected.
                 </div>
-                <button class="btn btn-success" onclick="addNewDAE()">
+                <button type="button" class="btn btn-success" id="add-dae-template" onclick="editDAETemplate()" disabled>
                     <i class="fas fa-plus"></i> Add New DAE Template
                 </button>
+                <p id="dae-editor-help">Load a compatible template to edit DAE templates.</p>
                 <div id="dae-list" class="dae-list" style="margin-top: 20px;">
                     <!-- DAE templates will be loaded here -->
                 </div>
@@ -710,33 +708,17 @@
         <!-- Features Tab -->
         <div id="features-tab" class="tab-content">
             <div class="section">
-                <h2>Feature Toggles</h2>
+                <h2>Feature Visibility</h2>
                 <div class="info-box">
-                    <strong>Info:</strong> Visual output supports the War Room and Email Processor toggles. Use the full-source editor to change other features.
+                    Hiding these sections does not turn off background behavior. To change the dead-air timer and microphone, use General Settings.
                 </div>
                 
-                <div class="feature-toggle" id="feature-dead-air">
-                    <div>
-                        <strong>Dead Air Timer</strong>
-                        <p style="color: #6c757d; font-size: 14px;">Track dead air time during calls</p>
-                    </div>
-                    <div class="toggle-switch active" onclick="toggleFeature('dead-air')"></div>
-                </div>
-
-                <div class="feature-toggle" id="feature-infractions">
-                    <div>
-                        <strong>Infraction Tracker</strong>
-                        <p style="color: #6c757d; font-size: 14px;">Track and display infractions</p>
-                    </div>
-                    <div class="toggle-switch active" onclick="toggleFeature('infractions')"></div>
-                </div>
-
                 <div class="feature-toggle" id="feature-war-room">
                     <div>
                         <strong>War Room Check</strong>
                         <p style="color: #6c757d; font-size: 14px;">War Room verification system</p>
                     </div>
-                    <div class="toggle-switch active" onclick="toggleFeature('war-room')"></div>
+                    <button type="button" class="toggle-switch active" aria-label="Show War Room" aria-pressed="true" onclick="toggleFeature('warRoom')"></button>
                 </div>
 
                 <div class="feature-toggle" id="feature-email-processor">
@@ -744,39 +726,7 @@
                         <strong>Email Processor</strong>
                         <p style="color: #6c757d; font-size: 14px;">Process and analyze emails</p>
                     </div>
-                    <div class="toggle-switch active" onclick="toggleFeature('email-processor')"></div>
-                </div>
-
-                <div class="feature-toggle" id="feature-qa-checklist">
-                    <div>
-                        <strong>QA Checklist</strong>
-                        <p style="color: #6c757d; font-size: 14px;">Quality assurance checklist</p>
-                    </div>
-                    <div class="toggle-switch active" onclick="toggleFeature('qa-checklist')"></div>
-                </div>
-
-                <div class="feature-toggle" id="feature-history">
-                    <div>
-                        <strong>Notes History</strong>
-                        <p style="color: #6c757d; font-size: 14px;">Save and restore previous notes</p>
-                    </div>
-                    <div class="toggle-switch active" onclick="toggleFeature('history')"></div>
-                </div>
-
-                <div class="feature-toggle" id="feature-tag-recommendations">
-                    <div>
-                        <strong>Tag Recommendations</strong>
-                        <p style="color: #6c757d; font-size: 14px;">AI-powered tag suggestions</p>
-                    </div>
-                    <div class="toggle-switch active" onclick="toggleFeature('tag-recommendations')"></div>
-                </div>
-
-                <div class="feature-toggle" id="feature-database">
-                    <div>
-                        <strong>Database Storage</strong>
-                        <p style="color: #6c757d; font-size: 14px;">IndexedDB storage system</p>
-                    </div>
-                    <div class="toggle-switch active" onclick="toggleFeature('database')"></div>
+                    <button type="button" class="toggle-switch active" aria-label="Show Email Processor" aria-pressed="true" onclick="toggleFeature('emailProcessor')"></button>
                 </div>
             </div>
         </div>
@@ -865,13 +815,14 @@
     </div>
 
     <!-- Button Editor Modal -->
-    <div id="button-modal" class="modal">
+    <div id="button-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="button-modal-title"
+        onkeydown="handleEditorDialogKey(event, closeButtonEditor)">
         <div class="modal-content">
             <div class="modal-header">
                 <h2 id="button-modal-title">Edit Button</h2>
             </div>
             <div class="form-group">
-                <label>Button Label</label>
+                <label for="button-label">Button Label</label>
                 <input type="text" id="button-label" placeholder="e.g., Forced Note">
             </div>
             <div class="form-group">
@@ -885,7 +836,7 @@
             <div class="form-group" id="button-prompt-fields" hidden>
                 <div id="button-prompt-steps"></div>
                 <button type="button" class="btn btn-secondary btn-small" id="button-add-prompt" onclick="addButtonPromptStep()">Add another prompt</button>
-                <small>The note is added only after every prompt has an answer.</small>
+                <small id="button-prompt-help">Completion steps run only after every prompt has an answer.</small>
             </div>
             <fieldset class="form-group" id="button-action-options" hidden>
                 <legend>When to run and what happens after</legend>
@@ -899,19 +850,27 @@
                         <option value="hide">Hide the button until requirements are met</option>
                     </select>
                 </div>
-                <label for="button-action-tag">Tag after adding the note</label>
-                <select id="button-action-tag"></select>
-                <div id="button-copy-note-option" hidden>
-                    <label><input type="checkbox" id="button-copy-note"> Also copy the new note to the clipboard</label>
+                <div id="legacy-completion-fields">
+                    <label for="button-action-tag">Tag after adding the note</label>
+                    <select id="button-action-tag"></select>
+                    <div id="button-copy-note-option" hidden>
+                        <label><input type="checkbox" id="button-copy-note"> Also copy the new note to the clipboard</label>
+                    </div>
                 </div>
+            </fieldset>
+            <fieldset class="form-group" id="button-completion-fields" hidden>
+                <legend>Completion steps</legend>
+                <p>Choose what happens in order after all answers are collected. You can also run these steps without prompts.</p>
+                <div id="button-completion-steps"></div>
+                <button type="button" class="btn btn-secondary btn-small" id="button-add-completion" onclick="addButtonCompletionStep()">Add completion step</button>
             </fieldset>
             <div class="form-group">
                 <label for="button-note-text">Note wording</label>
                 <textarea id="button-note-text" placeholder="e.g., Checked controller communications." oninput="renderPowerCyclePreview()"></textarea>
             </div>
             <fieldset class="form-group" id="button-prompt-preview" hidden>
-                <legend>Rehearse this prompt sequence</legend>
-                <p>Use sample answers and a sample EMS and rack state. No note or tag is saved. Separate Display Rules do not run here.</p>
+                <legend>Rehearse this workflow</legend>
+                <p>Use sample answers and a sample EMS and rack state. Nothing is saved or copied. Separate Display Rules do not run here.</p>
                 <label for="prompt-preview-ems">Sample selected EMS</label>
                 <select id="prompt-preview-ems"></select>
                 <label><input type="checkbox" id="prompt-preview-rack"> A sample rack is selected</label>
@@ -936,7 +895,7 @@
                 </select>
             </div>
             <div class="form-group">
-                <label>Sub-Category (Optional)</label>
+                <label for="button-subcategory">Sub-Category (Optional)</label>
                 <select id="button-subcategory" onchange="handleSubCategoryChange()">
                     <option value="">None</option>
                     <option value="All">All (HVAC, Lighting, Refrigeration)</option>
@@ -950,7 +909,7 @@
                 </small>
             </div>
             <div class="form-group">
-                <label>Button Style</label>
+                <label for="button-style">Button Style</label>
                 <select id="button-style">
                     <option value="quick-note-btn">Default (Blue)</option>
                     <option value="success-quick">Success (Green)</option>
@@ -961,7 +920,7 @@
                 </select>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="closeModal('button-modal')">Cancel</button>
+                <button class="btn btn-secondary" onclick="closeButtonEditor()">Cancel</button>
                 <button class="btn btn-primary" onclick="saveButton()">Save Button</button>
             </div>
         </div>
@@ -1011,6 +970,26 @@
         </div>
     </div>
 
+    <div id="dae-editor" class="modal" role="dialog" aria-modal="true" aria-labelledby="dae-editor-title"
+        onkeydown="handleEditorDialogKey(event, closeDAEEditor)">
+        <form class="modal-content" onsubmit="saveDAETemplate(event)">
+            <h2 id="dae-editor-title">DAE Template</h2>
+            <div class="form-group">
+                <label for="dae-template-name">Template name</label>
+                <input id="dae-template-name" required>
+            </div>
+            <div class="form-group">
+                <label for="dae-template-content">Text to insert</label>
+                <textarea id="dae-template-content" rows="6" required></textarea>
+            </div>
+            <p id="dae-editor-error" aria-live="assertive"></p>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeDAEEditor()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save template</button>
+            </div>
+        </form>
+    </div>
+
     <script>
         // Configuration object to store all settings
         let config = {
@@ -1031,25 +1010,12 @@
             description: 'Upstream Digital Assets Notes Application',
             buttons: [],
             categoryOrder: [],
-            notesFormat: {
-                template: '{techName} | {selectedSystem} | {storeNumber} | WO: {workOrder}{notes ? \' - \' + notes : \'\'}',
-                separator: ' | ',
-                autoCapitalize: true,
-                autoPeriod: true,
-                trimWhitespace: true
-            },
             displayRules: [],
             modals: [],
             daeTemplates: {},
             features: {
-                deadAir: true,
-                infractions: true,
                 warRoom: true,
-                emailProcessor: true,
-                qaChecklist: true,
-                history: true,
-                tagRecommendations: true,
-                database: true
+                emailProcessor: true
             },
             advanced: {
                 autosaveInterval: 30,
@@ -1059,10 +1025,15 @@
         };
 
         let currentEditingButton = null;
+        let buttonEditorTrigger;
         let currentEditingRule = null;
+        let currentDAETemplate = null;
+        let daeEditorTrigger;
         let frostbyteTemplate = null; // Store the loaded Frostbyte.html content
         let originalVisualState;
-        let lastButtonDeletion;
+        const visualHistory = [];
+        let visualHistoryIndex = -1;
+        const VISUAL_HISTORY_LIMIT = 50;
         let originalOtherVisualState;
         let originalQaText;
         let originalButtonGroups;
@@ -1072,7 +1043,12 @@
         const VISUAL_DRAFT_KEY = 'frostbyte-generator-visual-draft-v1';
         let visualDraftTimer;
         let lastDraftState;
+        let draftSavedSinceLoad = false;
         const APP_SETTINGS_PATTERN = /(<script type="application\/json" id="frostbyte-settings">)[\s\S]*?(<\/script>)/;
+        const FEATURE_VISIBILITY = {
+            warRoom: { editor: 'war-room', target: 'war-room' },
+            emailProcessor: { editor: 'email-processor', target: 'email-processing' },
+        };
 
         // Initialize the application
         function init() {
@@ -1083,6 +1059,9 @@
             setupFileUpload();
             loadCategoriesTab();
             refreshVisualDraftControls();
+            document.addEventListener('change', ({ target }) => {
+                if (target instanceof Element && (target.id === 'tag-keywords' || isTrackedVisualField(target))) recordVisualEdit();
+            });
         }
 
         // Setup file upload handler
@@ -1158,8 +1137,9 @@
                     originalOtherVisualState = null;
                     document.getElementById('reset-visual-project').disabled = true;
                     document.getElementById('auto-save-visual-draft').disabled = true;
-                    lastButtonDeletion = undefined;
-                    document.getElementById('undo-button-deletion').disabled = true;
+                    visualHistory.length = 0;
+                    visualHistoryIndex = -1;
+                    refreshHistoryControls();
                     document.getElementById('visual-review-results').replaceChildren();
                     source.defaultValue = frostbyteTemplate;
                     source.value = frostbyteTemplate;
@@ -1175,7 +1155,9 @@
                     loadTagEditor();
                     originalVisualState = visualState();
                     originalOtherVisualState = visualState({ includeAppSettings: false });
+                    recordVisualEdit();
                     lastDraftState = undefined;
+                    draftSavedSinceLoad = false;
                     document.getElementById('reset-visual-project').disabled = false;
                     document.getElementById('auto-save-visual-draft').disabled = false;
                     
@@ -1264,17 +1246,18 @@
                 originalQaText = (config.qaChecklist || []).join('\n');
                 document.getElementById('qa-items').value = originalQaText;
 
-                for (const [feature, key, id] of [['email-processor', 'emailProcessor', 'email-processing'], ['war-room', 'warRoom', 'war-room']]) {
-                    const hidden = frostbyteTemplate.includes(`/* generator: hide ${id} */`) ||
-                        new RegExp(`<div id="${id}"[^>]*style="display:\\s*none`).test(frostbyteTemplate);
+                for (const [key, { target }] of Object.entries(FEATURE_VISIBILITY)) {
+                    const hidden = frostbyteTemplate.includes(`/* generator: hide ${target} */`) ||
+                        new RegExp(`<div id="${target}"[^>]*style="display:\\s*none`).test(frostbyteTemplate);
                     config.features[key] = !hidden;
-                    document.querySelector(`#feature-${feature} .toggle-switch`).classList.toggle('active', !hidden);
                 }
+                renderFeatureVisibility();
 
                 // Extract APP_CONFIG
                 const tagKeywordsField = document.getElementById('tags-json');
                 tagKeywordsField.value = '';
                 config.appConfig = null;
+                config.daeTemplates = {};
                 const appConfigMatch = frostbyteTemplate.match(/const APP_CONFIG = (\{[\s\S]*?\});/);
                 if (appConfigMatch) {
                     try {
@@ -1283,7 +1266,7 @@
                         
                         // Extract DAE Templates
                         if (appConfig.DAE_TEMPLATES) {
-                            config.daeTemplates = appConfig.DAE_TEMPLATES;
+                            config.daeTemplates = { ...appConfig.DAE_TEMPLATES };
                             console.log(`✅ Parsed ${Object.keys(config.daeTemplates).length} DAE templates from APP_CONFIG`);
                         }
 
@@ -1296,7 +1279,7 @@
                 }
 
                 // Extract DAE templates (Legacy fallback)
-                if (!config.daeTemplates || Object.keys(config.daeTemplates).length === 0) {
+                if (!Object.hasOwn(config.appConfig || {}, 'DAE_TEMPLATES')) {
                     const daeMatch = frostbyteTemplate.match(/const DAE_TEMPLATES = \{([^}]+(?:\}[^}]*)*)\};/s);
                     if (daeMatch) {
                         try {
@@ -1312,12 +1295,6 @@
                             console.warn('Could not parse DAE templates:', e);
                         }
                     }
-                }
-
-                // Extract notes format
-                const formatMatch = frostbyteTemplate.match(/\$\{techName\}[^`]+\$\{workOrder\}[^`]*`;/);
-                if (formatMatch) {
-                    document.getElementById('notes-format').value = formatMatch[0];
                 }
 
                 loadAppSettingsCatalog();
@@ -1355,14 +1332,18 @@
                 for (const button of config.buttons) {
                     if (!button.noteActionId) continue;
                     const action = appSettingsCatalog?.noteActions?.[button.noteActionId];
-                    const steps = action?.steps ?? [{ promptId: action?.promptId, token: 'answer' }];
-                    const error = validatePromptSteps(steps, action?.noteText) || validatePromptActionOptions(action);
+                    if (!action) throw new Error(`${button.label}: This note button is missing its configuration.`);
+                    const steps = action.steps ?? [{ promptId: action.promptId, token: 'answer' }];
+                    const options = supportsOrderedCompletion()
+                        ? { ...action, completion: action.completion === undefined ? legacyCompletion(action) : action.completion }
+                        : action;
+                    const error = validateNoteWorkflow(steps, action.noteText, options);
                     if (error) throw new Error(`${button.label}: ${error}`);
-                    Object.assign(button, { promptSteps: steps, noteText: action.noteText,
+                    Object.assign(button, { promptSteps: steps, noteText: action.noteText ?? '',
                         system: action.system, requiresRack: action.requiresRack, tag: action.tag,
-                        hideWhenUnavailable: action.hideWhenUnavailable,
+                        hideWhenUnavailable: action.hideWhenUnavailable, completion: options.completion,
                         copyNote: action.copyNote,
-                        functionName: 'promptNote', requiresModal: true });
+                        functionName: 'promptNote', requiresModal: steps.length > 0 });
                 }
                 console.log('✅ Configuration parsed from Frostbyte.html');
             } catch (error) {
@@ -1780,6 +1761,7 @@
             config.categoryOrder[newIndex] = temp;
             
             loadCategoriesTab();
+            recordVisualEdit();
         }
 
         // Switch between tabs
@@ -2026,7 +2008,8 @@
                 };
                 card.querySelector('.actions').append(duplicate);
             }
-            card.querySelector('[data-card-action]').textContent = button.noteActionId ? 'Ask for input, then add a note' :
+            card.querySelector('[data-card-action]').textContent = button.noteActionId ?
+                (supportsOrderedCompletion() ? 'Note workflow' : 'Ask for input, then add a note') :
                 button.functionName === 'addQuickNote' && !button.requiresModal && !button.onclick?.includes('showPingButtons') ?
                 'Add a note' : 'Built-in action';
             if (button.noteText) card.querySelector('[data-card-note]').textContent =
@@ -2095,6 +2078,7 @@
                 config.buttons[targetIndex] = temp;
 
                 loadButtons();
+                recordVisualEdit();
                 
                 // Show notification
                 showNotification('✓ Button reordered successfully!', 'success');
@@ -2172,6 +2156,7 @@
             config.buttons[newIndex] = temp;
 
             loadButtons();
+            recordVisualEdit();
         }
 
         // Helper to get available systems from buttons
@@ -2306,6 +2291,7 @@
             config.displayRules = rules;
             closeModal('rule-modal');
             loadRules();
+            recordVisualEdit();
         }
 
         function validateDisplayRules(rules, buttons = config.buttons) {
@@ -2371,6 +2357,7 @@
                         if (!confirm(`Delete the display rule for ${label}?`)) return;
                         config.displayRules.splice(index, 1);
                         loadRules();
+                        recordVisualEdit();
                     };
                     return button;
                 });
@@ -2392,14 +2379,9 @@
             const labels = getDisplayRuleLabels();
             const results = document.getElementById('rule-scenario-results');
             results.replaceChildren();
+            document.getElementById('combined-rule-results').replaceChildren();
             for (const rule of config.displayRules) {
-                const conditions = [];
-                if (rule.systems?.length) {
-                    conditions.push(rule.systems.some(name => canonicalEmsName(name) === selectedSystem));
-                }
-                if (rule.requiresRack) conditions.push(rackSelected);
-                const matches = rule.match === 'any' ? conditions.some(Boolean) : conditions.every(Boolean);
-                const restricted = rule.action === 'show' || rule.action === 'enable' ? !matches : matches;
+                const { matches, restricted } = evaluateDisplayRule(rule, selectedSystem, rackSelected);
                 const effect = isButtonEnablement(rule.action)
                     ? (restricted ? 'Clicks blocked by this rule' : 'Clicks not blocked by this rule')
                     : (restricted ? 'Hidden by this rule' : 'Not hidden by this rule');
@@ -2414,12 +2396,76 @@
             }
         }
 
+        function evaluateDisplayRule(rule, system, rackSelected) {
+            const conditions = [];
+            if (rule.systems?.length) conditions.push(rule.systems.some(name => canonicalEmsName(name) === system));
+            if (rule.requiresRack) conditions.push(rackSelected);
+            const matches = rule.match === 'any' ? conditions.some(Boolean) : conditions.every(Boolean);
+            return { matches, restricted: rule.action === 'show' || rule.action === 'enable' ? !matches : matches };
+        }
+
+        function renderCombinedRuleScenario(html) {
+            const results = document.getElementById('combined-rule-results');
+            const layout = document.createElement('template');
+            layout.innerHTML = html;
+            const system = canonicalEmsName(document.getElementById('rule-scenario-system').value);
+            const rackSelected = document.getElementById('rule-scenario-rack').checked;
+            const labels = getDisplayRuleLabels();
+            const targets = appSettingsCatalog.displayRules.targets;
+            const outcomes = new Map();
+            const buttons = [...layout.content.querySelectorAll('#quick-notes button[data-display-rule-id]')];
+            for (const rule of config.displayRules) {
+                const elements = rule.target.startsWith('button:')
+                    ? buttons.filter(button => `button:${button.dataset.displayRuleId}` === rule.target)
+                    : layout.content.querySelectorAll(targets[rule.target].selector);
+                const { restricted } = evaluateDisplayRule(rule, system, rackSelected);
+                for (const element of elements) {
+                    const outcome = outcomes.get(element) || { name: labels.get(rule.target), hidden: false, blocked: false };
+                    if (rule.target.startsWith('button:')) outcome.name = labels.get(rule.target);
+                    else if (!element.dataset.displayRuleId && element.matches('button')) {
+                        outcome.name = `${element.textContent.trim()} (${labels.get(rule.target)})`;
+                    }
+                    if (isButtonEnablement(rule.action)) outcome.blocked ||= restricted;
+                    else outcome.hidden ||= restricted;
+                    outcomes.set(element, outcome);
+                }
+            }
+            const report = text => {
+                const row = document.createElement('li');
+                row.textContent = text;
+                return row;
+            };
+            const rows = [];
+            for (const [element, outcome] of outcomes) {
+                const action = appSettingsCatalog.noteActions && config.buttons.find(button =>
+                    button.noteActionId && button.noteActionId === element.dataset.noteActionId);
+                const missingRequirement = action && ((action.system && canonicalEmsName(action.system) !== system) ||
+                    (action.requiresRack && !rackSelected));
+                const unavailable = missingRequirement ||
+                    (action?.completion && !matchingCompletionSteps(action.completion, rackSelected).length);
+                let hidden = outcome.hidden || (missingRequirement && action.hideWhenUnavailable);
+                for (let parent = element.parentElement; parent && !hidden; parent = parent.parentElement) {
+                    hidden = outcomes.get(parent)?.hidden;
+                }
+                const effect = hidden ? 'Hidden' : outcome.blocked || element.matches(':disabled') || unavailable ?
+                    'Not hidden, but unavailable' : 'Not restricted';
+                rows.push(report(`${outcome.name}: ${effect}.`));
+            }
+            results.replaceChildren(...(rows.length ? [
+                report('Combined result for matched targets. Includes configured prompt requirements, but not all built-in restrictions or tab and accordion state.'),
+                ...rows,
+            ] : [report('No rule targets found in the current layout.')]));
+        }
+
         // Load modals
         function loadModals() {
             const modalsList = document.getElementById('modals-list');
             if (!modalsList) return;
             document.getElementById('add-legacy-modal').hidden = !frostbyteTemplate ||
                 !/const MODAL_REGISTRY = \{/.test(frostbyteTemplate);
+            document.getElementById('rtu-preview').hidden = !appSettingsCatalog?.rtuSetpointWorkflow;
+            document.getElementById('rtu-preview-step').replaceChildren();
+            document.getElementById('rtu-preview-result').textContent = '';
             const search = document.getElementById('modal-search').value.trim().toLowerCase();
             
             modalsList.innerHTML = '';
@@ -2493,6 +2539,7 @@
             });
             
             loadModals();
+            recordVisualEdit();
         }
 
         function deleteModal(index) {
@@ -2503,19 +2550,27 @@
             if (confirm('Are you sure you want to delete this modal?')) {
                 config.modals.splice(index, 1);
                 loadModals();
+                recordVisualEdit();
             }
         }
 
         function updateModal(index, field, value) {
             config.modals[index][field] = value;
+            recordVisualEdit();
         }
 
         // Load DAE templates
         function loadDAETemplates() {
             const list = document.getElementById('dae-list');
-            list.innerHTML = '';
+            list.replaceChildren();
+            const editable = Object.hasOwn(config.appConfig || {}, 'DAE_TEMPLATES') && originalDaeLabels?.size > 0;
+            document.getElementById('add-dae-template').disabled = !editable;
+            document.getElementById('dae-editor-help').textContent = editable ?
+                'Use Move up, Move down, or drag rows to change the dropdown order.' :
+                'Load a compatible template to edit DAE templates.';
+            const entries = Object.entries(config.daeTemplates);
             
-            Object.entries(config.daeTemplates).forEach(([key, value], index) => {
+            entries.forEach(([key, value], index) => {
                 const item = document.createElement('div');
                 item.className = 'dae-item';
                 item.style.display = 'flex';
@@ -2526,23 +2581,36 @@
                 item.style.border = '2px solid #dee2e6';
                 item.style.position = 'relative';
                 item.style.cursor = 'pointer';
-                item.draggable = true;
+                item.draggable = editable;
                 item.dataset.index = index;
                 
                 item.innerHTML = `
                     <div>
-                        <h4 style="margin: 0; font-size: 16px; color: #495057;">${key}</h4>
-                        <p style="margin: 5px 0 0 0; font-size: 14px; color: #666;">${value.replace(/`/g, '').trim()}</p>
+                        <h4 style="margin: 0; font-size: 16px; color: #495057;"></h4>
+                        <p style="margin: 5px 0 0 0; font-size: 14px; color: #666; white-space: pre-wrap;"></p>
                     </div>
-                    <div style="display: flex; gap: 5px;">
-                        <button class="btn btn-secondary btn-small" onclick="event.stopPropagation(); editDAETemplate('${key}')" title="Edit Template">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                        <button class="btn btn-danger btn-small" onclick="event.stopPropagation(); deleteDAETemplate('${key}')" title="Delete Template">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </div>
+                    <div class="dae-item-controls" style="display: flex; gap: 5px;"></div>
                 `;
+                item.querySelector('h4').textContent = key;
+                item.querySelector('p').textContent = value;
+                if (editable) {
+                    const controls = item.querySelector('.dae-item-controls');
+                    for (const [label, action, disabled] of [
+                        ['Move up', () => moveDAETemplate(index, index - 1, 'Move up'), index === 0],
+                        ['Move down', () => moveDAETemplate(index, index + 1, 'Move down'), index === entries.length - 1],
+                        ['Edit', () => editDAETemplate(key), false],
+                        ['Delete', () => deleteDAETemplate(key), false],
+                    ]) {
+                        const button = document.createElement('button');
+                        button.type = 'button';
+                        button.className = `btn btn-small ${label === 'Delete' ? 'btn-danger' : 'btn-secondary'}`;
+                        button.textContent = label;
+                        button.setAttribute('aria-label', `${label} ${key}`);
+                        button.disabled = disabled;
+                        button.onclick = action;
+                        controls.append(button);
+                    }
+                }
                 
                 // Drag and drop events for DAE items
                 item.addEventListener('dragstart', handleDAEDragStart);
@@ -2579,25 +2647,29 @@
             e.preventDefault();
             this.classList.remove('drag-over');
 
-            if (draggedDAEElement !== this) {
-                const draggedIndex = parseInt(draggedDAEElement.dataset.index);
-                const targetIndex = parseInt(this.dataset.index);
-
-                // Swap DAE templates in config
-                const temp = config.daeTemplates[Object.keys(config.daeTemplates)[draggedIndex]];
-                config.daeTemplates[Object.keys(config.daeTemplates)[draggedIndex]] = config.daeTemplates[Object.keys(config.daeTemplates)[targetIndex]];
-                config.daeTemplates[Object.keys(config.daeTemplates)[targetIndex]] = temp;
-
-                loadDAETemplates();
-                
-                // Show notification
-                showNotification('✓ DAE template reordered successfully!', 'success');
+            if (draggedDAEElement && draggedDAEElement !== this) {
+                moveDAETemplate(Number(draggedDAEElement.dataset.index), Number(this.dataset.index));
+                draggedDAEElement = null;
             }
         }
 
         function handleDAEDragEnd(e) {
             this.classList.remove('dragging');
             draggedDAEElement = null;
+        }
+
+        function moveDAETemplate(from, to, focusAction) {
+            const entries = Object.entries(config.daeTemplates);
+            if (!entries[from] || !entries[to] || from === to) return;
+            entries.splice(to, 0, entries.splice(from, 1)[0]);
+            config.daeTemplates = Object.fromEntries(entries);
+            loadDAETemplates();
+            recordVisualEdit();
+            if (focusAction) {
+                const buttons = document.querySelectorAll(`#dae-list [data-index="${to}"] button`);
+                ([...buttons].find(button => button.textContent === focusAction && !button.disabled) || buttons[2])?.focus();
+            }
+            showNotification('DAE template reordered.');
         }
 
         function populateButtonCategories(selected) {
@@ -2614,19 +2686,39 @@
         }
 
         function supportsMultiplePrompts() {
-            return [2, 3, 4, 5].includes(appSettingsCatalog?.noteActionVersion);
+            return [2, 3, 4, 5, 6].includes(appSettingsCatalog?.noteActionVersion);
         }
 
         function supportsPromptActionOptions() {
-            return [3, 4, 5].includes(appSettingsCatalog?.noteActionVersion);
+            return [3, 4, 5, 6].includes(appSettingsCatalog?.noteActionVersion);
         }
 
         function supportsPromptActionVisibility() {
-            return [4, 5].includes(appSettingsCatalog?.noteActionVersion);
+            return [4, 5, 6].includes(appSettingsCatalog?.noteActionVersion);
         }
 
         function supportsPromptActionCopy() {
             return appSettingsCatalog?.noteActionVersion === 5;
+        }
+
+        function supportsOrderedCompletion() {
+            return appSettingsCatalog?.noteActionVersion === 6;
+        }
+
+        const COMPLETION_LABELS = {
+            addNote: 'Add text to the notes',
+            applyTag: 'Apply a tag',
+            copyNote: 'Copy text to the clipboard',
+        };
+        const COMPLETION_CONDITIONS = {
+            rackSelected: 'Only with a selected rack',
+            noRack: 'Only with no rack selected',
+        };
+
+        function legacyCompletion(action) {
+            return [{ type: 'addNote' },
+                ...(action.tag ? [{ type: 'applyTag', tag: action.tag }] : []),
+                ...(action.copyNote ? [{ type: 'copyNote' }] : [])];
         }
 
         function readTagKeywords() {
@@ -2683,12 +2775,15 @@
             document.getElementById('tags-json').value = JSON.stringify(tags, null, 2);
             field.value = '';
             loadTagEditor(name);
+            recordVisualEdit();
             document.getElementById('tag-keywords').focus();
         }
 
         function removeTag() {
             const name = document.getElementById('tag-picker').value;
-            const action = config.buttons.find(button => button.noteActionId && button.tag === name);
+            const action = config.buttons.find(button => button.noteActionId &&
+                (button.completion?.some(step => step.type === 'applyTag' && step.tag === name) ??
+                    (button.tag === name)));
             if (action) {
                 showNotification(`Remove the tag from “${action.label}” before deleting it.`, 'warning');
                 return;
@@ -2698,6 +2793,7 @@
                 delete tags[name];
                 document.getElementById('tags-json').value = JSON.stringify(tags, null, 2);
                 loadTagEditor();
+                recordVisualEdit();
             }
         }
 
@@ -2724,20 +2820,65 @@
                 if (!supportsPromptActionVisibility() || typeof action.hideWhenUnavailable !== 'boolean') {
                     return 'Choose a visibility option supported by this template.';
                 }
-                if (action.copyNote !== undefined &&
-                    (!supportsPromptActionCopy() || typeof action.copyNote !== 'boolean')) {
-                    return 'Choose a clipboard option supported by this template.';
-                }
                 if (action.hideWhenUnavailable && !action.system && !action.requiresRack) {
                     return 'Choose an EMS or require a selected rack before hiding this button.';
                 }
             }
+            if (action.copyNote !== undefined && (!(supportsPromptActionCopy() || supportsOrderedCompletion()) ||
+                typeof action.copyNote !== 'boolean')) {
+                return 'Choose a clipboard option supported by this template.';
+            }
             return '';
+        }
+
+        function validateNoteWorkflow(steps, noteText, options) {
+            const optionsError = validatePromptActionOptions(options);
+            if (optionsError) return optionsError;
+            if (supportsOrderedCompletion()) {
+                const { completion } = options;
+                if (!Array.isArray(completion) || !completion.length ||
+                    completion.some(step => !step || !Object.hasOwn(COMPLETION_LABELS, step.type))) {
+                    return 'Choose at least one completion step.';
+                }
+                let tags;
+                try {
+                    tags = readTagKeywords();
+                } catch (error) {
+                    return `Fix the tag settings first: ${error.message}`;
+                }
+                const used = new Set();
+                for (const { type, tag } of completion) {
+                    if (type === 'applyTag' && (typeof tag !== 'string' || !Object.hasOwn(tags, tag))) {
+                        return 'Choose an existing tag for every tag step.';
+                    }
+                    const key = type === 'applyTag' ? `${type}:${tag}` : type;
+                    if (used.has(key)) return 'Remove duplicate completion steps.';
+                    used.add(key);
+                }
+                if (completion.some(step => step.when !== undefined && !Object.hasOwn(COMPLETION_CONDITIONS, step.when))) {
+                    return 'Choose a supported condition for each completion step.';
+                }
+                if (!completionUsesText(completion)) {
+                    return Array.isArray(steps) && !steps.length ? '' :
+                        'Remove the prompts or add a step that uses their answers.';
+                }
+            } else if (options.completion !== undefined) {
+                return 'Load the current Frostbyte template to edit ordered completion steps.';
+            }
+            return validatePromptSteps(steps, noteText);
+        }
+
+        function completionUsesText(steps) {
+            return steps.some(step => step.type === 'addNote' || step.type === 'copyNote');
+        }
+
+        function matchingCompletionSteps(steps, rackSelected) {
+            return steps.filter(step => !step.when || (step.when === 'rackSelected') === rackSelected);
         }
 
         function validatePromptSteps(steps, noteText) {
             const prompts = new Set(eligibleButtonPrompts().map(prompt => prompt.id));
-            if (!Array.isArray(steps) || !steps.length || steps.some(step => !step ||
+            if (!Array.isArray(steps) || (!steps.length && !supportsOrderedCompletion()) || steps.some(step => !step ||
                 !prompts.has(step.promptId) || !/^answer(?:[2-9]|[1-9]\d+)?$/.test(step.token))) {
                 return 'Choose a prompt for every step.';
             }
@@ -2761,9 +2902,12 @@
 
         function setupButtonActionEditor(steps = [{ promptId: '', token: 'answer' }]) {
             renderButtonPromptSteps(steps);
-            document.querySelector('#button-function option[value="promptNote"]').disabled =
-                !eligibleButtonPrompts().length || !Object.hasOwn(appSettingsCatalog || {}, 'noteActions');
+            const workflowOption = document.querySelector('#button-function option[value="promptNote"]');
+            workflowOption.text = supportsOrderedCompletion() ? 'Build a note workflow' : 'Ask for input, then add a note';
+            workflowOption.disabled = (!supportsOrderedCompletion() && !eligibleButtonPrompts().length) ||
+                !Object.hasOwn(appSettingsCatalog || {}, 'noteActions');
             document.getElementById('button-add-prompt').hidden = !supportsMultiplePrompts();
+            document.getElementById('legacy-completion-fields').hidden = supportsOrderedCompletion();
             if (supportsPromptActionOptions()) {
                 const { system, requiresRack, tag, hideWhenUnavailable, copyNote } = currentEditingButton || {};
                 const systems = new Set(getAvailableSystems().filter(name => name !== 'None'));
@@ -2790,17 +2934,21 @@
                 }
                 tagPicker.value = tag || '';
             }
+            if (supportsOrderedCompletion()) {
+                renderButtonCompletionSteps(currentEditingButton?.completion || legacyCompletion(currentEditingButton || {}));
+            }
             updateButtonActionEditor();
         }
 
         function renderButtonPromptSteps(steps) {
             const container = document.getElementById('button-prompt-steps');
             const prompts = eligibleButtonPrompts();
-            const makeButton = (text, handler, disabled = false) => {
+            const makeButton = (text, index, handler, disabled = false) => {
                 const button = document.createElement('button');
                 button.type = 'button';
                 button.className = 'btn btn-secondary btn-small';
                 button.textContent = text;
+                button.setAttribute('aria-label', `${text} (prompt ${index + 1})`);
                 button.disabled = disabled;
                 button.addEventListener('click', handler);
                 return button;
@@ -2809,6 +2957,7 @@
                 const updated = readButtonPromptSteps();
                 [updated[index], updated[index + offset]] = [updated[index + offset], updated[index]];
                 renderButtonPromptSteps(updated);
+                container.querySelectorAll('select')[index + offset].focus();
             };
             container.replaceChildren(...steps.map(({ promptId, token }, index) => {
                 const row = document.createElement('div');
@@ -2822,35 +2971,141 @@
                 picker.append(new Option('Choose a prompt', ''),
                     ...prompts.map(prompt => new Option(prompt.label, prompt.id)));
                 picker.value = promptId;
-                row.append(label, picker, makeButton('Insert answer into note', () => insertAnswerToken(token)));
+                row.append(label, picker, makeButton('Insert answer into note', index, () => insertAnswerToken(token)));
                 if (steps.length > 1) row.append(
-                    makeButton('Move up', () => moveStep(index, -1), index === 0),
-                    makeButton('Move down', () => moveStep(index, 1), index === steps.length - 1),
-                    makeButton('Remove prompt', () => renderButtonPromptSteps(readButtonPromptSteps()
-                        .filter((_, stepIndex) => stepIndex !== index)))
-                );
+                    makeButton('Move up', index, () => moveStep(index, -1), index === 0),
+                    makeButton('Move down', index, () => moveStep(index, 1), index === steps.length - 1));
+                if (steps.length > 1 || supportsOrderedCompletion()) {
+                    row.append(makeButton('Remove prompt', index, () => {
+                        renderButtonPromptSteps(readButtonPromptSteps().filter((_, stepIndex) => stepIndex !== index));
+                        document.getElementById('button-add-prompt').focus();
+                    }));
+                }
                 return row;
             }));
+            document.getElementById('button-add-prompt').textContent = steps.length ? 'Add another prompt' : 'Add a prompt';
+            document.getElementById('button-prompt-help').textContent = steps.length ?
+                'Completion steps run only after every prompt has an answer.' : 'No prompts. Completion steps run immediately.';
         }
 
         function addButtonPromptStep() {
             if (!supportsMultiplePrompts()) return;
             const steps = readButtonPromptSteps();
             const note = document.getElementById('button-note-text').value;
+            if (!steps.length && !note.includes('{answer}')) {
+                renderButtonPromptSteps([{ promptId: '', token: 'answer' }]);
+                document.getElementById('button-prompt').focus();
+                return;
+            }
             let index = 2;
             while (steps.some(step => step.token === `answer${index}`) || note.includes(`{answer${index}}`)) index++;
             renderButtonPromptSteps([...steps, { promptId: '', token: `answer${index}` }]);
+            document.getElementById(`button-prompt-${steps.length + 1}`)?.focus();
+        }
+
+        function readButtonCompletion() {
+            return [...document.querySelectorAll('#button-completion-steps .form-group')].map(row => {
+                const type = row.querySelector('[data-completion-type]').value;
+                const step = type === 'applyTag' ? { type, tag: row.querySelector('[data-completion-tag]').value } : { type };
+                const when = row.querySelector('[data-completion-condition]').value;
+                if (when) step.when = when;
+                return step;
+            });
+        }
+
+        function renderButtonCompletionSteps(steps, focusIndex) {
+            const panel = document.getElementById('button-completion-steps');
+            const tagOptions = document.getElementById('button-action-tag').options;
+            panel.replaceChildren(...steps.map(({ type, tag, when }, index) => {
+                const row = document.createElement('div');
+                row.className = 'form-group';
+                const label = document.createElement('label');
+                label.htmlFor = `completion-type-${index + 1}`;
+                label.textContent = `Step ${index + 1}`;
+                const picker = document.createElement('select');
+                picker.id = label.htmlFor;
+                picker.dataset.completionType = '';
+                picker.append(...Object.entries(COMPLETION_LABELS).map(([value, title]) => new Option(title, value)));
+                picker.value = type;
+                const tagLabel = document.createElement('label');
+                tagLabel.htmlFor = `completion-tag-${index + 1}`;
+                tagLabel.textContent = 'Tag to apply';
+                const tagPicker = document.createElement('select');
+                tagPicker.id = tagLabel.htmlFor;
+                tagPicker.dataset.completionTag = '';
+                tagPicker.append(new Option('Choose a tag', ''), ...[...tagOptions].filter(option => option.value)
+                    .map(option => new Option(option.text, option.value)));
+                tagPicker.value = tag || '';
+                const tagField = document.createElement('div');
+                tagField.append(tagLabel, tagPicker);
+                tagField.hidden = type !== 'applyTag';
+                const conditionLabel = document.createElement('label');
+                conditionLabel.htmlFor = `completion-condition-${index + 1}`;
+                conditionLabel.textContent = 'Run this step';
+                const condition = document.createElement('select');
+                condition.id = conditionLabel.htmlFor;
+                condition.dataset.completionCondition = '';
+                condition.append(new Option('In any rack state', ''), ...Object.entries(COMPLETION_CONDITIONS)
+                    .map(([value, title]) => new Option(title, value)));
+                condition.value = when || '';
+                picker.onchange = () => {
+                    tagField.hidden = picker.value !== 'applyTag';
+                    updateNoteWordingField();
+                };
+                const control = (title, handler, disabled = false) => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'btn btn-secondary btn-small';
+                    button.textContent = title;
+                    button.setAttribute('aria-label', `${title} completion step ${index + 1}`);
+                    button.onclick = handler;
+                    button.disabled = disabled;
+                    return button;
+                };
+                const move = to => {
+                    const updated = readButtonCompletion();
+                    [updated[to], updated[index]] = [updated[index], updated[to]];
+                    renderButtonCompletionSteps(updated, to);
+                };
+                row.append(label, picker, tagField, conditionLabel, condition,
+                    control('Move up', () => move(index - 1), index === 0),
+                    control('Move down', () => move(index + 1), index === steps.length - 1),
+                    control('Remove', () => renderButtonCompletionSteps(readButtonCompletion()
+                        .filter((_, position) => position !== index), index)));
+                return row;
+            }));
+            updateNoteWordingField();
+            if (focusIndex !== undefined) {
+                (panel.querySelectorAll('[data-completion-type]')[focusIndex] ||
+                    document.getElementById('button-add-completion')).focus();
+            }
+        }
+
+        function addButtonCompletionStep() {
+            const steps = readButtonCompletion();
+            const type = ['addNote', 'copyNote'].find(name => !steps.some(step => step.type === name)) || 'applyTag';
+            renderButtonCompletionSteps([...steps, { type }], steps.length);
+        }
+
+        function updateNoteWordingField() {
+            const action = document.getElementById('button-function').value;
+            const ordered = action === 'promptNote' && supportsOrderedCompletion();
+            const wording = document.getElementById('button-note-text');
+            wording.disabled = (action === 'existing' &&
+                !(currentEditingButton?.noteArgument || currentEditingButton?.opusText !== undefined)) ||
+                (ordered && !completionUsesText(readButtonCompletion()));
+            wording.labels[0].textContent = ordered ? 'Text to add or copy' : 'Note wording';
         }
 
         function updateButtonActionEditor() {
             const action = document.getElementById('button-function').value;
-            document.getElementById('button-note-text').disabled = action === 'existing' &&
-                !(currentEditingButton?.noteArgument || currentEditingButton?.opusText !== undefined);
+            updateNoteWordingField();
             document.getElementById('button-opus-wording').hidden = action !== 'existing' ||
                 currentEditingButton?.opusText === undefined;
             document.getElementById('button-prompt-fields').hidden = action !== 'promptNote';
             document.getElementById('button-action-options').hidden = action !== 'promptNote' ||
                 !supportsPromptActionOptions();
+            document.getElementById('button-completion-fields').hidden = action !== 'promptNote' || !supportsOrderedCompletion();
             document.getElementById('button-prompt-preview').hidden = action !== 'promptNote';
             const sampleEms = document.getElementById('prompt-preview-ems');
             const systems = [...document.getElementById('button-required-system').options].filter(option => option.value);
@@ -2867,10 +3122,11 @@
             return {
                 system: document.getElementById('button-required-system').value || undefined,
                 requiresRack: document.getElementById('button-requires-rack').checked || undefined,
-                tag: document.getElementById('button-action-tag').value || undefined,
+                tag: !supportsOrderedCompletion() ? document.getElementById('button-action-tag').value || undefined : undefined,
                 hideWhenUnavailable: (supportsPromptActionVisibility() &&
                     document.getElementById('button-unavailable-behavior').value === 'hide') || undefined,
                 copyNote: (supportsPromptActionCopy() && document.getElementById('button-copy-note').checked) || undefined,
+                completion: supportsOrderedCompletion() ? readButtonCompletion() : undefined,
             };
         }
 
@@ -2880,14 +3136,13 @@
             const prompts = new Map(eligibleButtonPrompts().map(prompt => [prompt.id, prompt]));
             const panel = document.getElementById('prompt-preview-step');
             const result = document.getElementById('prompt-preview-result');
-            const start = document.getElementById('start-prompt-preview');
             panel.replaceChildren();
             const options = readPromptActionOptions();
-            const error = validatePromptSteps(steps, note) || validatePromptActionOptions(options);
+            const error = validateNoteWorkflow(steps, note, options);
             result.textContent = error;
             if (error) return;
 
-            const { system, requiresRack, hideWhenUnavailable, tag, copyNote } = options;
+            const { system, requiresRack, hideWhenUnavailable, tag, copyNote, completion } = options;
             const selectedSystem = document.getElementById('prompt-preview-ems').value;
             const rackSelected = document.getElementById('prompt-preview-rack').checked;
             const requirement = system && canonicalEmsName(selectedSystem) !== canonicalEmsName(system) ?
@@ -2897,21 +3152,60 @@
                 result.textContent = hideWhenUnavailable ? `Button hidden in this scenario. ${requirement}` : requirement;
                 return;
             }
-            const answers = new Map();
+            const active = completion && matchingCompletionSteps(completion, rackSelected);
+            if (active && !active.length) {
+                result.textContent = 'No completion steps match this sample rack selection.';
+                return;
+            }
+            const renderSample = answers => {
+                const values = new Map(steps.map(({ token }, index) => [token, answers[index]]));
+                const sample = note.replace(/\{(answer\d*)\}/g, (match, key) => values.get(key) ?? match);
+                if (active) {
+                    const heading = completionUsesText(active) ? `Sample text:\n${sample}\n\n` : '';
+                    const sequence = active.map(({ type, tag }, index) =>
+                        `${index + 1}. ${COMPLETION_LABELS[type]}${tag ? `: ${tag}` : ''}`).join('\n');
+                    return `${heading}Completion order:\n${sequence}`;
+                }
+                return `Sample note:\n${sample}${tag ? `\nTag that would be added: ${tag}` : ''}${copyNote ? '\nThe new note would also be copied to the clipboard.' : ''}`;
+            };
+            if (!steps.length || (active && !completionUsesText(active))) result.textContent = renderSample([]);
+            else rehearsePromptSteps('prompt', steps.map(({ promptId }) => prompts.get(promptId)), renderSample,
+                completion ? 'Rehearsal ended. No completion steps would run.' : 'Rehearsal ended. No note or tag would be added.');
+        }
+
+        function startRtuPreview() {
+            const { prompts, note } = appSettingsCatalog.rtuSetpointWorkflow;
+            const result = document.getElementById('rtu-preview-result');
+            try {
+                const copy = readSharedCopy();
+                rehearsePromptSteps('rtu', prompts.map(id => copy[id]), answers =>
+                    `Sample note:\n${note.replace(/\{(\d+)\}/g, (_, index) => answers[index - 1])}`,
+                    'Rehearsal ended. No note would be added.');
+            } catch (error) {
+                document.getElementById('rtu-preview-step').replaceChildren();
+                result.textContent = error.message;
+            }
+        }
+
+        function rehearsePromptSteps(kind, steps, sample, cancellation) {
+            const panel = document.getElementById(`${kind}-preview-step`);
+            const result = document.getElementById(`${kind}-preview-result`);
+            const start = document.getElementById(`start-${kind}-preview`);
+            result.textContent = '';
+            const answers = [];
             const finish = (message) => {
                 panel.replaceChildren();
                 result.textContent = message;
                 start.focus();
             };
-            const cancel = () => finish('Rehearsal ended. No note or tag would be added.');
+            const cancel = () => finish(cancellation);
             const showStep = (index) => {
-                const { promptId, token } = steps[index];
-                const { title, message, defaultValue } = prompts.get(promptId);
+                const { title, message, defaultValue } = steps[index];
                 const form = document.createElement('form');
                 const heading = document.createElement('p');
                 heading.textContent = `Step ${index + 1} of ${steps.length}: ${title}`;
                 const label = document.createElement('label');
-                label.htmlFor = 'prompt-preview-answer';
+                label.htmlFor = `${kind}-preview-answer`;
                 label.textContent = message;
                 const answer = document.createElement('input');
                 answer.id = label.htmlFor;
@@ -2933,12 +3227,11 @@
                         cancel();
                         return;
                     }
-                    answers.set(token, value);
+                    answers.push(value);
                     if (index + 1 < steps.length) {
                         showStep(index + 1);
                     } else {
-                        const sample = note.replace(/\{(answer\d*)\}/g, (match, key) => answers.get(key) ?? match);
-                        finish(`Sample note:\n${sample}${tag ? `\nTag that would be added: ${tag}` : ''}${copyNote ? '\nThe new note would also be copied to the clipboard.' : ''}`);
+                        finish(sample(answers));
                     }
                 };
                 form.append(heading, label, answer, next, stop);
@@ -2989,7 +3282,7 @@
             document.getElementById('button-subcategory').value = '';
             document.getElementById('button-style').value = 'quick-note-btn';
             
-            openModal('button-modal');
+            openButtonEditor();
         }
 
         // Edit existing button
@@ -3010,7 +3303,19 @@
             document.getElementById('button-subcategory').value = currentEditingButton.subCategory || '';
             document.getElementById('button-style').value = currentEditingButton.className;
             
+            openButtonEditor();
+        }
+
+        function openButtonEditor() {
+            buttonEditorTrigger = document.activeElement;
             openModal('button-modal');
+            document.getElementById('button-label').focus();
+        }
+
+        function closeButtonEditor() {
+            closeModal('button-modal');
+            const trigger = buttonEditorTrigger?.isConnected ? buttonEditorTrigger : document.getElementById('add-workflow-button');
+            trigger.focus();
         }
 
         // Save button (add or update)
@@ -3060,7 +3365,7 @@
             }
             const promptError = promptAction && (!Object.hasOwn(appSettingsCatalog || {}, 'noteActions')
                 ? 'Load the current Frostbyte template to use prompt actions.'
-                : validatePromptSteps(promptSteps, noteText) || validatePromptActionOptions(actionOptions));
+                : validateNoteWorkflow(promptSteps, noteText, actionOptions));
             if (promptError) {
                 showNotification(promptError, 'warning');
                 return;
@@ -3086,7 +3391,8 @@
                 button.functionName = 'promptNote';
                 button.promptSteps = promptSteps;
                 Object.assign(button, actionOptions);
-                button.requiresModal = true;
+                if (actionOptions.completion && !completionUsesText(actionOptions.completion)) button.noteText = '';
+                button.requiresModal = promptSteps.length > 0;
                 button.onclick = 'runConfiguredNoteAction(this)';
                 button.noteArgument = undefined;
             } else if (noteAction) {
@@ -3098,6 +3404,7 @@
                 delete button.tag;
                 delete button.hideWhenUnavailable;
                 delete button.copyNote;
+                delete button.completion;
                 button.functionName = 'addQuickNote';
                 button.onclick = `addQuickNote(${JSON.stringify(noteText)})`;
                 button.noteArgument = JSON.stringify(noteText);
@@ -3112,9 +3419,11 @@
                 config.buttons.push(button);
             }
             showNotification('Button saved.');
-            closeModal('button-modal');
             loadButtons();
             loadRules();
+            loadCategoriesTab();
+            closeButtonEditor();
+            recordVisualEdit();
         }
 
         function canDuplicateButton(button) {
@@ -3140,6 +3449,8 @@
             };
             config.buttons.splice(index + 1, 0, copy);
             loadButtons();
+            loadCategoriesTab();
+            recordVisualEdit();
             showNotification('Button duplicated. Individual display rules are not copied.');
         }
 
@@ -3149,53 +3460,79 @@
             const target = `button:${button.displayRuleId}`;
             const rule = config.displayRules.find(rule => rule.target === target);
             if (confirm(rule ? 'Delete this button and its display rule?' : 'Are you sure you want to delete this button?')) {
-                lastButtonDeletion = { button, index, nextId: config.buttons[index + 1]?.id, rule };
                 config.buttons.splice(index, 1);
                 if (rule) config.displayRules = config.displayRules.filter(item => item !== rule);
-                document.getElementById('undo-button-deletion').disabled = false;
                 loadButtons();
                 loadRules();
-                showNotification('Button deleted. You can undo the last deletion.');
+                loadCategoriesTab();
+                recordVisualEdit();
+                showNotification('Button deleted. Use Undo visual edit to restore it.');
             }
         }
 
-        function undoButtonDeletion() {
-            if (!lastButtonDeletion) return;
-            const { button, index, nextId, rule } = lastButtonDeletion;
-            const next = config.buttons.findIndex(item => item.id === nextId);
-            config.buttons.splice(next === -1 ? index : next, 0, button);
-            if (rule) config.displayRules.push(rule);
-            lastButtonDeletion = undefined;
-            document.getElementById('undo-button-deletion').disabled = true;
-            loadButtons();
-            loadRules();
-            showNotification('Button restored.');
+        function editDAETemplate(name = null) {
+            currentDAETemplate = name;
+            daeEditorTrigger = document.activeElement;
+            const field = document.getElementById('dae-template-name');
+            field.value = name ?? '';
+            document.getElementById('dae-editor-title').textContent = name === null ? 'Add DAE template' : 'Edit DAE template';
+            document.getElementById('dae-template-content').value = name === null ? '' : config.daeTemplates[name];
+            document.getElementById('dae-editor-error').textContent = '';
+            openModal('dae-editor');
+            field.focus();
         }
 
-        // Add new DAE template
-        function addNewDAE() {
-            const templateName = prompt('Enter DAE template name:');
-            if (!templateName) return;
-            
-            const templateContent = '';
-            config.daeTemplates[templateName] = templateContent;
-            
-            loadDAETemplates();
-            showNotification('✓ DAE template added successfully!', 'success');
+        function handleEditorDialogKey(event, close) {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                close();
+            } else if (event.key === 'Tab') {
+                const controls = [...event.currentTarget.querySelectorAll('input, textarea, select, button, summary')]
+                    .filter(element => !element.disabled && element.getClientRects().length);
+                const first = controls[0];
+                const last = controls[controls.length - 1];
+                if (event.target === (event.shiftKey ? first : last)) {
+                    event.preventDefault();
+                    (event.shiftKey ? last : first).focus();
+                }
+            }
         }
 
-        // Edit DAE template
-        function editDAETemplate(name) {
-            const template = config.daeTemplates[name];
-            if (!template) return;
-            
-            const newContent = prompt('Edit DAE template content:', template.replace(/`/g, ''));
-            if (newContent === null) return; // Cancelled
-            
-            config.daeTemplates[name] = newContent.trim().replace(/[\n\r]+/g, ' ');
-            
+        function closeDAEEditor(savedName) {
+            closeModal('dae-editor');
+            const editButton = savedName && [...document.querySelectorAll('#dae-list button')].find(button =>
+                button.getAttribute('aria-label') === `Edit ${savedName}`);
+            const trigger = editButton ||
+                (daeEditorTrigger?.isConnected ? daeEditorTrigger : document.getElementById('add-dae-template'));
+            trigger.focus();
+        }
+
+        function saveDAETemplate(event) {
+            event.preventDefault();
+            const field = document.getElementById('dae-template-name');
+            const name = field.value.trim();
+            const content = document.getElementById('dae-template-content');
+            const value = content.value;
+            const reserved = Object.hasOwn(Object.prototype, name) || /^(0|[1-9]\d*)$/.test(name);
+            if (!name || (name !== currentDAETemplate && (reserved || Object.hasOwn(config.daeTemplates, name)))) {
+                document.getElementById('dae-editor-error').textContent =
+                    'Enter a unique template name that is not just a number.';
+                field.focus();
+                return;
+            }
+            if (!value.trim()) {
+                document.getElementById('dae-editor-error').textContent = 'Enter text for this template.';
+                content.focus();
+                return;
+            }
+            const entries = Object.entries(config.daeTemplates);
+            const index = entries.findIndex(([key]) => key === currentDAETemplate);
+            entries.splice(index === -1 ? entries.length : index, index === -1 ? 0 : 1, [name, value]);
+            config.daeTemplates = Object.fromEntries(entries);
             loadDAETemplates();
-            showNotification('✓ DAE template updated successfully!', 'success');
+            recordVisualEdit();
+            closeDAEEditor(name);
+            showNotification('DAE template saved.');
         }
 
         // Delete DAE template
@@ -3204,16 +3541,39 @@
                 delete config.daeTemplates[name];
                 
                 loadDAETemplates();
+                recordVisualEdit();
                 showNotification('✓ DAE template deleted successfully!', 'success');
             }
         }
 
-        // Toggle feature
-        function toggleFeature(feature) {
-            const key = feature.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
+        function renderFeatureVisibility() {
+            for (const [key, { editor }] of Object.entries(FEATURE_VISIBILITY)) {
+                const button = document.querySelector(`#feature-${editor} .toggle-switch`);
+                button.classList.toggle('active', config.features[key]);
+                button.setAttribute('aria-pressed', String(config.features[key]));
+            }
+        }
+
+        function toggleFeature(key) {
             config.features[key] = !config.features[key];
-            document.querySelector(`#feature-${feature} .toggle-switch`).classList.toggle('active', config.features[key]);
-            showNotification(`✓ ${feature.replace(/-/g, ' ')} ${config.features[key] ? 'enabled' : 'disabled'}!`, config.features[key] ? 'success' : 'warning');
+            renderFeatureVisibility();
+            recordVisualEdit();
+        }
+
+        function parseTemplateSettings(html, block) {
+            if (!block) return null;
+            const catalog = JSON.parse(block.textContent);
+            if (catalog?.schemaVersion !== 1 || !catalog.settings ||
+                typeof catalog.settings !== 'object' || Array.isArray(catalog.settings)) {
+                throw new Error('This template uses an unsupported app settings format.');
+            }
+            if (!APP_SETTINGS_PATTERN.test(html)) {
+                throw new Error('The app settings block is not in the expected template format.');
+            }
+            validateAppSettings(catalog.settings, Object.fromEntries(
+                Object.entries(catalog.settings).map(([key, setting]) => [key, setting?.value])
+            ));
+            return catalog;
         }
 
         function loadAppSettingsCatalog() {
@@ -3222,27 +3582,18 @@
             legacyAppSettings = !block;
             appSettingsCatalog = null;
             const fields = document.getElementById('app-settings-fields');
+            const clipboardFields = document.getElementById('clipboard-settings-fields');
             const importButton = document.getElementById('import-app-settings');
             const exportButton = document.getElementById('export-app-settings');
             fields.replaceChildren();
+            clipboardFields.replaceChildren();
             importButton.disabled = true;
             exportButton.disabled = true;
 
             let definitions;
             if (block) {
-                const catalog = JSON.parse(block.textContent);
-                if (catalog?.schemaVersion !== 1 || !catalog.settings ||
-                    typeof catalog.settings !== 'object' || Array.isArray(catalog.settings)) {
-                    throw new Error('This template uses an unsupported app settings format.');
-                }
-                if (!APP_SETTINGS_PATTERN.test(frostbyteTemplate)) {
-                    throw new Error('The app settings block is not in the expected template format.');
-                }
-                definitions = catalog.settings;
-                validateAppSettings(definitions, Object.fromEntries(
-                    Object.entries(definitions).map(([key, setting]) => [key, setting?.value])
-                ));
-                appSettingsCatalog = catalog;
+                appSettingsCatalog = parseTemplateSettings(frostbyteTemplate, block);
+                definitions = appSettingsCatalog.settings;
                 importButton.disabled = false;
                 exportButton.disabled = false;
                 importButton.onclick = () => document.getElementById('app-settings-file').click();
@@ -3282,8 +3633,25 @@
                     control.setAttribute('aria-describedby', hint.id);
                     row.append(hint);
                 }
-                fields.append(row);
+                if (setting.section === 'clipboard') {
+                    clipboardFields.append(row);
+                    control.addEventListener('change', renderClipboardFormatSample);
+                } else {
+                    fields.append(row);
+                }
             }
+            document.getElementById('clipboard-format').hidden = !clipboardFields.childElementCount;
+            document.getElementById('notes-format-status').hidden = Boolean(clipboardFields.childElementCount);
+            renderClipboardFormatSample();
+        }
+
+        function renderClipboardFormatSample() {
+            const separator = document.getElementById('app-setting-clipboardSeparator');
+            const capitalize = document.getElementById('app-setting-clipboardCapitalization')?.value !== 'disabled';
+            const period = document.getElementById('app-setting-clipboardPeriod')?.value === 'enabled';
+            const note = `${capitalize ? 'Checked' : 'checked'} temperatures${period ? '.' : ''}`;
+            document.getElementById('clipboard-format-sample').textContent =
+                ['Alex', '1234', '000123', 'Opus Magnum', 'Inbound', note].join(separator?.value ?? ' | ');
         }
 
         function validateAppSettings(definitions, values) {
@@ -3310,7 +3678,7 @@
         }
 
         function readAppSettings() {
-            const inputs = document.querySelectorAll('#app-settings-fields [data-setting-key]');
+            const inputs = document.querySelectorAll('#app-settings-fields [data-setting-key], #clipboard-settings-fields [data-setting-key]');
             return validateAppSettings(appSettingsCatalog.settings, Object.fromEntries(
                 Array.from(inputs, input => [input.dataset.settingKey, input.type === 'number' ? input.valueAsNumber : input.value])
             ));
@@ -3399,7 +3767,8 @@
                 let values = project.settings;
                 if (values && typeof values === 'object' && !Array.isArray(values)) {
                     values = { ...values };
-                    for (const key of ['micSensitivity', 'microphoneDetection']) {
+                    for (const key of ['micSensitivity', 'microphoneDetection', 'deadAirWarningLead',
+                        'clipboardSeparator', 'clipboardCapitalization', 'clipboardPeriod']) {
                         if (!Object.hasOwn(catalog.settings, key) || Object.hasOwn(values, key)) continue;
                         const field = document.getElementById(`app-setting-${key}`);
                         values[key] = field.type === 'number' ? field.valueAsNumber : field.value;
@@ -3410,11 +3779,13 @@
                 for (const [key, value] of Object.entries(settings)) {
                     document.getElementById(`app-setting-${key}`).value = value;
                 }
+                renderClipboardFormatSample();
                 if (copy) {
                     applySharedCopy(copy);
                     loadButtons();
                     loadModals();
                 }
+                recordVisualEdit();
                 showNotification('App settings imported. Preview or generate Frostbyte to use them.');
             } catch (error) {
                 showNotification(`Could not import app settings: ${error.message}`, 'error');
@@ -3455,6 +3826,7 @@
             if (!template.content.querySelector('#quick-notes') || !template.content.querySelector('#notes')) {
                 throw new Error('The project does not contain a Frostbyte template.');
             }
+            parseTemplateSettings(project.html, template.content.querySelector('#frostbyte-settings'));
             loadFrostbyteTemplate(new File([project.html], 'Frostbyte.html'), { replacingProject: true });
         }
 
@@ -3496,6 +3868,7 @@
                 return;
             }
             lastDraftState = undefined;
+            draftSavedSinceLoad = false;
             setVisualDraftStatus('Recovery drafts are on. The next valid visual change will be saved here.');
             saveVisualDraft();
             visualDraftTimer = setInterval(saveVisualDraft, 1500);
@@ -3504,7 +3877,7 @@
         function saveVisualDraft() {
             if (!document.getElementById('auto-save-visual-draft').checked || !originalVisualState) return;
             const state = visualState();
-            if (state === lastDraftState || state === originalVisualState) return;
+            if (state === lastDraftState || (state === originalVisualState && !draftSavedSinceLoad)) return;
             lastDraftState = state;
             generateFrostbyte('draft');
         }
@@ -3585,10 +3958,15 @@
             showNotification(`Download started: ${filename}`);
         }
 
+        function isTrackedVisualField(field) {
+            return field.matches('.tab-content :is(input, select, textarea)[id]:not([type="file"])') &&
+                !['frostbyte-source', 'sort-buttons', 'group-by-category', 'modal-search'].includes(field.id) &&
+                !field.closest('#modals-list, #rtu-preview, #rule-scenario, #tag-editor, #visual-recovery');
+        }
+
         function visualState({ includeAppSettings = true } = {}) {
             const fields = Array.from(document.querySelectorAll('.tab-content input, .tab-content select, .tab-content textarea'))
-                .filter(field => field.id && field.type !== 'file' && !['frostbyte-source', 'sort-buttons', 'modal-search'].includes(field.id) &&
-                    !field.closest('#modals-list, #rule-scenario, #tag-editor, #visual-recovery') &&
+                .filter(field => isTrackedVisualField(field) &&
                     (includeAppSettings || !field.dataset.settingKey))
                 .map(field => [field.id, field.type === 'checkbox' ? field.checked : field.value]);
             const { categoryOrder, daeTemplates, features } = config;
@@ -3599,14 +3977,69 @@
             return JSON.stringify({ fields, buttons, categoryOrder, daeTemplates, displayRules, modals, features });
         }
 
+        function refreshHistoryControls() {
+            document.getElementById('undo-visual').disabled = visualHistoryIndex < 1;
+            document.getElementById('redo-visual').disabled = visualHistoryIndex >= visualHistory.length - 1;
+        }
+
+        function recordVisualEdit() {
+            if (!originalVisualState) return;
+            const snapshot = visualState();
+            if (snapshot === visualHistory[visualHistoryIndex]) return;
+            visualHistory.splice(visualHistoryIndex + 1, visualHistory.length, snapshot);
+            if (visualHistory.length > VISUAL_HISTORY_LIMIT) visualHistory.shift();
+            visualHistoryIndex = visualHistory.length - 1;
+            document.getElementById('visual-review-results').replaceChildren();
+            refreshHistoryControls();
+        }
+
+        function stepVisualHistory(direction) {
+            recordVisualEdit();
+            const next = visualHistoryIndex + direction;
+            if (next < 0 || next >= visualHistory.length) return;
+            const { fields, ...settings } = JSON.parse(visualHistory[next]);
+            const selectedTag = document.getElementById('tag-picker').value;
+            Object.assign(config, settings);
+            for (const [id, value] of fields) {
+                const field = document.getElementById(id);
+                if (field.type === 'checkbox') field.checked = value;
+                else field.value = value;
+            }
+            renderFeatureVisibility();
+            renderClipboardFormatSample();
+            loadButtons();
+            loadCategoriesTab();
+            loadRules();
+            loadModals();
+            loadDAETemplates();
+            loadTagEditor(selectedTag);
+            visualHistoryIndex = next;
+            document.getElementById('visual-review-results').replaceChildren();
+            refreshHistoryControls();
+            showNotification(direction < 0 ? 'Visual edit undone.' : 'Visual edit redone.');
+        }
+
         function reviewVisualChanges() {
             const results = document.getElementById('visual-review-results');
             results.replaceChildren();
-            const report = (text) => {
+            const report = (text, changes = []) => {
                 const item = document.createElement('li');
                 item.textContent = text;
+                if (changes.length) {
+                    const list = document.createElement('ul');
+                    for (const [label, before, after] of changes) {
+                        const detail = document.createElement('li');
+                        detail.style.whiteSpace = 'pre-wrap';
+                        detail.textContent = `${label}\nBefore: ${before || '(empty)'}\nAfter: ${after || '(empty)'}`;
+                        list.append(detail);
+                    }
+                    item.append(list);
+                }
                 results.append(item);
             };
+            const changedValues = (old, current, properties) => Object.entries(properties)
+                .filter(([key]) => old[key] !== current[key])
+                .map(([key, label]) => [label, old[key], current[key]]);
             if (!originalVisualState) {
                 report('Load a compatible template or project first.');
                 return;
@@ -3619,15 +4052,38 @@
                 const control = document.getElementById(id);
                 const label = control.labels?.[0]?.textContent.trim() ||
                     control.previousElementSibling?.textContent.trim() || id;
-                const fieldName = id === 'tags-json' ? 'Tag keywords' : label;
-                report(`Changed setting: ${fieldName}.`);
+                if (id === 'tags-json') {
+                    const oldTags = JSON.parse(previousFields.get(id) || '{}');
+                    const newTags = JSON.parse(value || '{}');
+                    const tags = [...new Set([...Object.keys(oldTags), ...Object.keys(newTags)])];
+                    const describeTag = (list, tag) => Object.hasOwn(list, tag) ?
+                        list[tag].join('\n') || '(no keywords)' : '(tag not present)';
+                    report('Changed setting: Tag keywords.', tags.map(tag =>
+                        [tag, describeTag(oldTags, tag), describeTag(newTags, tag)])
+                        .filter(([, old, current]) => old !== current));
+                    continue;
+                }
+                const describe = value => control.type === 'checkbox' ? (value ? 'On' : 'Off') :
+                    [...(control.options || [])].find(option => option.value === value)?.text || value;
+                report(`Changed setting: ${label}.`, [['Value', describe(previousFields.get(id)), describe(value)]]);
             }
             const oldButtons = new Map(before.buttons.map(button => [button.id, button]));
             const currentButtons = new Map(after.buttons.map(button => [button.id, button]));
             for (const button of after.buttons) {
                 const old = oldButtons.get(button.id);
                 if (!old) report(`Added button: ${button.label}.`);
-                else if (JSON.stringify(old) !== JSON.stringify(button)) report(`Changed button: ${button.label}.`);
+                else if (JSON.stringify(old) !== JSON.stringify(button)) {
+                    const changes = changedValues(old, button, {
+                        label: 'Label', title: 'Tooltip', category: 'Category', subCategory: 'Subcategory',
+                        noteText: 'Note wording', opusText: 'Opus note wording', system: 'Required EMS', tag: 'Completion tag',
+                    });
+                    if (JSON.stringify(old.completion) !== JSON.stringify(button.completion)) {
+                        const describe = steps => steps?.map(({ type, tag, when }) =>
+                            `${COMPLETION_LABELS[type]}${tag ? `: ${tag}` : ''}${when ? ` (${COMPLETION_CONDITIONS[when]})` : ''}`).join('\n');
+                        changes.push(['Completion order', describe(old.completion), describe(button.completion)]);
+                    }
+                    report(`Changed button: ${button.label}.`, changes);
+                }
             }
             for (const button of before.buttons) {
                 if (!currentButtons.has(button.id)) report(`Removed button: ${button.label}.`);
@@ -3635,9 +4091,25 @@
             const oldOrder = before.buttons.filter(button => currentButtons.has(button.id)).map(button => button.id);
             const newOrder = after.buttons.filter(button => oldButtons.has(button.id)).map(button => button.id);
             if (JSON.stringify(oldOrder) !== JSON.stringify(newOrder)) report('Changed button order.');
+            const oldPrompts = new Map(before.modals.map(prompt => [prompt.id, prompt]));
+            for (const prompt of after.modals) {
+                const old = oldPrompts.get(prompt.id);
+                if (!old) continue;
+                const wording = changedValues(old, prompt, { title: 'Title', message: 'Question', defaultValue: 'Default answer' });
+                if (wording.length) report(`Changed prompt: ${prompt.label || old.title}.`, wording);
+            }
+            const daeNames = [...new Set([...Object.keys(before.daeTemplates), ...Object.keys(after.daeTemplates)])];
+            if (JSON.stringify(before.daeTemplates) !== JSON.stringify(after.daeTemplates)) {
+                const changes = changedValues(before.daeTemplates, after.daeTemplates,
+                    Object.fromEntries(daeNames.map(name => [name, name])));
+                if (Object.keys(before.daeTemplates).join('\n') !== Object.keys(after.daeTemplates).join('\n')) {
+                    changes.push(['Dropdown order', Object.keys(before.daeTemplates).join('\n'), Object.keys(after.daeTemplates).join('\n')]);
+                }
+                report('Changed: DAE templates.', changes);
+            }
             for (const [key, label] of Object.entries({
                 categoryOrder: 'Category order', displayRules: 'Display Rules', modals: 'Prompt wording',
-                daeTemplates: 'DAE templates', features: 'Feature settings',
+                features: 'Feature settings',
             })) {
                 if (JSON.stringify(before[key]) !== JSON.stringify(after[key])) report(`Changed: ${label}.`);
             }
@@ -3645,10 +4117,13 @@
         }
 
         function outputVisualFrostbyte(html, mode) {
-            if (mode === 'project' || mode === 'draft') {
+            if (mode === 'rule-scenario') {
+                renderCombinedRuleScenario(html);
+            } else if (mode === 'project' || mode === 'draft') {
                 const project = JSON.stringify({ format: 'frostbyte-visual-project', schemaVersion: 1, html });
                 if (mode === 'draft') {
                     localStorage.setItem(VISUAL_DRAFT_KEY, project);
+                    draftSavedSinceLoad = true;
                     refreshVisualDraftControls();
                     setVisualDraftStatus('Recovery draft saved.');
                 } else {
@@ -3695,15 +4170,16 @@
                         .map(([id, values]) => [id, { ...appSettingsCatalog.copy[id], ...values }]));
                     const noteActions = Object.hasOwn(appSettingsCatalog, 'noteActions')
                         ? Object.fromEntries(config.buttons.filter(button => button.noteActionId).map(button => {
-                            const { noteActionId, promptSteps, noteText, system, requiresRack, tag, hideWhenUnavailable, copyNote } = button;
-                            const error = validatePromptSteps(promptSteps, noteText) || validatePromptActionOptions(button);
+                            const { noteActionId, promptSteps, noteText, system, requiresRack, tag,
+                                hideWhenUnavailable, copyNote, completion } = button;
+                            const error = validateNoteWorkflow(promptSteps, noteText, button);
                             if (error) throw new Error(`${button.label}: ${error}`);
                             const action = supportsMultiplePrompts()
                                 ? { steps: promptSteps, noteText }
                                 : { promptId: promptSteps[0].promptId, noteText };
-                            if (supportsPromptActionOptions()) {
-                                Object.assign(action, { system, requiresRack, tag });
-                            }
+                            if (supportsPromptActionOptions()) Object.assign(action, { system, requiresRack });
+                            if (supportsOrderedCompletion()) action.completion = completion;
+                            else if (supportsPromptActionOptions()) action.tag = tag;
                             if (supportsPromptActionVisibility()) action.hideWhenUnavailable = hideWhenUnavailable;
                             if (supportsPromptActionCopy()) action.copyNote = copyNote;
                             return [noteActionId, action];
@@ -3752,23 +4228,13 @@
 
                 // Update APP_CONFIG
                 if (config.appConfig) {
-                    if (document.getElementById('tags-json').value.trim()) {
-                        config.appConfig.TAG_KEYWORDS = readTagKeywords();
-                    }
-                    config.appConfig.DAE_TEMPLATES = config.daeTemplates;
-                    const appConfigJSON = JSON.stringify(config.appConfig, null, 4).replaceAll('<', '\\u003c');
+                    const appConfig = { ...config.appConfig, DAE_TEMPLATES: config.daeTemplates };
+                    if (document.getElementById('tags-json').value.trim()) appConfig.TAG_KEYWORDS = readTagKeywords();
+                    const appConfigJSON = JSON.stringify(appConfig, null, 4)
+                        .replaceAll('<', '\\u003c').replaceAll('};', '\\u007d;');
                     generatedHTML = generatedHTML.replace(
                         /const APP_CONFIG = \{[\s\S]*?\};/,
                         () => `const APP_CONFIG = ${appConfigJSON};`
-                    );
-                }
-
-                // Update Notes Format
-                const notesFormat = document.getElementById('notes-format').value;
-                if (notesFormat) {
-                    generatedHTML = generatedHTML.replace(
-                        /const formattedNote = `\$\{techName\} \| \$\{selectedSystem\}[^`]*`;/,
-                        `const formattedNote = \`${notesFormat}\`;`
                     );
                 }
 
@@ -3808,15 +4274,16 @@
                 );
 
                 // Sync DAE Templates Dropdown HTML
-                const daeOptions = ['<option value="">-- Select an Option --</option>'];
-                if (config.appConfig && config.appConfig.DAE_TEMPLATES) {
-                    Object.keys(config.appConfig.DAE_TEMPLATES).forEach(key => {
+                if (Object.hasOwn(config.appConfig || {}, 'DAE_TEMPLATES') &&
+                    JSON.stringify(config.daeTemplates) !== JSON.stringify(config.appConfig.DAE_TEMPLATES)) {
+                    const daeOptions = ['<option value="">-- Select an Option --</option>'];
+                    Object.keys(config.daeTemplates).forEach(key => {
                         const original = originalDaeLabels.get(key) || key;
                         daeOptions.push(`                <option value="${plainText(key)}">${plainText(original)}</option>`);
                     });
+                    generatedHTML = generatedHTML.replace(/(<select\b[^>]*\bid="autofill"[^>]*>)[\s\S]*?(<\/select>)/,
+                        (_, start, end) => `${start}\n${daeOptions.join('\n')}\n            ${end}`);
                 }
-                const daeHtml = `<select id="autofill" onchange="updateNotes()" aria-describedby="autofill-help">\n` + daeOptions.join('\n') + '\n            </select>';
-                generatedHTML = generatedHTML.replace(/<select id="autofill"[^>]*>[\s\S]*?<\/select>/, daeHtml);
 
                 // Update Form Labels
                 for (const [target, field] of [['tech-name', 'tech-name'], ['store-number', 'store-number'], ['work-order', 'work-order'], ['autofill', 'dae']]) {
@@ -4041,6 +4508,10 @@
                 console.error('Generation error:', error);
                 if (mode === 'draft') {
                     setVisualDraftStatus(`Draft not updated: ${error.message}. The last saved draft was kept.`);
+                } else if (mode === 'rule-scenario') {
+                    const item = document.createElement('li');
+                    item.textContent = `Could not check combined rules: ${error.message}`;
+                    document.getElementById('combined-rule-results').replaceChildren(item);
                 } else {
                     alert(`❌ Error generating Frostbyte: ${error.message}`);
                 }

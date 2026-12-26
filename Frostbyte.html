@@ -5488,18 +5488,6 @@
           <div id="ems-insights-content" class="ems-insights-content">
             <!-- Dynamic badges go here -->
           </div>
-          <div id="selected-rack-address" hidden>
-            <label for="rack-host-address">Rack address</label>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <input id="rack-host-address" type="text" readonly />
-              <span id="rack-address-unavailable" hidden>Address unavailable</span>
-              <button id="copy-rack-address" type="button" class="ems-add-btn"
-                aria-label="Copy rack address" title="Copy rack address"
-                onclick="copyToClipboard(event, 'rack-host-address')">
-                <i class="fas fa-copy" aria-hidden="true"></i>
-              </button>
-            </div>
-          </div>
         </div>
 
         <label for="work-order">Work Order Number:</label>
@@ -5515,7 +5503,18 @@
           style="display: flex; gap: 10px; margin-bottom: 15px"
         >
           <div style="flex: 1">
-            <label for="quick-notes-rack">Rack:</label>
+            <div style="display: flex; align-items: baseline; gap: 8px;">
+              <label for="quick-notes-rack">Rack:</label>
+              <span id="selected-rack-address" style="min-width: 0; overflow-wrap: anywhere;" hidden>
+                <span id="rack-host-address"></span>
+                <button id="copy-rack-address" type="button" class="ems-add-btn"
+                  aria-label="Copy rack address" title="Copy rack address"
+                  onclick="copyToClipboard(event, 'rack-host-address')" hidden>
+                  <i class="fas fa-copy" aria-hidden="true"></i>
+                </button>
+                <span id="rack-address-unavailable" hidden>Address unavailable</span>
+              </span>
+            </div>
             <input
               type="text"
               id="quick-notes-rack"
@@ -5716,6 +5715,13 @@
             "max": 3600,
             "value": 30
           },
+          "deadAirWarningLead": {
+            "label": "Dead air early warning (seconds before infraction)",
+            "help": "Set to 0 to skip the early warning. The critical alert and infraction still occur at the threshold.",
+            "min": 0,
+            "max": 3599,
+            "value": 5
+          },
           "autosaveSeconds": {
             "label": "Auto-save delay after inactivity (seconds)",
             "min": 1,
@@ -5734,6 +5740,25 @@
             "help": "Off skips microphone access. The manual timer reset stays available.",
             "choices": { "enabled": "On", "disabled": "Off" },
             "value": "enabled"
+          },
+          "clipboardSeparator": {
+            "label": "Separate fields with",
+            "section": "clipboard",
+            "choices": { " | ": "Vertical bar ( | )", "\n": "New line", ", ": "Comma and space" },
+            "value": " | "
+          },
+          "clipboardCapitalization": {
+            "label": "Start copied notes with a capital letter",
+            "section": "clipboard",
+            "choices": { "enabled": "On", "disabled": "Off" },
+            "value": "enabled"
+          },
+          "clipboardPeriod": {
+            "label": "End copied notes with punctuation",
+            "help": "Adds a period only if the note does not already end in a period, question mark, or exclamation mark.",
+            "section": "clipboard",
+            "choices": { "enabled": "On", "disabled": "Off" },
+            "value": "disabled"
           }
         },
         "copy": {
@@ -5887,7 +5912,11 @@
             "defaultValue": ""
           }
         },
-        "noteActionVersion": 5,
+        "rtuSetpointWorkflow": {
+          "prompts": ["OLD_COOLING_SETPOINT", "OLD_HEATING_SETPOINT", "NEW_COOLING_SETPOINT", "NEW_HEATING_SETPOINT", "RTU_NUMBER"],
+          "note": "Changed setpoint to {3}°/{4}° for RTU {5} from {1}°/{2}°."
+        },
+        "noteActionVersion": 6,
         "noteActions": {},
         "displayRules": {
           "supportsButtonTargets": true,
@@ -6977,7 +7006,6 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
           updateTimerDisplay();
           updateTimerVisuals();
 
-          // Check for infraction at 30 seconds
           if (AppState.deadAirSeconds === AppState.deadAirThreshold) {
             recordInfraction();
           }
@@ -6993,43 +7021,27 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
 
       function updateTimerVisuals() {
         const timer = document.getElementById("dead-air-timer");
-        const warningOverlay = document.getElementById(
-          "dead-air-warning-overlay",
-        );
+        const overlay = document.getElementById("dead-air-warning-overlay");
+        const critical = AppState.deadAirSeconds >= AppState.deadAirThreshold;
+        const warning = !critical && AppState.deadAirSeconds >= deadAirWarningStart();
+        const wasWarning = timer.classList.contains("warning");
+        timer.classList.toggle("critical", critical);
+        timer.classList.toggle("warning", warning);
+        overlay?.classList.toggle("critical", critical && AppState.visualDeadAirWarnings);
+        overlay?.classList.toggle("warning", warning && AppState.visualDeadAirWarnings);
 
-        // Update timer colors
-        timer.classList.remove("warning", "critical");
-
-        // Update visual overlay warnings if enabled
-        if (AppState.visualDeadAirWarnings && warningOverlay) {
-          warningOverlay.classList.remove("warning", "critical");
-
-          if (AppState.deadAirSeconds >= 30) {
-            timer.classList.add("critical");
-            warningOverlay.classList.add("critical");
-            startTabFlash("🔴 DEAD AIR!");
-          } else if (AppState.deadAirSeconds >= 25) {
-            timer.classList.add("warning");
-            warningOverlay.classList.add("warning");
-            startTabFlash("⚠️ Dead Air Warning");
-          } else {
-            stopTabFlash();
-          }
-        } else if (warningOverlay) {
-          // Remove all visual warnings if disabled
-          warningOverlay.classList.remove("warning", "critical");
-
-          // Still update timer colors and tab flash
-          if (AppState.deadAirSeconds >= 30) {
-            timer.classList.add("critical");
-            startTabFlash("🔴 DEAD AIR!");
-          } else if (AppState.deadAirSeconds >= 25) {
-            timer.classList.add("warning");
-            startTabFlash("⚠️ Dead Air Warning");
-          } else {
-            stopTabFlash();
-          }
+        if (critical) {
+          if (wasWarning) stopTabFlash();
+          startTabFlash("🔴 DEAD AIR!");
+        } else if (warning) {
+          startTabFlash("⚠️ Dead Air Warning");
+        } else {
+          stopTabFlash();
         }
+      }
+
+      function deadAirWarningStart() {
+        return Math.max(1, AppState.deadAirThreshold - frostbyteSettings.deadAirWarningLead.value);
       }
 
       // Tab flashing functions with color
@@ -10844,30 +10856,83 @@ verified in {SYSTEM}
           return !message;
         };
         if (!canRun()) return;
-        if (action.tag && !Object.hasOwn(TAG_KEYWORDS, action.tag)) {
-          showNotification(`The tag "${action.tag}" is not configured for this button.`, "error");
+        const completion = action.completion ?? [
+          { type: "addNote" },
+          ...(action.tag ? [{ type: "applyTag", tag: action.tag }] : []),
+          ...(action.copyNote ? [{ type: "copyNote" }] : []),
+        ];
+        if (!Array.isArray(completion) || !completion.length ||
+            completion.some(step => !step || !["addNote", "applyTag", "copyNote"].includes(step.type) ||
+              (step.when !== undefined && !["rackSelected", "noRack"].includes(step.when)))) {
+          showNotification("This note button has an invalid completion sequence.", "error");
+          return;
+        }
+        const completedTypes = new Set();
+        for (const { type, tag } of completion) {
+          if (type === "applyTag" && (typeof tag !== "string" || !Object.hasOwn(TAG_KEYWORDS, tag))) {
+            showNotification(`The tag "${tag}" is not configured for this button.`, "error");
+            return;
+          }
+          const key = type === "applyTag" ? `${type}:${tag}` : type;
+          if (completedTypes.has(key)) {
+            showNotification("This note button has duplicate completion steps.", "error");
+            return;
+          }
+          completedTypes.add(key);
+        }
+        const needsText = steps => steps.some(step => step.type === "addNote" || step.type === "copyNote");
+        const activeSteps = () => completion.filter(step =>
+          !step.when || (step.when === "rackSelected") === Boolean(AppState.currentRack));
+        const hasActiveSteps = steps => {
+          if (!steps.length) showNotification("No completion steps match the current rack selection.", "info");
+          return steps.length > 0;
+        };
+        const usesText = needsText(completion);
+        if (usesText && (typeof action.noteText !== "string" || !action.noteText.trim())) {
+          showNotification("This note button is missing its text.", "error");
           return;
         }
         const steps = action.steps ?? [{ promptId: action.promptId, token: "answer" }];
+        if (!Array.isArray(steps) || (!usesText && steps.length) ||
+            steps.some(step => !step || !Object.hasOwn(frostbyteCatalog.copy, step.promptId) ||
+              typeof frostbyteCatalog.copy[step.promptId].message !== "string" ||
+              !/^answer(?:[2-9]|[1-9]\d+)?$/.test(step.token))) {
+          showNotification("This note button has an invalid prompt sequence.", "error");
+          return;
+        }
+        let active = activeSteps();
+        if (!hasActiveSteps(active)) return;
         const answers = new Map();
-        for (const { promptId, token } of steps) {
-          const answer = (await customPrompt(promptId))?.trim();
-          if (!answer) return;
-          answers.set(token, answer);
+        if (needsText(active)) {
+          for (const { promptId, token } of steps) {
+            const answer = (await customPrompt(promptId))?.trim();
+            if (!answer) return;
+            answers.set(token, answer);
+          }
         }
         if (!canRun()) return;
-        const note = action.noteText.replace(/\{(answer\d*)\}/g,
-          (match, token) => answers.get(token) ?? match);
-        addQuickNote(note);
-        if (action.tag) selectTagByName(action.tag);
-        if (action.copyNote) {
-          try {
-            await writeClipboardText(note);
-            showNotification("Note added and copied to clipboard.", "success");
-          } catch (error) {
-            console.error("Could not copy configured note:", error);
-            showNotification("Note added, but it could not be copied to the clipboard.", "warning");
+        active = activeSteps();
+        if (!hasActiveSteps(active)) return;
+        const addsNote = active.some(step => step.type === "addNote");
+        const note = needsText(active) ? action.noteText.replace(/\{(answer\d*)\}/g,
+          (match, token) => answers.get(token) ?? match) : "";
+        let clipboard;
+        for (const { type, tag } of active) {
+          if (type === "addNote") addQuickNote(note);
+          if (type === "applyTag") selectTagByName(tag);
+          if (type === "copyNote") {
+            clipboard = writeClipboardText(note).then(() => true, error => {
+              console.error("Could not copy configured note:", error);
+              return false;
+            });
           }
+        }
+        if (clipboard) {
+          const copied = await clipboard;
+          const message = copied
+            ? (addsNote ? "Note added and copied to clipboard." : "Text copied to clipboard.")
+            : (addsNote ? "Note added, but it could not be copied to the clipboard." : "Text could not be copied to the clipboard.");
+          showNotification(message, copied ? "success" : "warning");
         }
       }
 
@@ -11754,23 +11819,14 @@ verified in {SYSTEM}
       }
 
       async function addSetpointNote() {
-        const oldCool = await customPrompt("OLD_COOLING_SETPOINT");
-        if (!oldCool || oldCool.trim() === "") return;
-
-        const oldHeat = await customPrompt("OLD_HEATING_SETPOINT");
-        if (!oldHeat || oldHeat.trim() === "") return;
-
-        const newCool = await customPrompt("NEW_COOLING_SETPOINT");
-        if (!newCool || newCool.trim() === "") return;
-
-        const newHeat = await customPrompt("NEW_HEATING_SETPOINT");
-        if (!newHeat || newHeat.trim() === "") return;
-
-        const unit = await customPrompt("RTU_NUMBER");
-        if (!unit || unit.trim() === "") return;
-
-        const note = `Changed setpoint to ${newCool.trim()}°/${newHeat.trim()}° for RTU ${unit.trim()} from ${oldCool.trim()}°/${oldHeat.trim()}°.`;
-        addQuickNote(note);
+        const { prompts, note } = frostbyteCatalog.rtuSetpointWorkflow;
+        const answers = [];
+        for (const id of prompts) {
+          const answer = (await customPrompt(id))?.trim();
+          if (!answer) return;
+          answers.push(answer);
+        }
+        addQuickNote(note.replace(/\{(\d+)\}/g, (_, index) => answers[index - 1]));
       }
 
       async function addTestNote() {
@@ -12634,7 +12690,8 @@ verified in {SYSTEM}
             throw new Error("Element not found");
           }
 
-          const textToCopy = element.value.trim();
+          const input = typeof element.select === "function" ? element : undefined;
+          const textToCopy = (input ? input.value : element.textContent).trim();
 
           if (!textToCopy) {
             showNotification("Nothing to copy", "error");
@@ -12644,7 +12701,7 @@ verified in {SYSTEM}
           button.disabled = true;
           button.classList.add("loading");
 
-          await writeClipboardText(textToCopy, element);
+          await writeClipboardText(textToCopy, input);
 
           addButtonFeedback(button, "success");
           showNotification("Copied to clipboard!", "success");
@@ -12742,9 +12799,13 @@ verified in {SYSTEM}
           const storeNumber = formData.storeNumber || "N/A";
           const workOrder = formData.workOrder || "NA";
           const contactMethod = formData.contactMethod || "Inbound";
-          const notes = formData.notes
-            ? formData.notes.charAt(0).toUpperCase() + formData.notes.slice(1)
-            : "";
+          let notes = formData.notes;
+          if (notes && frostbyteSettings.clipboardCapitalization.value === "enabled") {
+            notes = notes.charAt(0).toUpperCase() + notes.slice(1);
+          }
+          if (notes && frostbyteSettings.clipboardPeriod.value === "enabled" && !/[.!?]$/.test(notes)) {
+            notes += ".";
+          }
 
           // Parse notes to auto-learn circuits assigned to racks
           if (storeNumber !== "N/A" && formData.notes) {
@@ -12761,7 +12822,7 @@ verified in {SYSTEM}
             notes,
           ]
             .filter((part, i) => i < 5 || part)
-            .join(" | ");
+            .join(frostbyteSettings.clipboardSeparator.value);
 
           if (
             !techName &&
@@ -14727,9 +14788,7 @@ verified in {SYSTEM}
         const selectedRack = AppState.currentRackStore === storeInput ? AppState.currentRack : null;
         const address = selectedRack && getRackAddress(storeInput, selectedRack);
         document.getElementById("selected-rack-address").hidden = !selectedRack;
-        const addressField = document.getElementById("rack-host-address");
-        addressField.value = address || "";
-        addressField.hidden = !address;
+        document.getElementById("rack-host-address").textContent = address || "";
         document.getElementById("copy-rack-address").hidden = !address;
         document.getElementById("rack-address-unavailable").hidden = Boolean(address);
 
@@ -15388,7 +15447,7 @@ verified in {SYSTEM}
 
       // Stop tab flashing when user returns to the tab
       window.addEventListener("focus", function () {
-        if (AppState.isTabFlashing && AppState.deadAirSeconds < 25) {
+        if (AppState.isTabFlashing && AppState.deadAirSeconds < deadAirWarningStart()) {
           // Only stop flashing if we're no longer in warning state
           stopTabFlash();
         }
