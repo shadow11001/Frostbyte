@@ -356,6 +356,12 @@
             margin: 5px 0;
         }
 
+        #rule-systems {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 12px;
+        }
+
         code {
             background: #f8f9fa;
             padding: 2px 6px;
@@ -492,13 +498,46 @@
             <div class="section">
                 <h2><i class="fas fa-file-code"></i> Load Template</h2>
                 <div class="info-box">
-                    <strong>⚠️ Important:</strong> First, load your Frostbyte.html file to extract its current configuration.
+                    <strong>⚠️ Important:</strong> Only load a Frostbyte.html file you trust. The visual editor reads JavaScript configuration from the template.
                 </div>
                 <div class="form-group">
                     <label>Select Frostbyte.html Template</label>
                     <input type="file" id="template-file" accept=".html" style="padding: 10px; border: 2px dashed #667eea; background: white;">
                 </div>
+                <p>Save all changes included in visual export in a portable project file. Open only projects you trust, just like templates.</p>
+                <button type="button" class="btn btn-secondary" onclick="document.getElementById('visual-project-file').click()">Open visual project</button>
+                <input type="file" id="visual-project-file" accept=".json" hidden onchange="openVisualProject(this)">
+                <button type="button" class="btn btn-secondary" onclick="generateFrostbyte('project')">Save visual project</button>
                 <div id="load-status" style="margin-top: 10px; padding: 10px; border-radius: 5px; display: none;"></div>
+                <fieldset class="form-group">
+                    <legend>Review before export</legend>
+                    <p>Compare the current visual edits with the loaded template or project. Source edits are not included.</p>
+                    <button type="button" class="btn btn-secondary" onclick="reviewVisualChanges()">Review visual changes</button>
+                    <ul id="visual-review-results" aria-live="polite"></ul>
+                </fieldset>
+                <fieldset class="form-group" id="visual-recovery">
+                    <legend>Recover visual edits</legend>
+                    <p>Keep one local draft of valid visual changes in this browser. It contains generated HTML, not live Frostbyte data or unsaved source edits.</p>
+                    <label><input type="checkbox" id="auto-save-visual-draft" onchange="toggleVisualDraft()" disabled> Keep a recovery draft in this browser</label>
+                    <button type="button" class="btn btn-secondary" id="restore-visual-draft" onclick="restoreVisualDraft()" disabled>Restore draft</button>
+                    <button type="button" class="btn btn-secondary" id="discard-visual-draft" onclick="discardVisualDraft()" disabled>Discard draft</button>
+                    <button type="button" class="btn btn-secondary" id="reset-visual-project" onclick="resetVisualProject()" disabled>Reset to loaded template</button>
+                    <p id="visual-draft-status" role="status"></p>
+                </fieldset>
+            </div>
+
+            <div class="section">
+                <details id="source-panel">
+                    <summary>Full-source editor</summary>
+                    <p>Edit the entire HTML, CSS, and JavaScript. Downloads use this source as-is. The layout preview does not run scripts or load external assets.</p>
+                    <div class="form-group">
+                        <label for="frostbyte-source">Frostbyte source</label>
+                        <textarea id="frostbyte-source" rows="24" wrap="off" spellcheck="false" style="font-family: monospace;" disabled></textarea>
+                    </div>
+                    <button type="button" class="btn btn-secondary" onclick="generateFrostbyte('source')">Load visual output into editor</button>
+                    <button type="button" class="btn btn-secondary" onclick="exportEditedSource('preview')">Preview source layout</button>
+                    <button type="button" class="btn btn-success" onclick="exportEditedSource('download')">Download source</button>
+                </details>
             </div>
 
             <div class="section">
@@ -518,22 +557,12 @@
             </div>
 
             <div class="section">
-                <h2>Theme Settings</h2>
-                <div class="form-group">
-                    <label>Default Theme</label>
-                    <select id="default-theme">
-                        <option value="light">Light Mode</option>
-                        <option value="dark">Dark Mode</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Primary Color (Light Mode)</label>
-                    <input type="color" id="primary-color-light" value="#f8f9fa">
-                </div>
-                <div class="form-group">
-                    <label>Primary Color (Dark Mode)</label>
-                    <input type="color" id="primary-color-dark" value="#2c2c2c">
-                </div>
+                <h2>App Settings</h2>
+                <div id="app-settings-fields"><p>Load a Frostbyte template to edit its settings.</p></div>
+                <p>Settings files contain the fields listed here, Power Cycle wording, and the built-in prompts shown in Modals when supported by the template. Other visual edits and user data are not included.</p>
+                <button type="button" class="btn btn-secondary" id="import-app-settings" disabled>Import app settings</button>
+                <button type="button" class="btn btn-secondary" id="export-app-settings" onclick="saveConfiguration()" disabled>Export app settings</button>
+                <input type="file" id="app-settings-file" accept=".json,application/json" hidden onchange="loadConfiguration(this)">
             </div>
         </div>
 
@@ -554,6 +583,7 @@
                 <button class="btn btn-success" onclick="addNewButton()">
                     <i class="fas fa-plus"></i> Add New Button
                 </button>
+                <button type="button" class="btn btn-secondary" id="undo-button-deletion" onclick="undoButtonDeletion()" disabled>Undo last button deletion</button>
                 
                 <!-- Controls Bar -->
                 <div id="buttons-controls" style="margin-top: 20px; padding: 15px; background: white; border-radius: 8px; border: 1px solid #dee2e6; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between;">
@@ -624,14 +654,22 @@
             <div class="section">
                 <h2>Conditional Display Rules</h2>
                 <div class="info-box">
-                    <strong>Info:</strong> Define rules for when certain buttons or sections should appear based on user actions.
+                    <strong>Info:</strong> Show or hide supported buttons and sections, or limit when an individual button can be used. Rules do not override existing workflow restrictions.
                 </div>
-                <button class="btn btn-success" onclick="addNewRule()">
+                <button class="btn btn-success" id="add-display-rule" onclick="addNewRule()" disabled>
                     <i class="fas fa-plus"></i> Add New Rule
                 </button>
                 <div id="rules-list" style="margin-top: 20px;">
                     <!-- Rules will be loaded here -->
                 </div>
+                <fieldset id="rule-scenario" class="form-group" hidden>
+                    <legend>Preview a scenario</legend>
+                    <p>See what each rule would do. This does not run Frostbyte or change your export. Another rule or an app restriction can still hide a target.</p>
+                    <label for="rule-scenario-system">Selected EMS</label>
+                    <select id="rule-scenario-system" onchange="renderRuleScenario()"></select>
+                    <label><input type="checkbox" id="rule-scenario-rack" onchange="renderRuleScenario()"> A rack is selected</label>
+                    <ul id="rule-scenario-results" aria-live="polite"></ul>
+                </fieldset>
             </div>
         </div>
 
@@ -640,9 +678,11 @@
             <div class="section">
                 <h2>Button Modals Configuration</h2>
                 <div class="info-box">
-                    <strong>Info:</strong> Configure modals that appear when buttons are clicked to collect additional information.
+                    Edit the wording and defaults for built-in prompts. Their workflow order and actions stay the same.
                 </div>
-                <button class="btn btn-success" onclick="addNewModal()">
+                <label for="modal-search">Find a prompt</label>
+                <input id="modal-search" type="search" placeholder="e.g. RTU Setpoint" oninput="loadModals()">
+                <button id="add-legacy-modal" class="btn btn-success" onclick="addNewModal()" hidden>
                     <i class="fas fa-plus"></i> Add New Modal
                 </button>
                 <div id="modals-list" style="margin-top: 20px;">
@@ -672,7 +712,7 @@
             <div class="section">
                 <h2>Feature Toggles</h2>
                 <div class="info-box">
-                    <strong>Info:</strong> Enable or disable major features of the application.
+                    <strong>Info:</strong> Visual output supports the War Room and Email Processor toggles. Use the full-source editor to change other features.
                 </div>
                 
                 <div class="feature-toggle" id="feature-dead-air">
@@ -741,28 +781,52 @@
             </div>
         </div>
 
+        <div id="form-tab" class="tab-content">
+            <div class="section">
+                <h2>Form Labels</h2>
+                <div class="form-group"><label for="label-tech-name">Technician</label><input id="label-tech-name" type="text"></div>
+                <div class="form-group"><label for="label-store-number">Store</label><input id="label-store-number" type="text"></div>
+                <div class="form-group"><label for="label-work-order">Work order</label><input id="label-work-order" type="text"></div>
+                <div class="form-group"><label for="label-dae">DAE</label><input id="label-dae" type="text"></div>
+            </div>
+        </div>
+
+        <div id="qa-tab" class="tab-content">
+            <div class="section">
+                <h2>QA Checklist</h2>
+                <div class="form-group"><label for="qa-items">One item per line</label><textarea id="qa-items" rows="12"></textarea></div>
+            </div>
+        </div>
+
+        <div id="tags-tab" class="tab-content">
+            <div class="section">
+                <h2>Tag Keywords</h2>
+                <p id="tag-editor-status">Load a template with tag settings to edit its keywords.</p>
+                <fieldset id="tag-editor" hidden>
+                    <legend>Edit tag keywords</legend>
+                    <div class="form-group">
+                        <label for="tag-picker">Tag</label>
+                        <select id="tag-picker" onchange="showTagKeywords()"></select>
+                        <label for="tag-keywords">One keyword or phrase per line</label>
+                        <textarea id="tag-keywords" rows="6" oninput="updateTagKeywords()"></textarea>
+                        <button type="button" class="btn btn-danger btn-small" id="remove-tag" onclick="removeTag()">Remove selected tag</button>
+                    </div>
+                    <div class="form-group">
+                        <label for="new-tag-name">New tag name</label>
+                        <input id="new-tag-name" type="text">
+                        <button type="button" class="btn btn-secondary btn-small" onclick="addTag()">Add tag</button>
+                    </div>
+                </fieldset>
+                <textarea id="tags-json" hidden aria-hidden="true"></textarea>
+            </div>
+        </div>
+
         <!-- Advanced Tab -->
         <div id="advanced-tab" class="tab-content">
             <div class="section">
                 <h2>Advanced Settings</h2>
                 <div class="warning-box">
                     <strong>Warning:</strong> Modifying these settings requires technical knowledge. Incorrect values may break the application.
-                </div>
-
-                <h3>Dead Air Timer</h3>
-                <div class="form-group">
-                    <label>Warning Threshold (seconds)</label>
-                    <input type="number" id="warning-threshold" value="30" min="1">
-                </div>
-                <div class="form-group">
-                    <label>Critical Threshold (seconds)</label>
-                    <input type="number" id="critical-threshold" value="45" min="1">
-                </div>
-
-                <h3>Auto-Save</h3>
-                <div class="form-group">
-                    <label>Auto-save Interval (seconds)</label>
-                    <input type="number" id="autosave-interval" value="30" min="5">
                 </div>
 
                 <h3>Custom CSS</h3>
@@ -782,18 +846,22 @@
 
     <!-- Action Bar -->
     <div class="action-bar">
-        <button class="btn btn-secondary" onclick="loadConfiguration()">
-            <i class="fas fa-folder-open"></i> Load Config
-        </button>
-        <button class="btn btn-warning" onclick="saveConfiguration()">
-            <i class="fas fa-save"></i> Save Config
-        </button>
         <button class="btn btn-primary" onclick="previewChanges()">
-            <i class="fas fa-eye"></i> Preview
+            <i class="fas fa-eye"></i> Preview layout
         </button>
         <button class="btn btn-success" onclick="generateFrostbyte()">
             <i class="fas fa-file-code"></i> Generate Frostbyte.html
         </button>
+    </div>
+
+    <div id="layout-preview" class="modal" role="dialog" aria-modal="true" aria-labelledby="layout-preview-title">
+        <div class="modal-content" style="max-width: 1100px;">
+            <h2 id="layout-preview-title">Frostbyte layout preview</h2>
+            <p>Static preview only. Scripts, forms, links, and external assets are unavailable. Use the scenario and rehearsal tools to check supported behavior.</p>
+            <iframe id="layout-preview-frame" title="Static Frostbyte layout" sandbox referrerpolicy="no-referrer"
+                style="width: 100%; height: 55vh;"></iframe>
+            <button type="button" class="btn btn-secondary" id="close-layout-preview" onclick="closeModal('layout-preview')">Close preview</button>
+        </div>
     </div>
 
     <!-- Button Editor Modal -->
@@ -807,22 +875,62 @@
                 <input type="text" id="button-label" placeholder="e.g., Forced Note">
             </div>
             <div class="form-group">
-                <label>Use Modal Prompt (Optional)</label>
-                <select id="button-modal-select" onchange="handleModalSelect()">
-                    <option value="">-- None (Custom Function) --</option>
-                    <!-- Populated dynamically from MODAL_REGISTRY -->
+                <label for="button-function">Action</label>
+                <select id="button-function" onchange="updateButtonActionEditor()">
+                    <option value="addQuickNote">Add a note</option>
+                    <option value="promptNote">Ask for input, then add a note</option>
+                    <option value="existing">Keep the built-in action</option>
                 </select>
             </div>
+            <div class="form-group" id="button-prompt-fields" hidden>
+                <div id="button-prompt-steps"></div>
+                <button type="button" class="btn btn-secondary btn-small" id="button-add-prompt" onclick="addButtonPromptStep()">Add another prompt</button>
+                <small>The note is added only after every prompt has an answer.</small>
+            </div>
+            <fieldset class="form-group" id="button-action-options" hidden>
+                <legend>When to run and what happens after</legend>
+                <label for="button-required-system">Only run for this EMS</label>
+                <select id="button-required-system"></select>
+                <label><input type="checkbox" id="button-requires-rack"> Require a selected rack</label>
+                <div id="button-visibility-options" hidden>
+                    <label for="button-unavailable-behavior">When requirements are not met</label>
+                    <select id="button-unavailable-behavior">
+                        <option value="">Keep the button visible and explain what to select</option>
+                        <option value="hide">Hide the button until requirements are met</option>
+                    </select>
+                </div>
+                <label for="button-action-tag">Tag after adding the note</label>
+                <select id="button-action-tag"></select>
+                <div id="button-copy-note-option" hidden>
+                    <label><input type="checkbox" id="button-copy-note"> Also copy the new note to the clipboard</label>
+                </div>
+            </fieldset>
             <div class="form-group">
-                <label>Button Function Name</label>
-                <input type="text" id="button-function" placeholder="e.g., addForcedNote">
+                <label for="button-note-text">Note wording</label>
+                <textarea id="button-note-text" placeholder="e.g., Checked controller communications." oninput="renderPowerCyclePreview()"></textarea>
+            </div>
+            <fieldset class="form-group" id="button-prompt-preview" hidden>
+                <legend>Rehearse this prompt sequence</legend>
+                <p>Use sample answers and a sample EMS and rack state. No note or tag is saved. Separate Display Rules do not run here.</p>
+                <label for="prompt-preview-ems">Sample selected EMS</label>
+                <select id="prompt-preview-ems"></select>
+                <label><input type="checkbox" id="prompt-preview-rack"> A sample rack is selected</label>
+                <button type="button" class="btn btn-secondary btn-small" id="start-prompt-preview" onclick="startPromptPreview()">Start rehearsal</button>
+                <div id="prompt-preview-step"></div>
+                <p id="prompt-preview-result" role="status" style="white-space: pre-wrap;"></p>
+            </fieldset>
+            <div class="form-group" id="button-opus-wording" hidden>
+                <label for="button-note-opus">Opus wording</label>
+                <textarea id="button-note-opus" oninput="renderPowerCyclePreview()"></textarea>
+                <details>
+                    <summary>Preview sample notes</summary>
+                    <p>These examples use either no controller context or the sample rack LTA.</p>
+                    <ul id="power-cycle-preview"></ul>
+                </details>
+                <small>Use {rack} to insert “ on ” followed by the current rack or controller context.</small>
             </div>
             <div class="form-group">
-                <label>Note Text Template</label>
-                <textarea id="button-note-text" placeholder="e.g., Called {system} and forced unit {unit}."></textarea>
-            </div>
-            <div class="form-group">
-                <label>Button Category</label>
+                <label for="button-category">Button Category</label>
                 <select id="button-category" onchange="handleCategoryChange()">
                     <!-- Populated dynamically -->
                 </select>
@@ -852,10 +960,6 @@
                     <option value="primary-quick">Primary (Purple)</option>
                 </select>
             </div>
-            <div class="form-group checkbox-group">
-                <input type="checkbox" id="button-requires-modal">
-                <label>Requires Modal Input</label>
-            </div>
             <div class="modal-footer">
                 <button class="btn btn-secondary" onclick="closeModal('button-modal')">Cancel</button>
                 <button class="btn btn-primary" onclick="saveButton()">Save Button</button>
@@ -870,61 +974,34 @@
                 <h2 id="rule-modal-title">Edit Display Rule</h2>
             </div>
             
+            <fieldset class="form-group">
+                <legend>Selected EMS is one of these (optional)</legend>
+                <div id="rule-systems"></div>
+            </fieldset>
             <div class="form-group">
-                <label>Trigger Type</label>
-                <select id="rule-type" onchange="handleRuleTypeChange()">
-                    <option value="system">System Selected</option>
-                    <option value="custom">Custom Condition (Advanced)</option>
+                <label><input type="checkbox" id="rule-requires-rack"> A rack is selected</label>
+            </div>
+            <div class="form-group">
+                <label for="rule-match">Match conditions</label>
+                <select id="rule-match">
+                    <option value="all">All chosen conditions (AND)</option>
+                    <option value="any">Any chosen condition (OR)</option>
                 </select>
             </div>
 
-            <div id="rule-system-group" class="form-group">
-                <label>When System Is:</label>
-                <select id="rule-system">
-                    <!-- Populated dynamically -->
-                </select>
-            </div>
-
-            <div id="rule-custom-group" class="form-group" style="display: none;">
-                <label>Custom Condition (JavaScript)</label>
-                <input type="text" id="rule-condition" placeholder="e.g., selectSystem('Novar') || selectSystem('E2')">
-                <small style="color: #666;">Enter a JavaScript expression that returns true/false.</small>
-            </div>
-
             <div class="form-group">
-                <label>Action</label>
+                <label for="rule-action">Action</label>
                 <select id="rule-action">
-                    <option value="show">Show Element</option>
-                    <option value="hide">Hide Element</option>
+                    <option value="show">Show only when conditions match</option>
+                    <option value="hide">Hide when conditions match</option>
+                    <option value="enable" hidden disabled>Allow clicks only when conditions match</option>
+                    <option value="disable" hidden disabled>Block clicks when conditions match</option>
                 </select>
             </div>
 
             <div class="form-group">
-                <label>Target Section/Element</label>
-                <select id="rule-target-select" onchange="handleRuleTargetChange()">
-                    <optgroup label="Standard Sections">
-                        <option value="system-login">System Login Section</option>
-                        <option value="diagnostics">Diagnostics Section</option>
-                        <option value="actions">Actions Section</option>
-                        <option value="downloads">Downloads Section</option>
-                        <option value="escalations">Escalations Section</option>
-                        <option value="call-status">Call Status Section</option>
-                        <option value="special-cases">Special Cases Section</option>
-                        <option value="recommendations">Recommendations Section</option>
-                        <option value="communication">Communication Section</option>
-                    </optgroup>
-                    <optgroup label="Features">
-                        <option value="war-room-btn">War Room Button</option>
-                        <option value="database-btn">Database Button</option>
-                        <option value="qa-checklist">QA Checklist</option>
-                    </optgroup>
-                    <option value="_custom_">Custom ID...</option>
-                </select>
-            </div>
-
-            <div id="rule-custom-target-group" class="form-group" style="display: none;">
-                <label>Custom Element ID</label>
-                <input type="text" id="rule-target-custom" placeholder="e.g., my-custom-div">
+                <label for="rule-target-select">Button or section</label>
+                <select id="rule-target-select" onchange="updateDisplayRuleActions()"></select>
             </div>
 
             <div class="modal-footer">
@@ -952,13 +1029,6 @@
             version: '2.0.0',
             title: 'Upstream Digital Assets - Frostbyte',
             description: 'Upstream Digital Assets Notes Application',
-            theme: {
-                default: 'light',
-                colors: {
-                    light: '#f8f9fa',
-                    dark: '#2c2c2c'
-                }
-            },
             buttons: [],
             categoryOrder: [],
             notesFormat: {
@@ -982,8 +1052,6 @@
                 database: true
             },
             advanced: {
-                warningThreshold: 30,
-                criticalThreshold: 45,
                 autosaveInterval: 30,
                 customCSS: '',
                 customJS: ''
@@ -993,6 +1061,18 @@
         let currentEditingButton = null;
         let currentEditingRule = null;
         let frostbyteTemplate = null; // Store the loaded Frostbyte.html content
+        let originalVisualState;
+        let lastButtonDeletion;
+        let originalOtherVisualState;
+        let originalQaText;
+        let originalButtonGroups;
+        let originalDaeLabels;
+        let appSettingsCatalog;
+        let legacyAppSettings = false;
+        const VISUAL_DRAFT_KEY = 'frostbyte-generator-visual-draft-v1';
+        let visualDraftTimer;
+        let lastDraftState;
+        const APP_SETTINGS_PATTERN = /(<script type="application\/json" id="frostbyte-settings">)[\s\S]*?(<\/script>)/;
 
         // Initialize the application
         function init() {
@@ -1002,6 +1082,7 @@
             loadRules();
             setupFileUpload();
             loadCategoriesTab();
+            refreshVisualDraftControls();
         }
 
         // Setup file upload handler
@@ -1054,7 +1135,14 @@
         }
 
         // Load the Frostbyte.html template from file
-        function loadFrostbyteTemplate(file) {
+        function loadFrostbyteTemplate(file, { replacingProject = false } = {}) {
+            const source = document.getElementById('frostbyte-source');
+            const visualChanges = replacingProject && originalVisualState != null && visualState() !== originalVisualState;
+            if ((source.value !== source.defaultValue || visualChanges) &&
+                !confirm(replacingProject ? 'Replace the current edits with this visual project?' : 'Replace your unsaved source edits?')) {
+                document.getElementById('template-file').value = '';
+                return;
+            }
             const statusDiv = document.getElementById('load-status');
             statusDiv.style.display = 'block';
             statusDiv.style.background = '#fff3cd';
@@ -1066,6 +1154,16 @@
             reader.onload = (e) => {
                 try {
                     frostbyteTemplate = e.target.result;
+                    originalVisualState = null;
+                    originalOtherVisualState = null;
+                    document.getElementById('reset-visual-project').disabled = true;
+                    document.getElementById('auto-save-visual-draft').disabled = true;
+                    lastButtonDeletion = undefined;
+                    document.getElementById('undo-button-deletion').disabled = true;
+                    document.getElementById('visual-review-results').replaceChildren();
+                    source.defaultValue = frostbyteTemplate;
+                    source.value = frostbyteTemplate;
+                    source.disabled = false;
                     parseExistingConfiguration();
                     
                     // Reload UI with parsed data
@@ -1074,6 +1172,12 @@
                     loadRules();
                     loadModals();
                     loadCategoriesTab();
+                    loadTagEditor();
+                    originalVisualState = visualState();
+                    originalOtherVisualState = visualState({ includeAppSettings: false });
+                    lastDraftState = undefined;
+                    document.getElementById('reset-visual-project').disabled = false;
+                    document.getElementById('auto-save-visual-draft').disabled = false;
                     
                     statusDiv.style.background = '#d4edda';
                     statusDiv.style.borderLeft = '4px solid #28a745';
@@ -1085,7 +1189,7 @@
                 } catch (error) {
                     statusDiv.style.background = '#f8d7da';
                     statusDiv.style.borderLeft = '4px solid #dc3545';
-                    statusDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i> ❌ Error loading file: ${error.message}`;
+                    statusDiv.textContent = `Error loading file: ${error.message}`;
                     console.error('Error loading Frostbyte.html:', error);
                 }
             };
@@ -1151,100 +1255,26 @@
                 }
 
                 // Parse QA Checklist
-                const qaMatch = frostbyteTemplate.match(/<- This should finally make dark mode work with visible QA_CHECKLIST_START -->([\s\S]*?)<- This should finally make dark mode work with visible QA_CHECKLIST_END -->/);
+                const qaMatch = frostbyteTemplate.match(/<!-- QA_CHECKLIST_START -->([\s\S]*?)<!-- QA_CHECKLIST_END -->/);
                 if (qaMatch && qaMatch[1]) {
-                    const checklistItems = [];
-                    const divs = qaMatch[1].match(/<div class="checklist-text">([\s\S]*?)<\/div>/g);
-                    if (divs) {
-                        divs.forEach(div => {
-                            const textMatch = div.match(/<div class="checklist-text">([\s\S]*?)<\/div>/);
-                            if (textMatch && textMatch[1]) {
-                                checklistItems.push(textMatch[1].trim());
-                            }
-                        });
-                        config.qaChecklist = checklistItems;
-                        document.getElementById('qa-items').value = checklistItems.join('\n');
-                    }
+                    const checklist = new DOMParser().parseFromString(qaMatch[1], 'text/html');
+                    config.qaChecklist = Array.from(checklist.querySelectorAll('.checklist-text'),
+                        (item) => item.textContent.trim().replace(/\s+/g, ' '));
                 }
+                originalQaText = (config.qaChecklist || []).join('\n');
+                document.getElementById('qa-items').value = originalQaText;
 
-                // Parse Tab Toggles
-                const emailTabMatch = frostbyteTemplate.match(/<div id="email-processing"[^>]*style="display:\s*none/);
-                if (emailTabMatch) {
-                    config.features.EmailProcessor = false;
-                } else {
-                    config.features.EmailProcessor = true;
+                for (const [feature, key, id] of [['email-processor', 'emailProcessor', 'email-processing'], ['war-room', 'warRoom', 'war-room']]) {
+                    const hidden = frostbyteTemplate.includes(`/* generator: hide ${id} */`) ||
+                        new RegExp(`<div id="${id}"[^>]*style="display:\\s*none`).test(frostbyteTemplate);
+                    config.features[key] = !hidden;
+                    document.querySelector(`#feature-${feature} .toggle-switch`).classList.toggle('active', !hidden);
                 }
-                
-                const warTabMatch = frostbyteTemplate.match(/<div id="war-room"[^>]*style="display:\s*none/);
-                if (warTabMatch) {
-                    config.features.WarRoom = false;
-                } else {
-                    config.features.WarRoom = true;
-                }
-                document.getElementById('feature-email').checked = config.features.EmailProcessor;
-                document.getElementById('feature-warroom').checked = config.features.WarRoom;
-                
-                // Parse TAG_KEYWORDS later when APP_CONFIG matched
-
-
-                // Parse Checkboxes and Labels inside the template
-                const labelsMatch = {
-                    techName: frostbyteTemplate.match(/<label for="tech-name">([^<]+)<\/label>/),
-                    storeNumber: frostbyteTemplate.match(/<label for="store-number">([^<]+)<\/label>/),
-                    workOrder: frostbyteTemplate.match(/<label for="work-order">([^<]+)<\/label>/),
-                    dae: frostbyteTemplate.match(/<label for="autofill">([^<]+)<\/label>/)
-                };
-                
-                if (labelsMatch.techName) {
-                    config.formLabels = {
-                        techName: labelsMatch.techName[1] || 'Technician Name:',
-                        storeNumber: labelsMatch.storeNumber ? labelsMatch.storeNumber[1] : 'Store Number:',
-                        workOrder: labelsMatch.workOrder ? labelsMatch.workOrder[1] : 'Work Order Number:',
-                        dae: labelsMatch.dae ? labelsMatch.dae[1] : 'Select a DAE:'
-                    };
-                    document.getElementById('label-tech-name').value = config.formLabels.techName;
-                    document.getElementById('label-store-number').value = config.formLabels.storeNumber;
-                    document.getElementById('label-work-order').value = config.formLabels.workOrder;
-                    document.getElementById('label-dae').value = config.formLabels.dae;
-                }
-
-                // Parse QA Checklist
-                const qaMatch = frostbyteTemplate.match(/<- This should finally make dark mode work with visible QA_CHECKLIST_START -->([\s\S]*?)<- This should finally make dark mode work with visible QA_CHECKLIST_END -->/);
-                if (qaMatch && qaMatch[1]) {
-                    const checklistItems = [];
-                    const divs = qaMatch[1].match(/<div class="checklist-text">([\s\S]*?)<\/div>/g);
-                    if (divs) {
-                        divs.forEach(div => {
-                            const textMatch = div.match(/<div class="checklist-text">([\s\S]*?)<\/div>/);
-                            if (textMatch && textMatch[1]) {
-                                checklistItems.push(textMatch[1].trim());
-                            }
-                        });
-                        config.qaChecklist = checklistItems;
-                        document.getElementById('qa-items').value = checklistItems.join('\n');
-                    }
-                }
-
-                // Parse Tab Toggles
-                const emailTabMatch = frostbyteTemplate.match(/<div id="email-processing"[^>]*style="display:\s*none/);
-                if (emailTabMatch) {
-                    config.features.EmailProcessor = false;
-                } else {
-                    config.features.EmailProcessor = true;
-                }
-                
-                const warTabMatch = frostbyteTemplate.match(/<div id="war-room"[^>]*style="display:\s*none/);
-                if (warTabMatch) {
-                    config.features.WarRoom = false;
-                } else {
-                    config.features.WarRoom = true;
-                }
-                document.getElementById('feature-email').checked = config.features.EmailProcessor;
-                document.getElementById('feature-warroom').checked = config.features.WarRoom;
-                
-                // Parse TAG_KEYWORDS later when APP_CONFIG matched
 
                 // Extract APP_CONFIG
+                const tagKeywordsField = document.getElementById('tags-json');
+                tagKeywordsField.value = '';
+                config.appConfig = null;
                 const appConfigMatch = frostbyteTemplate.match(/const APP_CONFIG = (\{[\s\S]*?\});/);
                 if (appConfigMatch) {
                     try {
@@ -1255,11 +1285,10 @@
                         if (appConfig.DAE_TEMPLATES) {
                             config.daeTemplates = appConfig.DAE_TEMPLATES;
                             console.log(`✅ Parsed ${Object.keys(config.daeTemplates).length} DAE templates from APP_CONFIG`);
-
-                        if (config.appConfig.TAG_KEYWORDS) {
-                            document.getElementById('tags-json').value = JSON.stringify(config.appConfig.TAG_KEYWORDS, null, 2);
                         }
 
+                        if (appConfig.TAG_KEYWORDS) {
+                            tagKeywordsField.value = JSON.stringify(appConfig.TAG_KEYWORDS, null, 2);
                         }
                     } catch (e) {
                         console.warn('Could not parse APP_CONFIG:', e);
@@ -1291,24 +1320,10 @@
                     document.getElementById('notes-format').value = formatMatch[0];
                 }
 
-                // Extract thresholds
-                const deadAirMatch = frostbyteTemplate.match(/deadAirThreshold:\s*(\d+)/);
-                if (deadAirMatch) {
-                    config.advanced.warningThreshold = parseInt(deadAirMatch[1]);
-                    document.getElementById('warning-threshold').value = deadAirMatch[1];
-                }
+                loadAppSettingsCatalog();
 
-                // Extract Display Rules
-                const rulesMatch = frostbyteTemplate.match(/const DISPLAY_RULES = (\[[\s\S]*?\]);/);
-                if (rulesMatch) {
-                    try {
-                        const rules = new Function(`return ${rulesMatch[1]}`)();
-                        config.displayRules = rules;
-                        console.log(`✅ Parsed ${rules.length} display rules`);
-                    } catch (e) {
-                        console.warn('Could not parse Display Rules:', e);
-                    }
-                }
+                config.displayRules = [...(appSettingsCatalog?.displayRules?.rules ?? [])];
+                validateDisplayRules(config.displayRules);
 
                 // Extract Modal Registry
                 // Matches: const MODAL_REGISTRY = { ... };
@@ -1333,9 +1348,25 @@
                     }
                 }
 
+                if (appSettingsCatalog?.copy) {
+                    config.modals = config.modals.filter(modal => modal.isRegistry);
+                    applySharedCopy(appSettingsCatalog.copy, { initialize: true });
+                }
+                for (const button of config.buttons) {
+                    if (!button.noteActionId) continue;
+                    const action = appSettingsCatalog?.noteActions?.[button.noteActionId];
+                    const steps = action?.steps ?? [{ promptId: action?.promptId, token: 'answer' }];
+                    const error = validatePromptSteps(steps, action?.noteText) || validatePromptActionOptions(action);
+                    if (error) throw new Error(`${button.label}: ${error}`);
+                    Object.assign(button, { promptSteps: steps, noteText: action.noteText,
+                        system: action.system, requiresRack: action.requiresRack, tag: action.tag,
+                        hideWhenUnavailable: action.hideWhenUnavailable,
+                        copyNote: action.copyNote,
+                        functionName: 'promptNote', requiresModal: true });
+                }
                 console.log('✅ Configuration parsed from Frostbyte.html');
             } catch (error) {
-                console.error('Error parsing configuration:', error);
+                throw new Error('Could not read visual configuration. You can still edit the full source.', { cause: error });
             }
         }
 
@@ -1343,7 +1374,13 @@
         function parseButtonsFromHTML() {
             const parser = new DOMParser();
             const doc = parser.parseFromString(frostbyteTemplate, 'text/html');
-            const buttons = doc.querySelectorAll('.quick-note-btn, button[onclick*="add"], button[onclick*="selectSystem"]');
+            originalDaeLabels = new Map(Array.from(doc.querySelectorAll('#autofill option'),
+                option => [option.value, option.textContent.trim()]));
+            const quickNotes = doc.getElementById('quick-notes');
+            const buttons = quickNotes?.querySelectorAll('button.quick-note-btn') || [];
+            originalButtonGroups = [...(quickNotes?.querySelectorAll(':scope > .accordion-group[data-group]') || [])]
+                .map(group => group.querySelector('.accordion-header span').textContent.trim());
+            config.categoryOrder = [...originalButtonGroups];
             
             config.buttons = [];
             config.modals = []; // Reset modals
@@ -1627,12 +1664,32 @@
                     else subCategory = dataSubcat.charAt(0).toUpperCase() + dataSubcat.slice(1);
                 }
                 
+                const noteArgument = /^(?:addQuickNote|addQuickNoteWithInput|addDownloadNote)\s*\(\s*("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/s.exec(onclick.trim())?.[1];
+                if (noteArgument) {
+                    noteText = noteArgument.startsWith('"')
+                        ? JSON.parse(noteArgument)
+                        : noteArgument.slice(1, -1).replace(/\\(['\\])/g, '$1');
+                }
+                if (button.hasAttribute('data-note-default')) noteText = button.dataset.noteDefault;
+                if (parentGroup) {
+                    category = parentGroup.querySelector('.accordion-header span').textContent.trim();
+                } else {
+                    category = 'Common';
+                }
                 config.buttons.push({
                     id: `btn-${index}`,
                     label: label,
                     title: title,
                     className: className,
                     onclick: onclick,
+                    originalHTML: button.outerHTML,
+                    originalLabel: label,
+                    originalClass: className,
+                    actionId: button.dataset.actionId,
+                    noteActionId: button.dataset.noteActionId,
+                    displayRuleId: button.dataset.displayRuleId,
+                    noteArgument,
+                    opusText: button.dataset.noteOpus,
                     functionName: functionName,
                     noteText: noteText,
                     category: category,
@@ -1726,7 +1783,7 @@
         }
 
         // Switch between tabs
-        function switchTab(tabName) {
+        function switchTab(tabName, button = event.currentTarget) {
             // Hide all tabs
             document.querySelectorAll('.tab-content').forEach(tab => {
                 tab.classList.remove('active');
@@ -1737,7 +1794,7 @@
 
             // Show selected tab
             document.getElementById(`${tabName}-tab`).classList.add('active');
-            event.target.classList.add('active');
+            button.classList.add('active');
             
             if (tabName === 'categories') {
                 loadCategoriesTab();
@@ -1932,17 +1989,17 @@
                 </div>
                 <div style="margin-bottom: 8px; padding-right: 70px;">
                     <div style="margin-bottom: 5px;">
-                        <span style="background: #667eea; color: white; padding: 2px 6px; border-radius: 3px; font-size: 10px; display: inline-block; margin-right: 3px;"><i class="fas fa-folder" style="font-size: 9px;"></i> ${button.category}</span>
-                        ${button.subCategory ? `<span style="background: #28a745; color: white; padding: 2px 6px; border-radius: 3px; font-size: 10px; display: inline-block;"><i class="fas fa-tag" style="font-size: 8px;"></i> ${button.subCategory}</span>` : ''}
+                        <span style="background: #667eea; color: white; padding: 2px 6px; border-radius: 3px; font-size: 10px; display: inline-block; margin-right: 3px;"><i class="fas fa-folder" style="font-size: 9px;"></i> <span data-card-category></span></span>
+                        ${button.subCategory ? `<span style="background: #28a745; color: white; padding: 2px 6px; border-radius: 3px; font-size: 10px; display: inline-block;"><i class="fas fa-tag" style="font-size: 8px;"></i> <span data-card-subcategory></span></span>` : ''}
                     </div>
                     <h4 style="margin: 5px 0 0 0;">
                         <i class="fas fa-grip-vertical" style="color: #ccc; margin-right: 5px; font-size: 12px;"></i>
-                        ${button.label}
+                        <span data-card-label></span>
                         ${button.requiresModal ? '<i class="fas fa-edit" style="color: #ffc107; margin-left: 5px; font-size: 11px;" title="Requires Modal Input"></i>' : ''}
                     </h4>
                 </div>
-                <p style="margin: 5px 0;"><strong>Function:</strong> <code style="font-size: 11px;">${button.functionName}()</code></p>
-                ${button.noteText ? `<p style="margin: 5px 0; font-size: 12px; color: #666;"><strong>Note:</strong> ${button.noteText.length > 50 ? button.noteText.substring(0, 50) + '...' : button.noteText}</p>` : ''}
+                <p style="margin: 5px 0;"><strong>Action:</strong> <span data-card-action></span></p>
+                ${button.noteText ? `<p style="margin: 5px 0; font-size: 12px; color: #666;"><strong>Note:</strong> <span data-card-note></span></p>` : ''}
                 ${button.requiresModal ? `<p style="margin: 5px 0;"><span style="background: #fff3cd; border: 1px solid #ffc107; color: #856404; padding: 3px 8px; border-radius: 3px; font-size: 11px; display: inline-block;"><i class="fas fa-keyboard"></i> Requires Input</span></p>` : ''}
                 <div class="actions" style="margin-top: 10px; border-top: 1px solid #e9ecef; padding-top: 10px;">
                     <button class="btn btn-primary btn-small" onclick="event.stopPropagation(); editButton(${button.originalIndex})" style="flex: 1;">
@@ -1955,6 +2012,25 @@
            
            
             `;
+            card.querySelector('[data-card-category]').textContent = button.category;
+            if (button.subCategory) card.querySelector('[data-card-subcategory]').textContent = button.subCategory;
+            card.querySelector('[data-card-label]').textContent = button.label;
+            if (canDuplicateButton(button)) {
+                const duplicate = document.createElement('button');
+                duplicate.className = 'btn btn-secondary btn-small';
+                duplicate.textContent = 'Duplicate';
+                duplicate.setAttribute('aria-label', `Duplicate ${button.label}`);
+                duplicate.onclick = (event) => {
+                    event.stopPropagation();
+                    duplicateButton(button.originalIndex);
+                };
+                card.querySelector('.actions').append(duplicate);
+            }
+            card.querySelector('[data-card-action]').textContent = button.noteActionId ? 'Ask for input, then add a note' :
+                button.functionName === 'addQuickNote' && !button.requiresModal && !button.onclick?.includes('showPingButtons') ?
+                'Add a note' : 'Built-in action';
+            if (button.noteText) card.querySelector('[data-card-note]').textContent =
+                button.noteText.length > 50 ? `${button.noteText.slice(0, 50)}...` : button.noteText;
 
             // Drag and drop events            card.addEventListener('dragstart', handleDragStart);
             card.addEventListener('dragover', handleDragOver);
@@ -2052,12 +2128,16 @@
             const modal = document.getElementById(modalId);
             if (modal) {
                 modal.classList.remove('show');
+                if (modalId === 'layout-preview') {
+                    document.getElementById('layout-preview-frame').removeAttribute('srcdoc');
+                }
             }
         }
 
         // Show notification helper
         function showNotification(message, type = 'success') {
             const notification = document.createElement('div');
+            notification.setAttribute('role', type === 'success' ? 'status' : 'alert');
             notification.style.cssText = `
                 position: fixed;
                 top: 20px;
@@ -2070,7 +2150,10 @@
                 z-index: 10000;
                 animation: slideIn 0.3s ease-out;
             `;
-            notification.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${message}`;
+            const icon = document.createElement('i');
+            icon.className = `fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}`;
+            icon.setAttribute('aria-hidden', 'true');
+            notification.append(icon, ` ${message}`);
             document.body.appendChild(notification);
             
             setTimeout(() => {
@@ -2091,18 +2174,6 @@
             loadButtons();
         }
 
-        // Rule Management
-        function handleRuleTypeChange() {
-            const type = document.getElementById('rule-type').value;
-            document.getElementById('rule-system-group').style.display = type === 'system' ? 'block' : 'none';
-            document.getElementById('rule-custom-group').style.display = type === 'custom' ? 'block' : 'none';
-        }
-
-        function handleRuleTargetChange() {
-            const val = document.getElementById('rule-target-select').value;
-            document.getElementById('rule-custom-target-group').style.display = val === '_custom_' ? 'block' : 'none';
-        }
-
         // Helper to get available systems from buttons
         function getAvailableSystems() {
             const systems = new Set();
@@ -2120,313 +2191,236 @@
             return [...systems].sort();
         }
 
-        // Populate system dropdown
-        function populateRuleSystemDropdown(ensureValue) {
-            const select = document.getElementById('rule-system');
-            if (!select) return;
-            
-            const currentVal = select.value;
-            select.innerHTML = '';
-            
-            const systems = getAvailableSystems();
-            
-            // If we need to ensure a value exists and it's not in the list, add it
-            if (ensureValue && !systems.includes(ensureValue)) {
-                systems.push(ensureValue);
-                systems.sort();
-            }
-
-            systems.forEach(sys => {
-                const option = document.createElement('option');
-                option.value = sys;
-                option.textContent = sys;
-                select.appendChild(option);
-            });
-            
-            // Restore value if it exists in new list, otherwise default to first
-            if (ensureValue && systems.includes(ensureValue)) {
-                select.value = ensureValue;
-            } else if (systems.includes(currentVal)) {
-                select.value = currentVal;
-            } else if (systems.length > 0) {
-                select.value = systems[0];
-            }
-        }
-
         function addNewRule() {
-            currentEditingRule = null;
-            document.getElementById('rule-modal-title').textContent = 'Add New Display Rule';
-            
-            // Populate systems first
-            populateRuleSystemDropdown();
-            
-            // Reset form
-            document.getElementById('rule-type').value = 'system';
-            
-            const systemSelect = document.getElementById('rule-system');
-            if (systemSelect.options.length > 0) {
-                systemSelect.selectedIndex = 0;
-            }
-
-            document.getElementById('rule-condition').value = '';
-            document.getElementById('rule-action').value = 'show';
-            document.getElementById('rule-target-select').value = 'downloads';
-            document.getElementById('rule-target-custom').value = '';
-            
-            handleRuleTypeChange();
-            handleRuleTargetChange();
-            
-            openModal('rule-modal');
+            editRule(null);
         }
 
-        function editRule(index) {
-            currentEditingRule = index;
-            const rule = config.displayRules[index];
-            
-            document.getElementById('rule-modal-title').textContent = 'Edit Display Rule';
-            
-            // Parse condition first to get system
-            const systemMatch = rule.condition.match(/selectSystem\(['"]([^'"]+)['"]\)/);
-            const systemVal = systemMatch ? systemMatch[1] : null;
-
-            // Populate systems with ensureValue
-            populateRuleSystemDropdown(systemVal);
-            
-            if (systemMatch) {
-                document.getElementById('rule-type').value = 'system';
-                document.getElementById('rule-system').value = systemVal;
-                document.getElementById('rule-condition').value = rule.condition; // Keep original just in case
-            } else {
-                document.getElementById('rule-type').value = 'custom';
-                document.getElementById('rule-condition').value = rule.condition;
-            }
-            
-            document.getElementById('rule-action').value = rule.action;
-            
-            // Check target
-            const select = document.getElementById('rule-target-select');
-            const options = Array.from(select.options).map(o => o.value);
-            
-            if (options.includes(rule.target)) {
-                select.value = rule.target;
-                document.getElementById('rule-target-custom').value = '';
-            } else {
-                select.value = '_custom_';
-                document.getElementById('rule-target-custom').value = rule.target;
-            }
-            
-            handleRuleTypeChange();
-            handleRuleTargetChange();
-            
-            openModal('rule-modal');
+        function isDisplayRuleButton(button) {
+            return !['Common', 'System Login'].includes(button.category);
         }
 
-        function saveRule() {
-            const type = document.getElementById('rule-type').value;
-            let condition = '';
-            
-            if (type === 'system') {
-                const system = document.getElementById('rule-system').value;
-                condition = `selectSystem('${system}')`;
-            } else {
-                condition = document.getElementById('rule-condition').value;
-            }
-            
-            if (!condition) {
-                alert('Please enter a condition');
-                return;
-            }
-            
-            const action = document.getElementById('rule-action').value;
-            
-            let target = document.getElementById('rule-target-select').value;
-            if (target === '_custom_') {
-                target = document.getElementById('rule-target-custom').value;
-            }
-            
-            if (!target) {
-                alert('Please select or enter a target element');
-                return;
-            }
-            
-            const ruleData = {
-                condition: condition,
-                action: action,
-                target: target
-            };
-            
-            if (currentEditingRule !== null) {
-                config.displayRules[currentEditingRule] = ruleData;
-            } else {
-                config.displayRules.push(ruleData);
-            }
-            
-            closeModal('rule-modal');
-            loadRules();
+        function displayRuleButtonLabel(button) {
+            const location = [button.category, button.subCategory].filter(Boolean).join(' / ');
+            return `${button.label} (${location})${button.title && button.title !== button.label ? ` — ${button.title}` : ''}`;
         }
 
-        // Load display rules
-        function loadRules() {
-            const rulesList = document.getElementById('rules-list');
-            if (!rulesList) return;
-            
-            rulesList.innerHTML = '';
-            
-            if (config.displayRules.length === 0) {
-                rulesList.innerHTML = '<p style="padding: 20px; text-align: center; color: #666;">No display rules configured.</p>';
-                return;
-            }
-            
-            config.displayRules.forEach((rule, index) => {
-                const ruleItem = document.createElement('div');
-                ruleItem.className = 'rule-item';
-                ruleItem.style.cssText = 'background: white; border: 1px solid #dee2e6; padding: 15px; margin-bottom: 10px; border-radius: 5px; display: flex; justify-content: space-between; align-items: center;';
-                
-                // Format condition for display
-                let displayCondition = rule.condition;
-                const sysMatch = rule.condition.match(/selectSystem\(['"]([^'"]+)['"]\)/);
-                if (sysMatch) {
-                    displayCondition = `System is <strong>${sysMatch[1]}</strong>`;
-                } else {
-                    displayCondition = `<code>${rule.condition}</code>`;
+        function getDisplayRuleLabels(buttons = config.buttons) {
+            const catalog = appSettingsCatalog?.displayRules;
+            const labels = new Map(Object.entries(catalog?.targets || {}).map(([id, target]) => [id, target.label]));
+            if (catalog?.supportsButtonTargets) {
+                for (const button of buttons) {
+                    if (!button.displayRuleId) continue;
+                    const id = `button:${button.displayRuleId}`;
+                    if (labels.has(id)) throw new Error('Two buttons have the same display rule ID.');
+                    labels.set(id, displayRuleButtonLabel(button));
                 }
-                
-                ruleItem.innerHTML = `
-                    <div>
-                        <strong>If</strong> ${displayCondition} 
-                        <strong>then</strong> <span class="badge badge-${rule.action === 'show' ? 'success' : 'danger'}">${rule.action.toUpperCase()}</span> 
-                        <code>${rule.target}</code>
-                    </div>
-                    <div style="display: flex; gap: 5px;">
-                        <button class="btn btn-primary btn-small" onclick="editRule(${index})">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                        <button class="btn btn-danger btn-small" onclick="deleteRule(${index})">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </div>
-                `;
-                rulesList.appendChild(ruleItem);
-            });
-        }
-
-        // Add new rule
-        function addNewRule() {
-            currentEditingRule = null;
-            document.getElementById('rule-modal-title').textContent = 'Add New Display Rule';
-            
-            // Populate systems first
-            populateRuleSystemDropdown();
-            
-            // Reset form
-            document.getElementById('rule-type').value = 'system';
-            
-            const systemSelect = document.getElementById('rule-system');
-            if (systemSelect.options.length > 0) {
-                systemSelect.selectedIndex = 0;
             }
-
-            document.getElementById('rule-condition').value = '';
-            document.getElementById('rule-action').value = 'show';
-            document.getElementById('rule-target-select').value = 'downloads';
-            document.getElementById('rule-target-custom').value = '';
-            
-            handleRuleTypeChange();
-            handleRuleTargetChange();
-            
-            openModal('rule-modal');
+            return labels;
         }
 
         function editRule(index) {
+            const catalog = appSettingsCatalog?.displayRules;
+            if (!catalog) {
+                showNotification('Load the current Frostbyte template to edit display rules.', 'warning');
+                return;
+            }
             currentEditingRule = index;
-            const rule = config.displayRules[index];
-            
-            document.getElementById('rule-modal-title').textContent = 'Edit Display Rule';
-            
-            // Parse condition first to get system
-            const systemMatch = rule.condition.match(/selectSystem\(['"]([^'"]+)['"]\)/);
-            const systemVal = systemMatch ? systemMatch[1] : null;
-
-            // Populate systems with ensureValue
-            populateRuleSystemDropdown(systemVal);
-            
-            if (systemMatch) {
-                document.getElementById('rule-type').value = 'system';
-                document.getElementById('rule-system').value = systemVal;
-                document.getElementById('rule-condition').value = rule.condition; // Keep original just in case
-            } else {
-                document.getElementById('rule-type').value = 'custom';
-                document.getElementById('rule-condition').value = rule.condition;
+            const rule = index === null ? {} : config.displayRules[index];
+            document.getElementById('rule-modal-title').textContent = index === null ? 'Add Display Rule' : 'Edit Display Rule';
+            const selectedSystems = rule.systems || [];
+            const systems = new Set([...getAvailableSystems().filter(name => name !== 'None'), ...selectedSystems]);
+            const systemChoices = [...systems].sort().map(system => {
+                const label = document.createElement('label');
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.value = system;
+                checkbox.checked = selectedSystems.includes(system);
+                label.append(checkbox, ` ${system} `);
+                return label;
+            });
+            document.getElementById('rule-systems').replaceChildren(...systemChoices);
+            document.getElementById('rule-requires-rack').checked = Boolean(rule.requiresRack);
+            document.getElementById('rule-match').value = rule.match || 'all';
+            const targetSelect = document.getElementById('rule-target-select');
+            const named = document.createElement('optgroup');
+            named.label = 'Sections and built-in targets';
+            named.append(...Object.entries(catalog.targets).map(([id, target]) => new Option(target.label, id)));
+            targetSelect.replaceChildren(new Option('Choose a button or section', ''), named);
+            if (catalog.supportsButtonTargets) {
+                const individual = document.createElement('optgroup');
+                individual.label = 'Individual Quick Notes buttons';
+                individual.append(...config.buttons.filter(button => isDisplayRuleButton(button) || button.displayRuleId)
+                    .map(button => new Option(displayRuleButtonLabel(button),
+                        button.displayRuleId ? `button:${button.displayRuleId}` : `draft:${button.id}`))
+                    .sort((a, b) => a.text.localeCompare(b.text)));
+                targetSelect.append(individual);
             }
-            
-            document.getElementById('rule-action').value = rule.action;
-            
-            // Check target
-            const select = document.getElementById('rule-target-select');
-            const options = Array.from(select.options).map(o => o.value);
-            
-            if (options.includes(rule.target)) {
-                select.value = rule.target;
-                document.getElementById('rule-target-custom').value = '';
-            } else {
-                select.value = '_custom_';
-                document.getElementById('rule-target-custom').value = rule.target;
-            }
-            
-            handleRuleTypeChange();
-            handleRuleTargetChange();
-            
+            targetSelect.value = rule.target || '';
+            updateDisplayRuleActions();
+            document.getElementById('rule-action').value = rule.action || 'show';
             openModal('rule-modal');
         }
 
+        function isButtonEnablement(action) {
+            return action === 'enable' || action === 'disable';
+        }
+
+        function updateDisplayRuleActions() {
+            const target = document.getElementById('rule-target-select').value;
+            const supportsEnablement = appSettingsCatalog?.displayRules?.supportsButtonEnablement &&
+                /^(button|draft):/.test(target);
+            const actions = document.getElementById('rule-action');
+            if (!supportsEnablement && isButtonEnablement(actions.value)) actions.value = 'show';
+            for (const option of actions.options) {
+                if (isButtonEnablement(option.value)) option.hidden = option.disabled = !supportsEnablement;
+            }
+        }
+
         function saveRule() {
-            const type = document.getElementById('rule-type').value;
-            let condition = '';
-            
-            if (type === 'system') {
-                const system = document.getElementById('rule-system').value;
-                condition = `selectSystem('${system}')`;
-            } else {
-                condition = document.getElementById('rule-condition').value;
-            }
-            
-            if (!condition) {
-                alert('Please enter a condition');
-                return;
-            }
-            
-            const action = document.getElementById('rule-action').value;
-            
-            let target = document.getElementById('rule-target-select').value;
-            if (target === '_custom_') {
-                target = document.getElementById('rule-target-custom').value;
-            }
-            
-            if (!target) {
-                alert('Please select or enter a target element');
-                return;
-            }
-            
-            const ruleData = {
-                condition: condition,
-                action: action,
-                target: target
+            const rule = {
+                target: document.getElementById('rule-target-select').value,
+                action: document.getElementById('rule-action').value,
+                systems: Array.from(document.querySelectorAll('#rule-systems input:checked'), input => input.value),
+                requiresRack: document.getElementById('rule-requires-rack').checked,
+                match: document.getElementById('rule-match').value,
             };
-            
-            if (currentEditingRule !== null) {
-                config.displayRules[currentEditingRule] = ruleData;
-            } else {
-                config.displayRules.push(ruleData);
+            let buttons = config.buttons;
+            if (rule.target.startsWith('draft:')) {
+                const draft = config.buttons.find(button => `draft:${button.id}` === rule.target && isDisplayRuleButton(button));
+                if (draft && appSettingsCatalog?.displayRules?.supportsButtonTargets) {
+                    const displayRuleId = crypto.randomUUID();
+                    buttons = config.buttons.map(button => button === draft ? { ...button, displayRuleId } : button);
+                    rule.target = `button:${displayRuleId}`;
+                }
             }
-            
+            const rules = [...config.displayRules];
+            if (currentEditingRule === null) rules.push(rule);
+            else rules[currentEditingRule] = rule;
+            try {
+                validateDisplayRules(rules, buttons);
+            } catch (error) {
+                showNotification(error.message, 'warning');
+                return;
+            }
+            config.buttons = buttons;
+            config.displayRules = rules;
             closeModal('rule-modal');
             loadRules();
+        }
+
+        function validateDisplayRules(rules, buttons = config.buttons) {
+            const labels = getDisplayRuleLabels(buttons);
+            const used = new Set();
+            for (const rule of rules) {
+                const label = labels.get(rule.target);
+                if (!label) throw new Error('Choose a supported button or section.');
+                if (used.has(rule.target)) throw new Error(`Edit the existing rule for ${label} instead.`);
+                used.add(rule.target);
+                const supportsEnablement = appSettingsCatalog?.displayRules?.supportsButtonEnablement &&
+                    rule.target.startsWith('button:') && isButtonEnablement(rule.action);
+                if ((!['show', 'hide'].includes(rule.action) && !supportsEnablement) ||
+                    (rule.match !== undefined && !['all', 'any'].includes(rule.match)) ||
+                    (rule.requiresRack !== undefined && typeof rule.requiresRack !== 'boolean') ||
+                    (rule.systems !== undefined && (!Array.isArray(rule.systems) ||
+                        rule.systems.some(name => typeof name !== 'string' || !name.trim())))) {
+                    throw new Error(`Invalid display rule for ${label}.`);
+                }
+                if (!rule.systems?.length && !rule.requiresRack) throw new Error('Choose at least one EMS or require a selected rack.');
+            }
+        }
+
+        function loadRules() {
+            const targets = appSettingsCatalog?.displayRules?.targets;
+            const list = document.getElementById('rules-list');
+            document.getElementById('add-display-rule').disabled = !targets;
+            list.replaceChildren();
+            const scenario = document.getElementById('rule-scenario');
+            scenario.hidden = !targets;
+            if (targets) {
+                const select = document.getElementById('rule-scenario-system');
+                const selected = select.value;
+                const systems = new Set([...getAvailableSystems(), ...config.displayRules.flatMap(rule => rule.systems || [])]
+                    .filter(name => name !== 'None'));
+                select.replaceChildren(new Option('No EMS selected', ''),
+                    ...[...systems].sort().map(name => new Option(name, name)));
+                select.value = systems.has(selected) ? selected : '';
+                renderRuleScenario();
+            }
+            if (!targets || !config.displayRules.length) {
+                list.textContent = targets ? 'No display rules configured.' :
+                    'Load the current Frostbyte template to edit display rules. Older templates keep their existing rules.';
+                return;
+            }
+            const labels = getDisplayRuleLabels();
+            config.displayRules.forEach((rule, index) => {
+                const row = document.createElement('div');
+                row.className = 'rule-item';
+                const label = labels.get(rule.target);
+                const conditions = [];
+                if (rule.systems?.length) conditions.push(`EMS is ${rule.systems.join(' or ')}`);
+                if (rule.requiresRack) conditions.push('a rack is selected');
+                const summary = document.createElement('span');
+                const action = { show: 'Show only', hide: 'Hide', enable: 'Allow clicks only', disable: 'Block clicks' }[rule.action];
+                summary.textContent = `${label}: ${action} when ${conditions.join(rule.match === 'any' ? ' OR ' : ' AND ')}.`;
+                const controls = ['Edit', 'Delete'].map(action => {
+                    const button = document.createElement('button');
+                    button.className = `btn btn-small ${action === 'Edit' ? 'btn-primary' : 'btn-danger'}`;
+                    button.textContent = action;
+                    button.setAttribute('aria-label', `${action} rule for ${label}`);
+                    button.onclick = action === 'Edit' ? () => editRule(index) : () => {
+                        if (!confirm(`Delete the display rule for ${label}?`)) return;
+                        config.displayRules.splice(index, 1);
+                        loadRules();
+                    };
+                    return button;
+                });
+                row.append(summary, ...controls);
+                list.append(row);
+            });
+        }
+
+        function canonicalEmsName(value) {
+            const name = value.trim();
+            if (/^opus arch(?:itect)?$/i.test(name)) return 'Opus Architect';
+            if (/^opus mag(?:num)?$/i.test(name)) return 'Opus Magnum';
+            return name;
+        }
+
+        function renderRuleScenario() {
+            const selectedSystem = canonicalEmsName(document.getElementById('rule-scenario-system').value);
+            const rackSelected = document.getElementById('rule-scenario-rack').checked;
+            const labels = getDisplayRuleLabels();
+            const results = document.getElementById('rule-scenario-results');
+            results.replaceChildren();
+            for (const rule of config.displayRules) {
+                const conditions = [];
+                if (rule.systems?.length) {
+                    conditions.push(rule.systems.some(name => canonicalEmsName(name) === selectedSystem));
+                }
+                if (rule.requiresRack) conditions.push(rackSelected);
+                const matches = rule.match === 'any' ? conditions.some(Boolean) : conditions.every(Boolean);
+                const restricted = rule.action === 'show' || rule.action === 'enable' ? !matches : matches;
+                const effect = isButtonEnablement(rule.action)
+                    ? (restricted ? 'Clicks blocked by this rule' : 'Clicks not blocked by this rule')
+                    : (restricted ? 'Hidden by this rule' : 'Not hidden by this rule');
+                const item = document.createElement('li');
+                item.textContent = `${labels.get(rule.target)}: ${effect} (${matches ? 'matches' : 'does not match'}).`;
+                results.append(item);
+            }
+            if (!config.displayRules.length) {
+                const item = document.createElement('li');
+                item.textContent = 'No display rules to preview.';
+                results.append(item);
+            }
         }
 
         // Load modals
         function loadModals() {
             const modalsList = document.getElementById('modals-list');
             if (!modalsList) return;
+            document.getElementById('add-legacy-modal').hidden = !frostbyteTemplate ||
+                !/const MODAL_REGISTRY = \{/.test(frostbyteTemplate);
+            const search = document.getElementById('modal-search').value.trim().toLowerCase();
             
             modalsList.innerHTML = '';
             
@@ -2436,32 +2430,51 @@
             }
             
             config.modals.forEach((modal, index) => {
+                if (search && ![modal.label, modal.title, modal.message, modal.id].some(text =>
+                    text?.toLowerCase().includes(search))) return;
                 const modalItem = document.createElement('div');
                 modalItem.className = 'rule-item';
                 modalItem.style.cssText = 'background: white; border: 1px solid #dee2e6; padding: 15px; margin-bottom: 10px; border-radius: 5px;';
                 modalItem.innerHTML = `
                     <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
-                        <strong>${modal.id}</strong>
-                        <button class="btn btn-danger btn-small" onclick="deleteModal(${index})">
+                        <strong></strong>
+                        <button ${modal.sharedCopy ? 'hidden' : ''} class="btn btn-danger btn-small" onclick="deleteModal(${index})">
                             <i class="fas fa-trash"></i>
                         </button>
                     </div>
                     <div class="form-group">
                         <label>Title:</label>
-                        <input type="text" value="${modal.title}" onchange="updateModal(${index}, 'title', this.value)" style="width: 100%; padding: 5px;">
+                        <input type="text" onchange="updateModal(${index}, 'title', this.value)" style="width: 100%; padding: 5px;">
                     </div>
                     <div class="form-group">
                         <label>Message (supports \\n for new lines):</label>
-                        <textarea rows="3" onchange="updateModal(${index}, 'message', this.value)" style="width: 100%; padding: 5px;">${modal.message}</textarea>
+                        <textarea rows="3" onchange="updateModal(${index}, 'message', this.value)" style="width: 100%; padding: 5px;"></textarea>
                     </div>
                     ${modal.defaultValue !== undefined ? `
                     <div class="form-group">
                         <label>Default Value:</label>
-                        <input type="text" value="${modal.defaultValue}" onchange="updateModal(${index}, 'defaultValue', this.value)" style="width: 100%; padding: 5px;">
+                        <input type="text" onchange="updateModal(${index}, 'defaultValue', this.value)" style="width: 100%; padding: 5px;">
                     </div>` : ''}
                 `;
+                modalItem.querySelector('strong').textContent = modal.label || modal.id;
+                const [title, message, defaultValue] = modalItem.querySelectorAll('input, textarea');
+                title.value = modal.title;
+                message.value = modal.message;
+                if (defaultValue) defaultValue.value = modal.defaultValue;
+                const tokens = requiredPromptTokens(appSettingsCatalog?.copy?.[modal.id]);
+                if (tokens.length) {
+                    const hint = document.createElement('small');
+                    hint.textContent = `Keep ${tokens.join(', ')} in the message. Frostbyte fills in this text when the prompt opens.`;
+                    message.after(hint);
+                }
+                for (const [field, control] of Object.entries({ title, message, defaultValue })) {
+                    if (!control) continue;
+                    control.id = `modal-${index}-${field}`;
+                    control.previousElementSibling.htmlFor = control.id;
+                }
                 modalsList.appendChild(modalItem);
             });
+            if (!modalsList.childElementCount) modalsList.textContent = 'No prompts match your search.';
         }
 
         // Add new modal
@@ -2483,6 +2496,10 @@
         }
 
         function deleteModal(index) {
+            if (config.modals[index]?.sharedCopy) {
+                showNotification('This built-in prompt cannot be removed from its workflow.', 'warning');
+                return;
+            }
             if (confirm('Are you sure you want to delete this modal?')) {
                 config.modals.splice(index, 1);
                 loadModals();
@@ -2583,18 +2600,394 @@
             draggedDAEElement = null;
         }
 
-        // Add new button
+        function populateButtonCategories(selected) {
+            const select = document.getElementById('button-category');
+            const categories = [...new Set(['Common', ...originalButtonGroups, ...getCategories()])];
+            select.replaceChildren(...categories.map(category => new Option(category, category)),
+                new Option('+ Add New Category...', '_new_'));
+            select.value = selected;
+        }
+
+        function eligibleButtonPrompts() {
+            return config.modals.filter(modal => modal.sharedCopy &&
+                !requiredPromptTokens(appSettingsCatalog?.copy?.[modal.id]).length);
+        }
+
+        function supportsMultiplePrompts() {
+            return [2, 3, 4, 5].includes(appSettingsCatalog?.noteActionVersion);
+        }
+
+        function supportsPromptActionOptions() {
+            return [3, 4, 5].includes(appSettingsCatalog?.noteActionVersion);
+        }
+
+        function supportsPromptActionVisibility() {
+            return [4, 5].includes(appSettingsCatalog?.noteActionVersion);
+        }
+
+        function supportsPromptActionCopy() {
+            return appSettingsCatalog?.noteActionVersion === 5;
+        }
+
+        function readTagKeywords() {
+            const value = document.getElementById('tags-json').value.trim();
+            if (!value) return config.appConfig?.TAG_KEYWORDS || {};
+            const tags = JSON.parse(value);
+            if (!tags || Array.isArray(tags) || typeof tags !== 'object' ||
+                Object.values(tags).some(words => !Array.isArray(words) || words.some(word => typeof word !== 'string'))) {
+                throw new Error('Tag keywords must be a JSON object of string arrays.');
+            }
+            return tags;
+        }
+
+        function loadTagEditor(selectedTag) {
+            const enabled = Object.hasOwn(config.appConfig || {}, 'TAG_KEYWORDS');
+            document.getElementById('tag-editor').hidden = !enabled;
+            document.getElementById('tag-editor-status').hidden = enabled;
+            if (!enabled) return;
+            const picker = document.getElementById('tag-picker');
+            const tags = Object.keys(readTagKeywords());
+            picker.replaceChildren(...tags.map(tag => new Option(tag, tag)));
+            if (tags.includes(selectedTag)) picker.value = selectedTag;
+            showTagKeywords();
+        }
+
+        function showTagKeywords() {
+            const picker = document.getElementById('tag-picker');
+            const keywords = document.getElementById('tag-keywords');
+            const tags = readTagKeywords();
+            const selected = Object.hasOwn(tags, picker.value);
+            keywords.disabled = !selected;
+            document.getElementById('remove-tag').disabled = !selected;
+            keywords.value = selected ? tags[picker.value].join('\n') : '';
+        }
+
+        function updateTagKeywords() {
+            const name = document.getElementById('tag-picker').value;
+            const tags = readTagKeywords();
+            if (Object.hasOwn(tags, name)) {
+                tags[name] = document.getElementById('tag-keywords').value.split('\n').map(word => word.trim()).filter(Boolean);
+                document.getElementById('tags-json').value = JSON.stringify(tags, null, 2);
+            }
+        }
+
+        function addTag() {
+            const field = document.getElementById('new-tag-name');
+            const name = field.value.trim();
+            const tags = readTagKeywords();
+            if (!name || Object.hasOwn(tags, name) || Object.hasOwn(Object.prototype, name)) {
+                showNotification('Enter a unique, non-reserved tag name.', 'warning');
+                return;
+            }
+            tags[name] = [];
+            document.getElementById('tags-json').value = JSON.stringify(tags, null, 2);
+            field.value = '';
+            loadTagEditor(name);
+            document.getElementById('tag-keywords').focus();
+        }
+
+        function removeTag() {
+            const name = document.getElementById('tag-picker').value;
+            const action = config.buttons.find(button => button.noteActionId && button.tag === name);
+            if (action) {
+                showNotification(`Remove the tag from “${action.label}” before deleting it.`, 'warning');
+                return;
+            }
+            const tags = readTagKeywords();
+            if (Object.hasOwn(tags, name) && confirm(`Remove “${name}” and its keywords?`)) {
+                delete tags[name];
+                document.getElementById('tags-json').value = JSON.stringify(tags, null, 2);
+                loadTagEditor();
+            }
+        }
+
+        function validatePromptActionOptions(action) {
+            if (action.system !== undefined && (typeof action.system !== 'string' || !action.system.trim())) {
+                return 'Choose a valid EMS.';
+            }
+            if (action.requiresRack !== undefined && typeof action.requiresRack !== 'boolean') {
+                return 'Choose whether a rack is required.';
+            }
+            if (action.tag !== undefined) {
+                try {
+                    if (typeof action.tag !== 'string' || !Object.hasOwn(readTagKeywords(), action.tag)) {
+                        return 'Choose a tag defined in this template.';
+                    }
+                } catch (error) {
+                    return `Fix the tag settings first: ${error.message}`;
+                }
+            }
+            if (!supportsPromptActionOptions() && (action.system || action.requiresRack || action.tag)) {
+                return 'Load the current Frostbyte template to use conditions or apply a tag.';
+            }
+            if (action.hideWhenUnavailable !== undefined) {
+                if (!supportsPromptActionVisibility() || typeof action.hideWhenUnavailable !== 'boolean') {
+                    return 'Choose a visibility option supported by this template.';
+                }
+                if (action.copyNote !== undefined &&
+                    (!supportsPromptActionCopy() || typeof action.copyNote !== 'boolean')) {
+                    return 'Choose a clipboard option supported by this template.';
+                }
+                if (action.hideWhenUnavailable && !action.system && !action.requiresRack) {
+                    return 'Choose an EMS or require a selected rack before hiding this button.';
+                }
+            }
+            return '';
+        }
+
+        function validatePromptSteps(steps, noteText) {
+            const prompts = new Set(eligibleButtonPrompts().map(prompt => prompt.id));
+            if (!Array.isArray(steps) || !steps.length || steps.some(step => !step ||
+                !prompts.has(step.promptId) || !/^answer(?:[2-9]|[1-9]\d+)?$/.test(step.token))) {
+                return 'Choose a prompt for every step.';
+            }
+            if (!supportsMultiplePrompts() && (steps.length !== 1 || steps[0].token !== 'answer')) {
+                return 'Load the current Frostbyte template to use multiple prompts.';
+            }
+            if (typeof noteText !== 'string' || !noteText.trim()) return 'Enter the note wording.';
+            const tokens = new Set(steps.map(step => step.token));
+            const used = new Set(Array.from(noteText.matchAll(/\{(answer\d*)\}/g), match => match[1]));
+            if (tokens.size !== steps.length || [...used].some(token => !tokens.has(token))) {
+                return 'Remove answer placeholders for prompts that are no longer in this action.';
+            }
+            if (used.size !== tokens.size) return 'Use “Insert answer into note” for every prompt.';
+            return '';
+        }
+
+        function readButtonPromptSteps() {
+            return [...document.querySelectorAll('#button-prompt-steps select')].map(select =>
+                ({ promptId: select.value, token: select.dataset.answerToken }));
+        }
+
+        function setupButtonActionEditor(steps = [{ promptId: '', token: 'answer' }]) {
+            renderButtonPromptSteps(steps);
+            document.querySelector('#button-function option[value="promptNote"]').disabled =
+                !eligibleButtonPrompts().length || !Object.hasOwn(appSettingsCatalog || {}, 'noteActions');
+            document.getElementById('button-add-prompt').hidden = !supportsMultiplePrompts();
+            if (supportsPromptActionOptions()) {
+                const { system, requiresRack, tag, hideWhenUnavailable, copyNote } = currentEditingButton || {};
+                const systems = new Set(getAvailableSystems().filter(name => name !== 'None'));
+                if (system) systems.add(system);
+                const systemPicker = document.getElementById('button-required-system');
+                systemPicker.replaceChildren(new Option('Any EMS', ''), ...[...systems].sort().map(name => new Option(name, name)));
+                systemPicker.value = system || '';
+                document.getElementById('button-requires-rack').checked = Boolean(requiresRack);
+                document.getElementById('button-visibility-options').hidden = !supportsPromptActionVisibility();
+                document.getElementById('button-unavailable-behavior').value = hideWhenUnavailable ? 'hide' : '';
+                document.getElementById('button-copy-note-option').hidden = !supportsPromptActionCopy();
+                document.getElementById('button-copy-note').checked = Boolean(copyNote);
+                const tagPicker = document.getElementById('button-action-tag');
+                tagPicker.replaceChildren(new Option('Do not add a tag', ''));
+                try {
+                    tagPicker.append(...Object.keys(readTagKeywords()).sort().map(name => new Option(name, name)));
+                    tagPicker.disabled = false;
+                } catch (error) {
+                    tagPicker.disabled = true;
+                    showNotification(`Tag choices are unavailable: ${error.message}`, 'warning');
+                }
+                if (tag && ![...tagPicker.options].some(option => option.value === tag)) {
+                    tagPicker.append(new Option(`${tag} (not defined)`, tag));
+                }
+                tagPicker.value = tag || '';
+            }
+            updateButtonActionEditor();
+        }
+
+        function renderButtonPromptSteps(steps) {
+            const container = document.getElementById('button-prompt-steps');
+            const prompts = eligibleButtonPrompts();
+            const makeButton = (text, handler, disabled = false) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'btn btn-secondary btn-small';
+                button.textContent = text;
+                button.disabled = disabled;
+                button.addEventListener('click', handler);
+                return button;
+            };
+            const moveStep = (index, offset) => {
+                const updated = readButtonPromptSteps();
+                [updated[index], updated[index + offset]] = [updated[index + offset], updated[index]];
+                renderButtonPromptSteps(updated);
+            };
+            container.replaceChildren(...steps.map(({ promptId, token }, index) => {
+                const row = document.createElement('div');
+                row.className = 'form-group';
+                const label = document.createElement('label');
+                label.htmlFor = index === 0 ? 'button-prompt' : `button-prompt-${index + 1}`;
+                label.textContent = `Prompt ${index + 1}`;
+                const picker = document.createElement('select');
+                picker.id = label.htmlFor;
+                picker.dataset.answerToken = token;
+                picker.append(new Option('Choose a prompt', ''),
+                    ...prompts.map(prompt => new Option(prompt.label, prompt.id)));
+                picker.value = promptId;
+                row.append(label, picker, makeButton('Insert answer into note', () => insertAnswerToken(token)));
+                if (steps.length > 1) row.append(
+                    makeButton('Move up', () => moveStep(index, -1), index === 0),
+                    makeButton('Move down', () => moveStep(index, 1), index === steps.length - 1),
+                    makeButton('Remove prompt', () => renderButtonPromptSteps(readButtonPromptSteps()
+                        .filter((_, stepIndex) => stepIndex !== index)))
+                );
+                return row;
+            }));
+        }
+
+        function addButtonPromptStep() {
+            if (!supportsMultiplePrompts()) return;
+            const steps = readButtonPromptSteps();
+            const note = document.getElementById('button-note-text').value;
+            let index = 2;
+            while (steps.some(step => step.token === `answer${index}`) || note.includes(`{answer${index}}`)) index++;
+            renderButtonPromptSteps([...steps, { promptId: '', token: `answer${index}` }]);
+        }
+
+        function updateButtonActionEditor() {
+            const action = document.getElementById('button-function').value;
+            document.getElementById('button-note-text').disabled = action === 'existing' &&
+                !(currentEditingButton?.noteArgument || currentEditingButton?.opusText !== undefined);
+            document.getElementById('button-opus-wording').hidden = action !== 'existing' ||
+                currentEditingButton?.opusText === undefined;
+            document.getElementById('button-prompt-fields').hidden = action !== 'promptNote';
+            document.getElementById('button-action-options').hidden = action !== 'promptNote' ||
+                !supportsPromptActionOptions();
+            document.getElementById('button-prompt-preview').hidden = action !== 'promptNote';
+            const sampleEms = document.getElementById('prompt-preview-ems');
+            const systems = [...document.getElementById('button-required-system').options].filter(option => option.value);
+            sampleEms.replaceChildren(new Option('No EMS selected', ''),
+                ...systems.map(option => new Option(option.text, option.value)));
+            document.getElementById('prompt-preview-rack').checked = false;
+            document.getElementById('prompt-preview-step').replaceChildren();
+            document.getElementById('prompt-preview-result').textContent = '';
+            renderPowerCyclePreview();
+        }
+
+        function readPromptActionOptions() {
+            if (!supportsPromptActionOptions()) return {};
+            return {
+                system: document.getElementById('button-required-system').value || undefined,
+                requiresRack: document.getElementById('button-requires-rack').checked || undefined,
+                tag: document.getElementById('button-action-tag').value || undefined,
+                hideWhenUnavailable: (supportsPromptActionVisibility() &&
+                    document.getElementById('button-unavailable-behavior').value === 'hide') || undefined,
+                copyNote: (supportsPromptActionCopy() && document.getElementById('button-copy-note').checked) || undefined,
+            };
+        }
+
+        function startPromptPreview() {
+            const steps = readButtonPromptSteps();
+            const note = document.getElementById('button-note-text').value;
+            const prompts = new Map(eligibleButtonPrompts().map(prompt => [prompt.id, prompt]));
+            const panel = document.getElementById('prompt-preview-step');
+            const result = document.getElementById('prompt-preview-result');
+            const start = document.getElementById('start-prompt-preview');
+            panel.replaceChildren();
+            const options = readPromptActionOptions();
+            const error = validatePromptSteps(steps, note) || validatePromptActionOptions(options);
+            result.textContent = error;
+            if (error) return;
+
+            const { system, requiresRack, hideWhenUnavailable, tag, copyNote } = options;
+            const selectedSystem = document.getElementById('prompt-preview-ems').value;
+            const rackSelected = document.getElementById('prompt-preview-rack').checked;
+            const requirement = system && canonicalEmsName(selectedSystem) !== canonicalEmsName(system) ?
+                `Select ${system} before using this button.` :
+                requiresRack && !rackSelected ? 'Select a rack before using this button.' : '';
+            if (requirement) {
+                result.textContent = hideWhenUnavailable ? `Button hidden in this scenario. ${requirement}` : requirement;
+                return;
+            }
+            const answers = new Map();
+            const finish = (message) => {
+                panel.replaceChildren();
+                result.textContent = message;
+                start.focus();
+            };
+            const cancel = () => finish('Rehearsal ended. No note or tag would be added.');
+            const showStep = (index) => {
+                const { promptId, token } = steps[index];
+                const { title, message, defaultValue } = prompts.get(promptId);
+                const form = document.createElement('form');
+                const heading = document.createElement('p');
+                heading.textContent = `Step ${index + 1} of ${steps.length}: ${title}`;
+                const label = document.createElement('label');
+                label.htmlFor = 'prompt-preview-answer';
+                label.textContent = message;
+                const answer = document.createElement('input');
+                answer.id = label.htmlFor;
+                answer.type = 'text';
+                answer.value = defaultValue;
+                const next = document.createElement('button');
+                next.type = 'submit';
+                next.className = 'btn btn-primary btn-small';
+                next.textContent = index + 1 === steps.length ? 'Show sample note' : 'Next question';
+                const stop = document.createElement('button');
+                stop.type = 'button';
+                stop.className = 'btn btn-secondary btn-small';
+                stop.textContent = 'Cancel rehearsal';
+                stop.onclick = cancel;
+                form.onsubmit = (event) => {
+                    event.preventDefault();
+                    const value = answer.value.trim();
+                    if (!value) {
+                        cancel();
+                        return;
+                    }
+                    answers.set(token, value);
+                    if (index + 1 < steps.length) {
+                        showStep(index + 1);
+                    } else {
+                        const sample = note.replace(/\{(answer\d*)\}/g, (match, key) => answers.get(key) ?? match);
+                        finish(`Sample note:\n${sample}${tag ? `\nTag that would be added: ${tag}` : ''}${copyNote ? '\nThe new note would also be copied to the clipboard.' : ''}`);
+                    }
+                };
+                form.append(heading, label, answer, next, stop);
+                panel.replaceChildren(form);
+                answer.focus();
+            };
+            showStep(0);
+        }
+
+        function renderPowerCyclePreview() {
+            if (currentEditingButton?.actionId !== 'powerCycle') return;
+            const wording = {
+                Default: document.getElementById('button-note-text').value,
+                'Opus Architect': document.getElementById('button-note-opus').value,
+                'Opus Magnum': document.getElementById('button-note-opus').value,
+            };
+            const results = document.getElementById('power-cycle-preview');
+            results.replaceChildren();
+            for (const [system, text] of Object.entries(wording)) {
+                for (const [context, suffix] of [['no controller context', ''], ['rack LTA', ' on LTA']]) {
+                    const row = document.createElement('li');
+                    row.textContent = `${system}, ${context}: ${text.replaceAll('{rack}', suffix)}`;
+                    results.append(row);
+                }
+            }
+        }
+
+        function insertAnswerToken(token = 'answer') {
+            const field = document.getElementById('button-note-text');
+            field.setRangeText(`{${token}}`, field.selectionStart, field.selectionEnd, 'end');
+            field.focus();
+        }
+
         function addNewButton() {
+            if (!frostbyteTemplate) {
+                showNotification('Load a Frostbyte template before adding buttons.', 'warning');
+                return;
+            }
             currentEditingButton = null;
             document.getElementById('button-modal-title').textContent = 'Add New Button';
             document.getElementById('button-label').value = '';
-            document.getElementById('button-function').value = '';
+            document.getElementById('button-function').value = 'addQuickNote';
+            document.getElementById('button-function').disabled = false;
+            document.querySelector('#button-function option[value="existing"]').disabled = true;
             document.getElementById('button-note-text').value = '';
-            document.getElementById('button-category').value = 'Common';
+            setupButtonActionEditor();
+            populateButtonCategories('Common');
             document.getElementById('button-subcategory').value = '';
             document.getElementById('button-style').value = 'quick-note-btn';
-            document.getElementById('button-requires-modal').checked = false;
-            document.getElementById('button-modal-select').value = '';
             
             openModal('button-modal');
         }
@@ -2604,13 +2997,18 @@
             currentEditingButton = config.buttons[index];
             document.getElementById('button-modal-title').textContent = 'Edit Button';
             document.getElementById('button-label').value = currentEditingButton.label;
-            document.getElementById('button-function').value = currentEditingButton.functionName;
+            document.querySelector('#button-function option[value="existing"]').disabled = Boolean(currentEditingButton.noteActionId);
+            const action = document.getElementById('button-function');
+            action.disabled = Boolean(currentEditingButton.actionId);
+            action.value = currentEditingButton.noteActionId ? 'promptNote' : /^addQuickNote\(/.test(currentEditingButton.onclick?.trim()) &&
+                !currentEditingButton.onclick.includes('showPingButtons') ? 'addQuickNote' : 'existing';
             document.getElementById('button-note-text').value = currentEditingButton.noteText;
-            document.getElementById('button-category').value = currentEditingButton.category;
+            document.getElementById('button-note-opus').value = currentEditingButton.opusText ?? '';
+            setupButtonActionEditor(currentEditingButton.promptSteps ||
+                [{ promptId: currentEditingButton.modalId || '', token: 'answer' }]);
+            populateButtonCategories(currentEditingButton.category);
             document.getElementById('button-subcategory').value = currentEditingButton.subCategory || '';
             document.getElementById('button-style').value = currentEditingButton.className;
-            document.getElementById('button-requires-modal').checked = currentEditingButton.requiresModal;
-            document.getElementById('button-modal-select').value = currentEditingButton.modalId || '';
             
             openModal('button-modal');
         }
@@ -2641,67 +3039,137 @@
                 subCategory = subCategory.charAt(0).toUpperCase() + subCategory.slice(1);
             }
             
-            const modalSelect = document.getElementById('button-modal-select');
-            const selectedModalId = modalSelect ? modalSelect.value : '';
-            
-            let onclick = '';
-            if (currentEditingButton) {
-                // Update existing button
-                const buttonId = currentEditingButton.id;
-                onclick = `selectSystem('${currentEditingButton.noteText}')`;
-                
-                // Update button in config
-                config.buttons = config.buttons.map(btn => {
-                    if (btn.id === buttonId) {
-                        return {
-                            ...btn,
-                            label: document.getElementById('button-label').value,
-                            functionName: currentEditingButton.functionName,
-                            noteText: currentEditingButton.noteText,
-                            category: category,
-                            subCategory: subCategory,
-                            className: document.getElementById('button-style').value,
-                            requiresModal: document.getElementById('button-requires-modal').checked,
-                            modalId: selectedModalId
-                        };
-                    }
-                    return btn;
-                });
-                
-                showNotification('✓ Button updated successfully!', 'success');
-            } else {
-                // Add new button
-                const newButton = {
-                    id: `btn-${Date.now()}`,
-                    label: document.getElementById('button-label').value,
-                    functionName: document.getElementById('button-function').value,
-                    noteText: document.getElementById('button-note-text').value,
-                    category: category,
-                    subCategory: subCategory,
-                    className: document.getElementById('button-style').value,
-                    requiresModal: document.getElementById('button-requires-modal').checked,
-                    modalId: selectedModalId
-                };
-                
-                config.buttons.push(newButton);
-                showNotification('✓ Button added successfully!', 'success');
+            const label = document.getElementById('button-label').value.trim();
+            const noteText = document.getElementById('button-note-text').value;
+            const action = document.getElementById('button-function').value;
+            const noteAction = action === 'addQuickNote';
+            const promptAction = action === 'promptNote';
+            const promptSteps = promptAction ? readButtonPromptSteps() : [];
+            const actionOptions = promptAction ? readPromptActionOptions() : {};
+            const editOpus = action === 'existing' && currentEditingButton?.opusText !== undefined;
+            const opusText = editOpus ? document.getElementById('button-note-opus').value : undefined;
+            if (!label || ((noteAction || editOpus) && !noteText.trim()) || (editOpus && !opusText.trim())) {
+                showNotification('Enter a label and fill in the visible note wording.', 'warning');
+                return;
             }
-            
+            const tabbed = ['Actions', 'Diagnostics'].includes(category);
+            if (!category || (tabbed && !['All', 'HVAC', 'Lighting', 'Refrigeration'].includes(subCategory)) ||
+                (!tabbed && ['Common', ...originalButtonGroups].includes(category) && subCategory)) {
+                showNotification('Choose a supported category and sub-category combination.', 'warning');
+                return;
+            }
+            const promptError = promptAction && (!Object.hasOwn(appSettingsCatalog || {}, 'noteActions')
+                ? 'Load the current Frostbyte template to use prompt actions.'
+                : validatePromptSteps(promptSteps, noteText) || validatePromptActionOptions(actionOptions));
+            if (promptError) {
+                showNotification(promptError, 'warning');
+                return;
+            }
+            if (promptAction && !['Common', 'System Login', 'Diagnostics', 'Actions', 'Downloads', 'Escalations',
+                'Call Status', 'Special Cases', 'Recommendations', 'Communication'].includes(category)) {
+                showNotification('Choose a built-in category for this note action.', 'warning');
+                return;
+            }
+            if (promptAction && subCategory === 'All') {
+                showNotification('Choose one sub-category for this note action.', 'warning');
+                return;
+            }
+            const button = {
+                ...currentEditingButton,
+                id: currentEditingButton?.id || `btn-${Date.now()}`,
+                label, noteText, opusText, category, subCategory: subCategory || null,
+                className: document.getElementById('button-style').value ||
+                    currentEditingButton?.className || 'quick-note-btn',
+            };
+            if (promptAction) {
+                button.noteActionId ||= crypto.randomUUID();
+                button.functionName = 'promptNote';
+                button.promptSteps = promptSteps;
+                Object.assign(button, actionOptions);
+                button.requiresModal = true;
+                button.onclick = 'runConfiguredNoteAction(this)';
+                button.noteArgument = undefined;
+            } else if (noteAction) {
+                if (button.noteActionId) button.requiresModal = false;
+                delete button.noteActionId;
+                delete button.promptSteps;
+                delete button.system;
+                delete button.requiresRack;
+                delete button.tag;
+                delete button.hideWhenUnavailable;
+                delete button.copyNote;
+                button.functionName = 'addQuickNote';
+                button.onclick = `addQuickNote(${JSON.stringify(noteText)})`;
+                button.noteArgument = JSON.stringify(noteText);
+            } else if (button.noteArgument) {
+                const argument = JSON.stringify(noteText);
+                button.onclick = button.onclick.replace(button.noteArgument, () => argument);
+                button.noteArgument = argument;
+            }
+            if (currentEditingButton) {
+                config.buttons = config.buttons.map(btn => btn.id === button.id ? button : btn);
+            } else {
+                config.buttons.push(button);
+            }
+            showNotification('Button saved.');
             closeModal('button-modal');
             loadButtons();
+            loadRules();
+        }
+
+        function canDuplicateButton(button) {
+            return Boolean(button.noteActionId ||
+                (button.noteArgument && button.onclick === `addQuickNote(${button.noteArgument})`));
+        }
+
+        function duplicateButton(index) {
+            const button = config.buttons[index];
+            if (!canDuplicateButton(button)) {
+                showNotification('Only plain note and configurable prompt buttons can be duplicated.', 'warning');
+                return;
+            }
+            const copy = {
+                ...button,
+                id: `btn-${crypto.randomUUID()}`,
+                label: `${button.label} (copy)`,
+                noteActionId: button.noteActionId ? crypto.randomUUID() : undefined,
+                displayRuleId: undefined,
+                originalHTML: undefined,
+                originalLabel: undefined,
+                originalClass: undefined,
+            };
+            config.buttons.splice(index + 1, 0, copy);
+            loadButtons();
+            showNotification('Button duplicated. Individual display rules are not copied.');
         }
 
         // Delete button
         function deleteButton(index) {
-            if (confirm('Are you sure you want to delete this button?')) {
-                const buttonId = config.buttons[index].id;
-                
-                // Remove button from config
-                config.buttons = config.buttons.filter(btn => btn.id !== buttonId);
-                
+            const button = config.buttons[index];
+            const target = `button:${button.displayRuleId}`;
+            const rule = config.displayRules.find(rule => rule.target === target);
+            if (confirm(rule ? 'Delete this button and its display rule?' : 'Are you sure you want to delete this button?')) {
+                lastButtonDeletion = { button, index, nextId: config.buttons[index + 1]?.id, rule };
+                config.buttons.splice(index, 1);
+                if (rule) config.displayRules = config.displayRules.filter(item => item !== rule);
+                document.getElementById('undo-button-deletion').disabled = false;
                 loadButtons();
-                showNotification('✓ Button deleted successfully!', 'success');
+                loadRules();
+                showNotification('Button deleted. You can undo the last deletion.');
             }
+        }
+
+        function undoButtonDeletion() {
+            if (!lastButtonDeletion) return;
+            const { button, index, nextId, rule } = lastButtonDeletion;
+            const next = config.buttons.findIndex(item => item.id === nextId);
+            config.buttons.splice(next === -1 ? index : next, 0, button);
+            if (rule) config.displayRules.push(rule);
+            lastButtonDeletion = undefined;
+            document.getElementById('undo-button-deletion').disabled = true;
+            loadButtons();
+            loadRules();
+            showNotification('Button restored.');
         }
 
         // Add new DAE template
@@ -2742,41 +3210,459 @@
 
         // Toggle feature
         function toggleFeature(feature) {
-            config.features[feature] = !config.features[feature];
-            showNotification(`✓ ${feature.replace(/-/g, ' ')} ${config.features[feature] ? 'enabled' : 'disabled'}!`, config.features[feature] ? 'success' : 'warning');
+            const key = feature.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
+            config.features[key] = !config.features[key];
+            document.querySelector(`#feature-${feature} .toggle-switch`).classList.toggle('active', config.features[key]);
+            showNotification(`✓ ${feature.replace(/-/g, ' ')} ${config.features[key] ? 'enabled' : 'disabled'}!`, config.features[key] ? 'success' : 'warning');
         }
 
-        // Load configuration from config object
-        function loadConfiguration() {
-            document.getElementById('app-version').value = config.version;
-            document.getElementById('app-title').value = config.title;
-            document.getElementById('app-description').value = config.description;
-            
-            // Load buttons and other data
-            loadButtons();
-            loadDAETemplates();
-            loadRules();
-            loadCategoriesTab();
+        function loadAppSettingsCatalog() {
+            const template = new DOMParser().parseFromString(frostbyteTemplate, 'text/html');
+            const block = template.getElementById('frostbyte-settings');
+            legacyAppSettings = !block;
+            appSettingsCatalog = null;
+            const fields = document.getElementById('app-settings-fields');
+            const importButton = document.getElementById('import-app-settings');
+            const exportButton = document.getElementById('export-app-settings');
+            fields.replaceChildren();
+            importButton.disabled = true;
+            exportButton.disabled = true;
+
+            let definitions;
+            if (block) {
+                const catalog = JSON.parse(block.textContent);
+                if (catalog?.schemaVersion !== 1 || !catalog.settings ||
+                    typeof catalog.settings !== 'object' || Array.isArray(catalog.settings)) {
+                    throw new Error('This template uses an unsupported app settings format.');
+                }
+                if (!APP_SETTINGS_PATTERN.test(frostbyteTemplate)) {
+                    throw new Error('The app settings block is not in the expected template format.');
+                }
+                definitions = catalog.settings;
+                validateAppSettings(definitions, Object.fromEntries(
+                    Object.entries(definitions).map(([key, setting]) => [key, setting?.value])
+                ));
+                appSettingsCatalog = catalog;
+                importButton.disabled = false;
+                exportButton.disabled = false;
+                importButton.onclick = () => document.getElementById('app-settings-file').click();
+            } else {
+                const threshold = /deadAirThreshold:\s*(\d+)/.exec(frostbyteTemplate);
+                definitions = threshold ? {
+                    deadAirSeconds: { label: 'Dead air infraction threshold (seconds)', min: 1, value: Number(threshold[1]) },
+                } : {};
+                const message = document.createElement('p');
+                message.textContent = 'This is an older template. Load the current Frostbyte template for more settings and settings import/export.';
+                fields.append(message);
+            }
+            for (const [key, setting] of Object.entries(definitions)) {
+                const row = document.createElement('div');
+                row.className = 'form-group';
+                const label = document.createElement('label');
+                label.htmlFor = `app-setting-${key}`;
+                label.textContent = setting.label;
+                const control = document.createElement(setting.choices ? 'select' : 'input');
+                control.id = label.htmlFor;
+                control.dataset.settingKey = key;
+                if (setting.choices) {
+                    control.append(...Object.entries(setting.choices).map(([value, title]) => new Option(title, value)));
+                } else {
+                    control.type = 'number';
+                    control.min = setting.min;
+                    if (setting.max !== undefined) control.max = setting.max;
+                    control.required = true;
+                }
+                control.value = setting.value;
+                control.defaultValue = setting.value;
+                row.append(label, control);
+                if (setting.help) {
+                    const hint = document.createElement('small');
+                    hint.id = `${control.id}-help`;
+                    hint.textContent = setting.help;
+                    control.setAttribute('aria-describedby', hint.id);
+                    row.append(hint);
+                }
+                fields.append(row);
+            }
         }
 
-        // Save configuration to file
+        function validateAppSettings(definitions, values) {
+            if (!values || typeof values !== 'object' || Array.isArray(values) ||
+                Object.keys(values).length !== Object.keys(definitions).length) {
+                throw new Error('The settings file does not match this template.');
+            }
+            for (const [key, setting] of Object.entries(definitions)) {
+                if (!setting || typeof setting.label !== 'string' || !Object.hasOwn(values, key)) {
+                    throw new Error('The settings file does not match this template.');
+                }
+                const value = values[key];
+                if (setting.choices) {
+                    if (typeof value !== 'string' || !Object.hasOwn(setting.choices, value)) {
+                        throw new Error(`${setting.label}: choose one of the listed options.`);
+                    }
+                } else if (!Number.isInteger(setting.min) || !Number.isInteger(setting.max) || setting.min > setting.max) {
+                    throw new Error(`The template has invalid limits for ${setting.label}.`);
+                } else if (!Number.isInteger(value) || value < setting.min || value > setting.max) {
+                    throw new Error(`${setting.label}: enter a whole number from ${setting.min} to ${setting.max}.`);
+                }
+            }
+            return values;
+        }
+
+        function readAppSettings() {
+            const inputs = document.querySelectorAll('#app-settings-fields [data-setting-key]');
+            return validateAppSettings(appSettingsCatalog.settings, Object.fromEntries(
+                Array.from(inputs, input => [input.dataset.settingKey, input.type === 'number' ? input.valueAsNumber : input.value])
+            ));
+        }
+
+        function readSharedCopy() {
+            const definitions = appSettingsCatalog.copy;
+            if (!definitions) return undefined;
+            return validateSharedCopy(Object.fromEntries(Object.entries(definitions).map(([id, entry]) => {
+                const item = id === 'powerCycle' ? config.buttons.find(button => button.actionId === id) :
+                    config.modals.find(modal => modal.id === id && modal.sharedCopy);
+                return [id, Object.fromEntries(Object.keys(entry).filter(key => key !== 'label')
+                    .map(key => [key, item?.[key] ?? entry[key]]))];
+            })));
+        }
+
+        function requiredPromptTokens(entry) {
+            return [...new Set(entry?.message?.match(/\{[a-z]\w*\}/gi) || [])];
+        }
+
+        function validateSharedCopy(copy, { allowOlder = false } = {}) {
+            const definitions = appSettingsCatalog.copy;
+            if (!definitions || !copy || typeof copy !== 'object' || Array.isArray(copy)) {
+                throw new Error('The button and prompt wording does not match this template.');
+            }
+            const ids = Object.keys(copy);
+            const oldIds = ['powerCycle', 'ENTER_EQUIPMENT'];
+            const olderBackup = allowOlder && ids.length === oldIds.length && oldIds.every(id => Object.hasOwn(copy, id));
+            if ((!olderBackup && ids.length !== Object.keys(definitions).length) ||
+                ids.some(id => !Object.hasOwn(definitions, id))) {
+                throw new Error('The button and prompt wording does not match this template.');
+            }
+            for (const id of ids) {
+                const entry = definitions[id];
+                const required = Object.keys(entry).filter(key => key !== 'label');
+                const values = copy[id];
+                if (!values || typeof values !== 'object' || Array.isArray(values) ||
+                    Object.keys(values).length !== required.length ||
+                    required.some(key => !Object.hasOwn(values, key) || typeof values[key] !== 'string' ||
+                        (key !== 'defaultValue' && !values[key].trim()))) {
+                    throw new Error(`${entry.label}: enter text for the required wording fields.`);
+                }
+                const tokens = requiredPromptTokens(entry);
+                const missingTokens = tokens.filter(token => !values.message.includes(token));
+                if (missingTokens.length) {
+                    throw new Error(`${entry.label}: keep ${missingTokens.join(', ')} in the message.`);
+                }
+                if (requiredPromptTokens(values).some(token => !tokens.includes(token))) {
+                    throw new Error(`${entry.label}: the message contains an unrecognized placeholder.`);
+                }
+            }
+            return copy;
+        }
+
+        function applySharedCopy(copy, { initialize = false } = {}) {
+            for (const [id, entry] of Object.entries(copy)) {
+                if (id === 'powerCycle') {
+                    for (const button of config.buttons.filter(button => button.actionId === id)) {
+                        button.noteText = entry.noteText;
+                        button.opusText = entry.opusText;
+                    }
+                } else {
+                    const modal = config.modals.find(modal => modal.id === id);
+                    const values = { title: entry.title, message: entry.message, defaultValue: entry.defaultValue };
+                    if (initialize) {
+                        if (modal) Object.assign(modal, values, { label: entry.label, sharedCopy: true });
+                        else config.modals.push({ id, ...values, label: entry.label, sharedCopy: true, isRegistry: true });
+                    } else {
+                        Object.assign(modal, values);
+                    }
+                }
+            }
+        }
+
+        async function loadConfiguration(input) {
+            const file = input.files[0];
+            input.value = '';
+            if (!file || !appSettingsCatalog) return;
+            const catalog = appSettingsCatalog;
+            try {
+                const project = JSON.parse(await file.text());
+                if (catalog !== appSettingsCatalog) throw new Error('The template changed while the file was loading.');
+                if (project?.format !== 'frostbyte-app-settings' || project.schemaVersion !== catalog.schemaVersion) {
+                    throw new Error('Choose an app settings file exported by this version of Frostbyte Generator.');
+                }
+                let values = project.settings;
+                if (values && typeof values === 'object' && !Array.isArray(values)) {
+                    values = { ...values };
+                    for (const key of ['micSensitivity', 'microphoneDetection']) {
+                        if (!Object.hasOwn(catalog.settings, key) || Object.hasOwn(values, key)) continue;
+                        const field = document.getElementById(`app-setting-${key}`);
+                        values[key] = field.type === 'number' ? field.valueAsNumber : field.value;
+                    }
+                }
+                const settings = validateAppSettings(catalog.settings, values);
+                const copy = project.copy === undefined ? undefined : validateSharedCopy(project.copy, { allowOlder: true });
+                for (const [key, value] of Object.entries(settings)) {
+                    document.getElementById(`app-setting-${key}`).value = value;
+                }
+                if (copy) {
+                    applySharedCopy(copy);
+                    loadButtons();
+                    loadModals();
+                }
+                showNotification('App settings imported. Preview or generate Frostbyte to use them.');
+            } catch (error) {
+                showNotification(`Could not import app settings: ${error.message}`, 'error');
+            }
+        }
+
         function saveConfiguration() {
-            const dataStr = JSON.stringify(config, null, 4);
-            const blob = new Blob([dataStr], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'frostbyte-config.json';
-            a.click();
-            
-            URL.revokeObjectURL(url);
-            showNotification('✓ Configuration saved as frostbyte-config.json!', 'success');
+            if (!appSettingsCatalog) return;
+            try {
+                const settings = readAppSettings();
+                const project = { format: 'frostbyte-app-settings', schemaVersion: appSettingsCatalog.schemaVersion,
+                    settings, copy: readSharedCopy() };
+                downloadFile(new Blob([JSON.stringify(project, null, 2)], { type: 'application/json' }), 'frostbyte-app-settings.json');
+            } catch (error) {
+                showNotification(error.message, 'error');
+            }
         }
 
-        // Preview changes in a new window
+        async function openVisualProject(input) {
+            const file = input.files[0];
+            input.value = '';
+            if (!file) return;
+            try {
+                reopenVisualProject(await file.text());
+            } catch (error) {
+                showNotification(`Could not open visual project: ${error.message}`, 'error');
+            }
+        }
+
+        function reopenVisualProject(serialized) {
+            const project = JSON.parse(serialized);
+            if (project?.format !== 'frostbyte-visual-project' || project.schemaVersion !== 1 ||
+                typeof project.html !== 'string' || !project.html.trim()) {
+                throw new Error('Choose a supported Frostbyte visual project file.');
+            }
+            const template = document.createElement('template');
+            template.innerHTML = project.html;
+            if (!template.content.querySelector('#quick-notes') || !template.content.querySelector('#notes')) {
+                throw new Error('The project does not contain a Frostbyte template.');
+            }
+            loadFrostbyteTemplate(new File([project.html], 'Frostbyte.html'), { replacingProject: true });
+        }
+
+        function resetVisualProject() {
+            if (!frostbyteTemplate || !originalVisualState) return;
+            loadFrostbyteTemplate(new File([frostbyteTemplate], 'Frostbyte.html'), { replacingProject: true });
+        }
+
+        function setVisualDraftStatus(message) {
+            document.getElementById('visual-draft-status').textContent = message;
+        }
+
+        function refreshVisualDraftControls() {
+            try {
+                const available = localStorage.getItem(VISUAL_DRAFT_KEY) !== null;
+                document.getElementById('restore-visual-draft').disabled = !available;
+                document.getElementById('discard-visual-draft').disabled = !available;
+            } catch (error) {
+                setVisualDraftStatus(`Browser draft storage is unavailable: ${error.message}`);
+            }
+        }
+
+        function toggleVisualDraft() {
+            const control = document.getElementById('auto-save-visual-draft');
+            clearInterval(visualDraftTimer);
+            if (!control.checked) {
+                setVisualDraftStatus('Automatic draft saving is off. Any existing draft is kept.');
+                return;
+            }
+            try {
+                if (localStorage.getItem(VISUAL_DRAFT_KEY) !== null &&
+                    !confirm('Allow new visual edits to replace the existing recovery draft?')) {
+                    control.checked = false;
+                    return;
+                }
+            } catch (error) {
+                control.checked = false;
+                setVisualDraftStatus(`Browser draft storage is unavailable: ${error.message}`);
+                return;
+            }
+            lastDraftState = undefined;
+            setVisualDraftStatus('Recovery drafts are on. The next valid visual change will be saved here.');
+            saveVisualDraft();
+            visualDraftTimer = setInterval(saveVisualDraft, 1500);
+        }
+
+        function saveVisualDraft() {
+            if (!document.getElementById('auto-save-visual-draft').checked || !originalVisualState) return;
+            const state = visualState();
+            if (state === lastDraftState || state === originalVisualState) return;
+            lastDraftState = state;
+            generateFrostbyte('draft');
+        }
+
+        function restoreVisualDraft() {
+            try {
+                const draft = localStorage.getItem(VISUAL_DRAFT_KEY);
+                if (!draft) throw new Error('No recovery draft is available.');
+                reopenVisualProject(draft);
+            } catch (error) {
+                setVisualDraftStatus(`Could not restore draft: ${error.message}`);
+            }
+        }
+
+        function discardVisualDraft() {
+            if (!confirm('Discard the recovery draft and stop automatic draft saving?')) return;
+            try {
+                localStorage.removeItem(VISUAL_DRAFT_KEY);
+                document.getElementById('auto-save-visual-draft').checked = false;
+                clearInterval(visualDraftTimer);
+                refreshVisualDraftControls();
+                setVisualDraftStatus('Recovery draft discarded.');
+            } catch (error) {
+                setVisualDraftStatus(`Could not discard draft: ${error.message}`);
+            }
+        }
+
         function previewChanges() {
             generateFrostbyte('preview');
+        }
+
+        function exportEditedSource(mode) {
+            const source = document.getElementById('frostbyte-source');
+            if (source.disabled || !source.value.trim()) {
+                showNotification('Load a template and enter source before exporting.', 'warning');
+                return;
+            }
+            try {
+                exportFrostbyte(source.value, mode, 'Frostbyte_Custom.html');
+                if (mode === 'download') source.defaultValue = source.value;
+            } catch (error) {
+                console.error('Source export failed:', error);
+                showNotification(error.message, 'error');
+            }
+        }
+
+        function exportFrostbyte(html, mode, filename) {
+            if (mode === 'preview') {
+                const layout = document.createElement('template');
+                layout.innerHTML = html;
+                layout.content.querySelectorAll('script, iframe, frame, frameset, object, embed, link, base, meta, noscript, audio, video, portal').forEach(element => element.remove());
+                for (const element of layout.content.querySelectorAll('*')) {
+                    for (const attribute of [...element.attributes]) {
+                        if (/^(on|src|href$|xlink:href$|action$|formaction$|ping$|background$)/i.test(attribute.name)) {
+                            element.removeAttributeNode(attribute);
+                        }
+                    }
+                }
+                const policy = "default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'";
+                document.getElementById('layout-preview-frame').srcdoc =
+                    `<!doctype html><meta http-equiv="Content-Security-Policy" content="${policy}"><body inert>${layout.innerHTML}</body>`;
+                openModal('layout-preview');
+                document.getElementById('close-layout-preview').focus();
+                return;
+            }
+            downloadFile(new Blob([html], { type: 'text/html;charset=utf-8' }), filename);
+        }
+
+        function downloadFile(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showNotification(`Download started: ${filename}`);
+        }
+
+        function visualState({ includeAppSettings = true } = {}) {
+            const fields = Array.from(document.querySelectorAll('.tab-content input, .tab-content select, .tab-content textarea'))
+                .filter(field => field.id && field.type !== 'file' && !['frostbyte-source', 'sort-buttons', 'modal-search'].includes(field.id) &&
+                    !field.closest('#modals-list, #rule-scenario, #tag-editor, #visual-recovery') &&
+                    (includeAppSettings || !field.dataset.settingKey))
+                .map(field => [field.id, field.type === 'checkbox' ? field.checked : field.value]);
+            const { categoryOrder, daeTemplates, features } = config;
+            const displayRules = includeAppSettings ? config.displayRules : undefined;
+            const buttons = config.buttons.map(button => !includeAppSettings && button.actionId ?
+                { ...button, noteText: undefined, opusText: undefined } : button);
+            const modals = config.modals.filter(modal => includeAppSettings || !modal.sharedCopy);
+            return JSON.stringify({ fields, buttons, categoryOrder, daeTemplates, displayRules, modals, features });
+        }
+
+        function reviewVisualChanges() {
+            const results = document.getElementById('visual-review-results');
+            results.replaceChildren();
+            const report = (text) => {
+                const item = document.createElement('li');
+                item.textContent = text;
+                results.append(item);
+            };
+            if (!originalVisualState) {
+                report('Load a compatible template or project first.');
+                return;
+            }
+            const before = JSON.parse(originalVisualState);
+            const after = JSON.parse(visualState());
+            const previousFields = new Map(before.fields);
+            for (const [id, value] of after.fields) {
+                if (previousFields.get(id) === value) continue;
+                const control = document.getElementById(id);
+                const label = control.labels?.[0]?.textContent.trim() ||
+                    control.previousElementSibling?.textContent.trim() || id;
+                const fieldName = id === 'tags-json' ? 'Tag keywords' : label;
+                report(`Changed setting: ${fieldName}.`);
+            }
+            const oldButtons = new Map(before.buttons.map(button => [button.id, button]));
+            const currentButtons = new Map(after.buttons.map(button => [button.id, button]));
+            for (const button of after.buttons) {
+                const old = oldButtons.get(button.id);
+                if (!old) report(`Added button: ${button.label}.`);
+                else if (JSON.stringify(old) !== JSON.stringify(button)) report(`Changed button: ${button.label}.`);
+            }
+            for (const button of before.buttons) {
+                if (!currentButtons.has(button.id)) report(`Removed button: ${button.label}.`);
+            }
+            const oldOrder = before.buttons.filter(button => currentButtons.has(button.id)).map(button => button.id);
+            const newOrder = after.buttons.filter(button => oldButtons.has(button.id)).map(button => button.id);
+            if (JSON.stringify(oldOrder) !== JSON.stringify(newOrder)) report('Changed button order.');
+            for (const [key, label] of Object.entries({
+                categoryOrder: 'Category order', displayRules: 'Display Rules', modals: 'Prompt wording',
+                daeTemplates: 'DAE templates', features: 'Feature settings',
+            })) {
+                if (JSON.stringify(before[key]) !== JSON.stringify(after[key])) report(`Changed: ${label}.`);
+            }
+            if (!results.childElementCount) report('No visual changes since this template or project was loaded.');
+        }
+
+        function outputVisualFrostbyte(html, mode) {
+            if (mode === 'project' || mode === 'draft') {
+                const project = JSON.stringify({ format: 'frostbyte-visual-project', schemaVersion: 1, html });
+                if (mode === 'draft') {
+                    localStorage.setItem(VISUAL_DRAFT_KEY, project);
+                    refreshVisualDraftControls();
+                    setVisualDraftStatus('Recovery draft saved.');
+                } else {
+                    downloadFile(new Blob([project], { type: 'application/json' }), 'frostbyte-visual-project.json');
+                }
+            } else if (mode === 'source') {
+                const source = document.getElementById('frostbyte-source');
+                if (source.value !== source.defaultValue && !confirm('Replace your unsaved source edits with visual output?')) return;
+                source.value = html;
+                document.getElementById('source-panel').open = true;
+                source.focus();
+            } else {
+                exportFrostbyte(html, mode, `Frostbyte_v${config.version}_Generated.html`);
+            }
         }
 
         // Generate Frostbyte.html
@@ -2785,41 +3671,95 @@
                 alert('⚠️ Frostbyte.html template not loaded. Please ensure Frostbyte.html is in the same directory.');
                 return;
             }
+            if (originalVisualState === null) {
+                showNotification('Visual configuration could not be loaded. Choose a compatible template or use the full-source editor.', 'error');
+                return;
+            }
 
             if (mode === 'download' && !confirm('This will generate a new Frostbyte.html file with your current configuration. Continue?')) {
                 return;
             }
 
             try {
+                if (visualState() === originalVisualState) {
+                    outputVisualFrostbyte(frostbyteTemplate, mode);
+                    return;
+                }
                 let generatedHTML = frostbyteTemplate;
+                if (appSettingsCatalog) {
+                    const appSettings = readAppSettings();
+                    const settings = Object.fromEntries(Object.entries(appSettingsCatalog.settings)
+                        .map(([key, definition]) => [key, { ...definition, value: appSettings[key] }]));
+                    const copy = readSharedCopy();
+                    const catalogCopy = copy && Object.fromEntries(Object.entries(copy)
+                        .map(([id, values]) => [id, { ...appSettingsCatalog.copy[id], ...values }]));
+                    const noteActions = Object.hasOwn(appSettingsCatalog, 'noteActions')
+                        ? Object.fromEntries(config.buttons.filter(button => button.noteActionId).map(button => {
+                            const { noteActionId, promptSteps, noteText, system, requiresRack, tag, hideWhenUnavailable, copyNote } = button;
+                            const error = validatePromptSteps(promptSteps, noteText) || validatePromptActionOptions(button);
+                            if (error) throw new Error(`${button.label}: ${error}`);
+                            const action = supportsMultiplePrompts()
+                                ? { steps: promptSteps, noteText }
+                                : { promptId: promptSteps[0].promptId, noteText };
+                            if (supportsPromptActionOptions()) {
+                                Object.assign(action, { system, requiresRack, tag });
+                            }
+                            if (supportsPromptActionVisibility()) action.hideWhenUnavailable = hideWhenUnavailable;
+                            if (supportsPromptActionCopy()) action.copyNote = copyNote;
+                            return [noteActionId, action];
+                        }))
+                        : undefined;
+                    const displayRules = appSettingsCatalog.displayRules &&
+                        { ...appSettingsCatalog.displayRules, rules: config.displayRules };
+                    validateDisplayRules(config.displayRules);
+                    const json = JSON.stringify({ ...appSettingsCatalog, settings, copy: catalogCopy, noteActions, displayRules }, null, 2)
+                        .replaceAll('<', '\\u003c');
+                    generatedHTML = generatedHTML.replace(APP_SETTINGS_PATTERN,
+                        (_, start, end) => `${start}\n${json}\n${end}`);
+                } else if (legacyAppSettings) {
+                    const threshold = document.getElementById('app-setting-deadAirSeconds');
+                    if (threshold && !threshold.checkValidity()) throw new Error('Enter a positive whole number for the dead air threshold.');
+                    if (threshold) generatedHTML = generatedHTML.replace(/deadAirThreshold:\s*\d+/, `deadAirThreshold: ${threshold.valueAsNumber}`);
+                }
+                if (visualState({ includeAppSettings: false }) === originalOtherVisualState) {
+                    outputVisualFrostbyte(generatedHTML, mode);
+                    return;
+                }
+                config.version = document.getElementById('app-version').value;
+                config.title = document.getElementById('app-title').value;
+                config.description = document.getElementById('app-description').value;
+                config.advanced.customCSS = document.getElementById('custom-css').value;
+                config.advanced.customJS = document.getElementById('custom-js').value;
+                const plainText = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
                 // Update version
                 generatedHTML = generatedHTML.replace(
                     /currentVersion:\s*['"]([^'"]+)['"]/,
-                    `currentVersion: '${config.version}'`
+                    () => `currentVersion: ${JSON.stringify(config.version).replaceAll('<', '\\u003c')}`
                 );
 
                 // Update title
                 generatedHTML = generatedHTML.replace(
                     /<title>[^<]+<\/title>/,
-                    `<title>${config.title}</title>`
+                    () => `<title>${plainText(config.title)}</title>`
                 );
 
                 // Update meta description
                 generatedHTML = generatedHTML.replace(
                     /<meta name="description" content="[^"]*">/,
-                    `<meta name="description" content="${config.description}">`
+                    () => `<meta name="description" content="${plainText(config.description)}">`
                 );
 
                 // Update APP_CONFIG
                 if (config.appConfig) {
-                    if (Object.keys(config.daeTemplates).length > 0) {
-                        config.appConfig.DAE_TEMPLATES = config.daeTemplates;
+                    if (document.getElementById('tags-json').value.trim()) {
+                        config.appConfig.TAG_KEYWORDS = readTagKeywords();
                     }
-                    const appConfigJSON = JSON.stringify(config.appConfig, null, 4);
+                    config.appConfig.DAE_TEMPLATES = config.daeTemplates;
+                    const appConfigJSON = JSON.stringify(config.appConfig, null, 4).replaceAll('<', '\\u003c');
                     generatedHTML = generatedHTML.replace(
                         /const APP_CONFIG = \{[\s\S]*?\};/,
-                        `const APP_CONFIG = ${appConfigJSON};`
+                        () => `const APP_CONFIG = ${appConfigJSON};`
                     );
                 }
 
@@ -2836,6 +3776,7 @@
                 if (config.modals && config.modals.length > 0) {
                     const registryObj = {};
                     config.modals.forEach(m => {
+                        if (m.sharedCopy) return;
                         if (m.id && !m.id.startsWith('modal-')) {
                              registryObj[m.id] = {
                                 title: m.title,
@@ -2860,97 +3801,57 @@
                     }
                 }
 
-                // Update Warning Threshold
-                generatedHTML = generatedHTML.replace(
-                    /deadAirThreshold:\s*\d+/,
-                    `deadAirThreshold: ${config.advanced.warningThreshold}`
-                );
-
                 // Update Storage Key
                 generatedHTML = generatedHTML.replace(
                     /const STORAGE_KEY = ['"][^'"]+['"]/,
                     `const STORAGE_KEY = '${config.advanced.storageKey}'`
                 );
 
-                // Update Display Rules
-                if (config.displayRules && config.displayRules.length > 0) {
-                    const rulesJSON = JSON.stringify(config.displayRules, null, 4);
-                    generatedHTML = generatedHTML.replace(
-                        /const DISPLAY_RULES = \[[\s\S]*?\];/,
-                        `const DISPLAY_RULES = ${rulesJSON};`
-                    );
-                }
-
-
                 // Sync DAE Templates Dropdown HTML
                 const daeOptions = ['<option value="">-- Select an Option --</option>'];
                 if (config.appConfig && config.appConfig.DAE_TEMPLATES) {
                     Object.keys(config.appConfig.DAE_TEMPLATES).forEach(key => {
-                        daeOptions.push(`                <option value="${key}">${key}</option>`);
+                        const original = originalDaeLabels.get(key) || key;
+                        daeOptions.push(`                <option value="${plainText(key)}">${plainText(original)}</option>`);
                     });
                 }
                 const daeHtml = `<select id="autofill" onchange="updateNotes()" aria-describedby="autofill-help">\n` + daeOptions.join('\n') + '\n            </select>';
                 generatedHTML = generatedHTML.replace(/<select id="autofill"[^>]*>[\s\S]*?<\/select>/, daeHtml);
 
                 // Update Form Labels
-                generatedHTML = generatedHTML.replace(/<label for="tech-name">.*?<\/label>/, `<label for="tech-name">${document.getElementById('label-tech-name').value}</label>`);
-                generatedHTML = generatedHTML.replace(/<label for="store-number">.*?<\/label>/, `<label for="store-number">${document.getElementById('label-store-number').value}</label>`);
-                generatedHTML = generatedHTML.replace(/<label for="work-order">.*?<\/label>/, `<label for="work-order">${document.getElementById('label-work-order').value}</label>`);
-                generatedHTML = generatedHTML.replace(/<label for="autofill">.*?<\/label>/, `<label for="autofill">${document.getElementById('label-dae').value}</label>`);
+                for (const [target, field] of [['tech-name', 'tech-name'], ['store-number', 'store-number'], ['work-order', 'work-order'], ['autofill', 'dae']]) {
+                    const label = plainText(document.getElementById(`label-${field}`).value);
+                    generatedHTML = generatedHTML.replace(new RegExp(`<label for="${target}">[^<]*</label>`), () => `<label for="${target}">${label}</label>`);
+                }
 
                 // Update QA Checklist Items
                 const qaItemsText = document.getElementById('qa-items').value;
                 const qaItemsArr = qaItemsText.split('\n').filter(item => item.trim() !== '');
-                let newQaHtml = '';
-                newQaHtml += '<!-- QA_CHECKLIST_START -->\n';
-                qaItemsArr.forEach(item => {
-                    newQaHtml += `                        <div class="checklist-item" onclick="toggleChecklistItem(this)">
+                if (qaItemsText !== originalQaText) {
+                    let hasAgentName = false;
+                    const items = qaItemsArr.map(item => {
+                        let text = plainText(item.trim());
+                        if (!hasAgentName && text.includes('[NAME]')) {
+                            text = text.replace('[NAME]', '<span id="agent-name-display">[NAME]</span>');
+                            hasAgentName = true;
+                        }
+                        return `                        <div class="checklist-item" onclick="toggleChecklistItem(this)">
                             <input type="checkbox" class="checklist-checkbox">
-                            <div class="checklist-text">${item.trim()}</div>
-                        </div>\n`;
-                });
-                newQaHtml += '                        <!-- QA_CHECKLIST_END -->';
-                generatedHTML = generatedHTML.replace(/<- This should finally make dark mode work with visible QA_CHECKLIST_START -->[\s\S]*?<- This should finally make dark mode work with visible QA_CHECKLIST_END -->/, newQaHtml);
-
-                // Update TAG Keywords
-                const tagsJson = document.getElementById('tags-json').value;
-                try {
-                    const parsedTags = JSON.parse(tagsJson);
-                    if (config.appConfig) {
-                        config.appConfig.TAG_KEYWORDS = parsedTags;
-                    }
-                } catch (e) {
-                    console.warn("Invalid JSON for Tag Keywords");
+                            <div class="checklist-text">${text}</div>
+                        </div>`;
+                    }).join('\n');
+                    generatedHTML = generatedHTML.replace(/<!-- QA_CHECKLIST_START -->[\s\S]*?<!-- QA_CHECKLIST_END -->/,
+                        () => `<!-- QA_CHECKLIST_START -->\n${items}\n<!-- QA_CHECKLIST_END -->`);
                 }
                 
 
-                // Reset Feature Toggles to default state first before toggling
-                generatedHTML = generatedHTML.replace(/<div id="email-processing" class="tab-content"[^>]*>/, '<div id="email-processing" class="tab-content">');
-                generatedHTML = generatedHTML.replace(/<button class="tab-btn"[^>]*onclick="switchTab\(\'email\'\)"[^>]*>.*?Email Processor.*?<\/button>/, '<button class="tab-btn" onclick="switchTab(\'email\')"><i class="fas fa-envelope"></i> Email Processor</button>');
-                
-                generatedHTML = generatedHTML.replace(/<div id="war-room" class="tab-content"[^>]*>/, '<div id="war-room" class="tab-content">');
-                generatedHTML = generatedHTML.replace(/<button class="tab-btn"[^>]*onclick="switchTab\(\'war\'\)"[^>]*>.*?War Room.*?<\/button>/, '<button class="tab-btn" onclick="switchTab(\'war\')"><i class="fas fa-shield-alt"></i> War Room</button>');
-
-
-                // Reset Feature Toggles to default state first before toggling
-                generatedHTML = generatedHTML.replace(/<div id="email-processing" class="tab-content"[^>]*>/, '<div id="email-processing" class="tab-content">');
-                generatedHTML = generatedHTML.replace(/<button class="tab-btn"[^>]*onclick="switchTab\(\'email\'\)"[^>]*>.*?Email Processor.*?<\/button>/, '<button class="tab-btn" onclick="switchTab(\'email\')"><i class="fas fa-envelope"></i> Email Processor</button>');
-                
-                generatedHTML = generatedHTML.replace(/<div id="war-room" class="tab-content"[^>]*>/, '<div id="war-room" class="tab-content">');
-                generatedHTML = generatedHTML.replace(/<button class="tab-btn"[^>]*onclick="switchTab\(\'war\'\)"[^>]*>.*?War Room.*?<\/button>/, '<button class="tab-btn" onclick="switchTab(\'war\')"><i class="fas fa-shield-alt"></i> War Room</button>');
-
-                // Toggle Feature: Email Processor
-
-
-                if (!document.getElementById('feature-email').checked) {
-                    generatedHTML = generatedHTML.replace(/<div id="email-processing" class="tab-content">/, '<div id="email-processing" class="tab-content" style="display:none !important;" aria-hidden="true">');
-                    generatedHTML = generatedHTML.replace(/<button class="tab-btn" onclick="switchTab\('email'\)"[^>]*>.*?Email Processor.*?<\/button>/, '<button class="tab-btn" style="display:none;" onclick="switchTab(\'email\')"><i class="fas fa-envelope"></i> Email Processor</button>');
-                }
-                
-                // Toggle Feature: War Room
-                if (!document.getElementById('feature-warroom').checked) {
-                    generatedHTML = generatedHTML.replace(/<div id="war-room" class="tab-content">/, '<div id="war-room" class="tab-content" style="display:none !important;" aria-hidden="true">');
-                    generatedHTML = generatedHTML.replace(/<button class="tab-btn" onclick="switchTab\('war'\)"[^>]*>.*?War Room.*?<\/button>/, '<button class="tab-btn" style="display:none;" onclick="switchTab(\'war\')"><i class="fas fa-shield-alt"></i> War Room</button>');
+                generatedHTML = generatedHTML.replace(/<style id="generator-feature-visibility">[\s\S]*?<\/style>\n?/, '');
+                const featureStyles = [];
+                if (!config.features.emailProcessor) featureStyles.push('/* generator: hide email-processing */\n#email-processing { display: none !important; }');
+                if (!config.features.warRoom) featureStyles.push('/* generator: hide war-room */\n#war-room, #war-room-tab { display: none !important; }');
+                if (featureStyles.length) {
+                    generatedHTML = generatedHTML.replace('</head>', () =>
+                        `<style id="generator-feature-visibility">\n${featureStyles.join('\n')}\n</style>\n</head>`);
                 }
 
 
@@ -2991,21 +3892,30 @@
                 // Helper for button generation
                 function generateButtonsHTML(btnList) {
                     return btnList.map(btn => {
-                        let onclick = btn.onclick;
-                        if (!onclick) {
-                            if (btn.functionName === 'addQuickNote') {
-                                onclick = `addQuickNote('${btn.noteText.replace(/'/g, "\\'")}')`;
-                            } else if (btn.functionName === 'addQuickNoteWithInput') {
-                                onclick = `addQuickNoteWithInput('${btn.noteText.replace(/'/g, "\\'")}')`;
-                            } else {
-                                onclick = `${btn.functionName}()`;
-                            }
+                        const template = document.createElement('template');
+                        template.innerHTML = btn.originalHTML || '<button type="button"></button>';
+                        const button = template.content.firstElementChild;
+                        button.setAttribute('onclick', btn.onclick);
+                        if (btn.noteActionId) button.dataset.noteActionId = btn.noteActionId;
+                        else delete button.dataset.noteActionId;
+                        if (btn.displayRuleId) button.dataset.displayRuleId = btn.displayRuleId;
+                        if (!btn.originalHTML) button.setAttribute('title', btn.label);
+                        if (btn.label !== btn.originalLabel) {
+                            for (const node of [...button.childNodes]) if (node.nodeType === Node.TEXT_NODE) node.remove();
+                            button.append(` ${btn.label}`);
                         }
-                        const className = btn.className || 'quick-note-btn';
-                        const title = btn.title || btn.label;
-                        const dataSearch = btn.dataSearch ? ` data-search="${btn.dataSearch}"` : '';
-                        
-                        return `<button onclick="${onclick}" class="${className}" title="${title}"${dataSearch}>${btn.label}</button>`;
+                        if (btn.className !== btn.originalClass) {
+                            for (const name of ['success-quick', 'error-quick', 'warning-quick', 'info-quick', 'primary-quick']) button.classList.remove(name);
+                            button.classList.add('quick-note-btn', ...btn.className.split(/\s+/));
+                        }
+                        if (!btn.actionId && btn.opusText !== undefined) {
+                            button.dataset.noteDefault = btn.noteText;
+                            button.dataset.noteOpus = btn.opusText;
+                        } else {
+                            delete button.dataset.noteDefault;
+                            delete button.dataset.noteOpus;
+                        }
+                        return button.outerHTML;
                     }).join('\n                                    ');
                 }
 
@@ -3023,10 +3933,11 @@
                     
                     const regex = new RegExp(`${startMarker}[\\s\\S]*?${endMarker}`);
                     if (regex.test(generatedHTML)) {
-                        generatedHTML = generatedHTML.replace(regex, `${startMarker}\n                                    ${buttonsHTML}\n                                    ${endMarker}`);
+                        generatedHTML = generatedHTML.replace(regex, () => `${startMarker}\n                                    ${buttonsHTML}\n                                    ${endMarker}`);
                     }
                 };
 
+                replaceButtons('RACK_MANAGEMENT', 'Common');
                 replaceButtons('SYSTEM_LOGIN', 'System Login');
                 replaceButtons('DIAGNOSTICS_HVAC', 'Diagnostics', 'HVAC');
                 replaceButtons('DIAGNOSTICS_LIGHTING', 'Diagnostics', 'Lighting');
@@ -3041,64 +3952,23 @@
                 replaceButtons('RECOMMENDATIONS', 'Recommendations');
                 replaceButtons('COMMUNICATION', 'Communication');
 
-                // Now, handle REORDERING and CUSTOM CATEGORIES
-                const standardMap = {
-                    'System Login': 'system-login',
-                    'Diagnostics': 'diagnostics',
-                    'Actions': 'actions',
-                    'Downloads': 'downloads',
-                    'Escalations': 'escalations',
-                    'Call Status': 'call-status',
-                    'Special Cases': 'special-cases',
-                    'Recommendations': 'recommendations',
-                    'Communication': 'communication'
-                };
-
-                const categorySnippets = {};
-                let extractionSuccess = true;
-
-                // Extract snippets for standard categories
-                for (const [name, id] of Object.entries(standardMap)) {
-                    const startRegex = new RegExp(`<div class="accordion-group[^"]*" data-group="${id}">`);
-                    const match = generatedHTML.match(startRegex);
-                    
-                    if (match) {
-                        const startIdx = match.index;
-                        const nextGroupRegex = /<div class="accordion-group/g;
-                        nextGroupRegex.lastIndex = startIdx + 1;
-                        let nextMatch = nextGroupRegex.exec(generatedHTML);
-                        
-                        const qaChecklistIdx = generatedHTML.indexOf('id="qa-checklist"');
-                        let endIdx = -1;
-
-                        if (nextMatch && nextMatch.index < qaChecklistIdx) {
-                            endIdx = nextMatch.index;
-                        } else {
-                            const qaStart = generatedHTML.indexOf('<div id="qa-checklist"');
-                            const lastDiv = generatedHTML.lastIndexOf('</div>', qaStart);
-                            endIdx = generatedHTML.lastIndexOf('</div>', lastDiv - 1) + 6; 
-                        }
-                        
-                        if (endIdx !== -1) {
-                            categorySnippets[name] = generatedHTML.substring(startIdx, endIdx).trim();
-                        } else {
-                            extractionSuccess = false;
-                        }
-                    }
-                }
-
-                if (extractionSuccess) {
+                const groupsPattern = /<!-- QUICK_NOTES_GROUPS_START -->([\s\S]*?)<!-- QUICK_NOTES_GROUPS_END -->/;
+                const order = [...new Set([...config.categoryOrder, ...getCategories(), ...originalButtonGroups])]
+                    .filter(category => category !== 'Common');
+                if (JSON.stringify(order) !== JSON.stringify(originalButtonGroups)) {
+                    const groups = generatedHTML.match(groupsPattern);
+                    if (!groups) throw new Error('This template does not support category reordering. Load the current Frostbyte template.');
+                    const fragment = document.createElement('template');
+                    fragment.innerHTML = groups[1];
+                    const categorySnippets = new Map(Array.from(fragment.content.querySelectorAll('.accordion-group[data-group]'),
+                        group => [group.querySelector('.accordion-header span').textContent.trim(), group.outerHTML]));
                     let newContent = '';
-                    const order = (config.categoryOrder && config.categoryOrder.length > 0) 
-                        ? config.categoryOrder 
-                        : getCategories();
-                        
                     order.forEach(category => {
-                        if (categorySnippets[category]) {
-                            newContent += '\n                    ' + categorySnippets[category];
+                        if (categorySnippets.has(category)) {
+                            newContent += '\n                    ' + categorySnippets.get(category);
                         } else {
                             // Custom Category Generation
-                            const categoryId = category.toLowerCase().replace(/\s+/g, '-');
+                            const categoryId = category.toLowerCase().replace(/[^a-z0-9]+/g, '-');
                             const buttons = config.buttons.filter(b => b.category === category);
                             
                             if (buttons.length > 0) {
@@ -3107,15 +3977,14 @@
                                 
                                 if (subCats.length > 0) {
                                     const tabsHTML = subCats.map((sc, idx) => 
-                                        `<button class="sub-category-btn ${idx === 0 ? 'active' : ''}" onclick="switchSubCategory('${categoryId}', '${sc.toLowerCase().replace(/\s+/g, '-')}')" data-tag="${sc}">${sc}</button>`
+                                        `<button class="sub-category-btn ${idx === 0 ? 'active' : ''}" onclick="switchSubCategory('${categoryId}', '${sc.toLowerCase().replace(/[^a-z0-9]+/g, '-')}')" data-tag="${plainText(sc)}">${plainText(sc)}</button>`
                                     ).join('\n                                ');
                                     
                                     const contentHTML = subCats.map((sc, idx) => {
                                         const scButtons = buttons.filter(b => b.subCategory === sc || b.subCategory === 'All');
                                         const btnsHTML = generateButtonsHTML(scButtons);
                                         return `
-                            <!-- ${sc} Sub-Category -->
-                            <div class="sub-category-content ${idx === 0 ? 'active' : ''}" data-subcategory="${sc.toLowerCase().replace(/\s+/g, '-')}">
+                            <div class="sub-category-content ${idx === 0 ? 'active' : ''}" data-subcategory="${sc.toLowerCase().replace(/[^a-z0-9]+/g, '-')}">
                                 <div class="button-group">
                                     ${btnsHTML}
                                 </div>
@@ -3136,10 +4005,9 @@
                                 }
                                 
                                 newContent += `
-                    <!-- ${category} Group (Dynamic) -->
                     <div class="accordion-group hidden-until-system" data-group="${categoryId}">
                         <div class="accordion-header" onclick="toggleAccordion(this)">
-                            <span>${category}</span>
+                            <span>${plainText(category)}</span>
                             <i class="fas fa-chevron-down"></i>
                         </div>
                         <div class="accordion-content">
@@ -3150,36 +4018,32 @@
                         }
                     });
                     
-                    const firstCatStart = generatedHTML.indexOf('<div class="accordion-group" data-group="system-login">');
-                    const qaStart = generatedHTML.indexOf('<div id="qa-checklist"');
-                    const formContainerEnd = generatedHTML.lastIndexOf('</div>', qaStart);
-                    
-                    if (firstCatStart !== -1 && formContainerEnd !== -1) {
-                        generatedHTML = generatedHTML.substring(0, firstCatStart) + newContent + '\n                ' + generatedHTML.substring(formContainerEnd);
+                    generatedHTML = generatedHTML.replace(groupsPattern,
+                        () => `<!-- QUICK_NOTES_GROUPS_START -->${newContent}\n<!-- QUICK_NOTES_GROUPS_END -->`);
+                }
+                const buttonRules = config.displayRules.filter(rule => rule.target.startsWith('button:'));
+                if (buttonRules.length) {
+                    const doc = new DOMParser().parseFromString(generatedHTML, 'text/html');
+                    const counts = new Map();
+                    for (const button of doc.querySelectorAll('#quick-notes button[data-display-rule-id]')) {
+                        const target = `button:${button.dataset.displayRuleId}`;
+                        counts.set(target, (counts.get(target) || 0) + 1);
+                    }
+                    const labels = getDisplayRuleLabels();
+                    for (const rule of buttonRules) {
+                        if (counts.get(rule.target) !== 1) {
+                            throw new Error(`The display rule for ${labels.get(rule.target)} must target exactly one exported button.`);
+                        }
                     }
                 }
-
-                if (mode === 'preview') {
-                    const previewWindow = window.open('', '_blank');
-                    previewWindow.document.write(generatedHTML);
-                    previewWindow.document.close();
-                } else {
-                    // Create download
-                    const blob = new Blob([generatedHTML], { type: 'text/html' });
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = `Frostbyte_v${config.version}_Generated.html`;
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                    URL.revokeObjectURL(url);
-
-                    alert(`✅ Frostbyte v${config.version} generated successfully!\nCheck your downloads folder for: Frostbyte_v${config.version}_Generated.html`);
-                }
+                outputVisualFrostbyte(generatedHTML, mode);
             } catch (error) {
                 console.error('Generation error:', error);
-                alert(`❌ Error generating Frostbyte: ${error.message}`);
+                if (mode === 'draft') {
+                    setVisualDraftStatus(`Draft not updated: ${error.message}. The last saved draft was kept.`);
+                } else {
+                    alert(`❌ Error generating Frostbyte: ${error.message}`);
+                }
             }
         }
 

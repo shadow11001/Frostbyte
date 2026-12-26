@@ -195,7 +195,7 @@
     
     <!-- Review Tab (For Flagged Items) -->
     <div id="reviewTab" class="tab-content">
-        <p>The following stores were flagged because they have an EMS type of "OPUS" (needs manual confirmation as Opus Architect or Opus Magnum) or an unknown/unsupported EMS type.</p>
+        <p>Review previously unclassified OPUS racks and racks with an unknown or unsupported EMS type.</p>
         <div class="panel-card" id="opus-review-card" style="margin-bottom: 15px;">
             <h3>Opus Review by Store</h3>
             <div id="opus-review-body"></div>
@@ -492,10 +492,8 @@ async function initDB() {
         if (savedData) {
             logMsg('Loaded existing database from IndexedDB.', 'info');
             db = new SQL.Database(savedData);
-            // Patch DB to include host_address if it doesn't exist
-            try {
-                db.run("ALTER TABLE Racks ADD COLUMN host_address TEXT");
-            } catch(err) { /* column exists */ }
+            migrateRackTypes(db);
+            saveToIndexedDB();
         } else {
             logMsg('Creating new database...', 'info');
             db = new SQL.Database();
@@ -541,9 +539,7 @@ async function loadFromShared() {
     }
     if (db) db.close();
     db = new SQL.Database(bytes);
-    try {
-        db.run("ALTER TABLE Racks ADD COLUMN host_address TEXT");
-    } catch(err) { /* column exists */ }
+    if (migrateRackTypes(db)) SharedDb.enqueue(migrateRackTypes);
     saveToIndexedDB();
     refreshViews();
 }
@@ -652,6 +648,22 @@ function createSchema() {
         );
     `);
     saveToIndexedDB();
+}
+
+function migrateRackTypes(database) {
+    const columns = database.exec("PRAGMA table_info(Racks)")[0]?.values || [];
+    const missingAddress = !columns.some(column => column[1] === 'host_address');
+    if (missingAddress) database.run("ALTER TABLE Racks ADD COLUMN host_address TEXT");
+    database.run(`UPDATE Racks SET ems_type = CASE LOWER(TRIM(ems_type))
+        WHEN 'opus arch' THEN 'Opus Architect' WHEN 'opus mag' THEN 'Opus Magnum' END
+        WHERE LOWER(TRIM(ems_type)) IN ('opus arch', 'opus mag')`);
+    return missingAddress || database.getRowsModified() > 0;
+}
+
+function canonicalOpusType(type) {
+    if (/^opus arch(?:itect)?$/i.test(type.trim())) return 'Opus Architect';
+    if (/^opus mag(?:num)?$/i.test(type.trim())) return 'Opus Magnum';
+    return type;
 }
 
 // ----- IndexedDB Operations -----
@@ -1552,7 +1564,7 @@ function applyStoreData(db, storeId, data) {
         }
 
         // Infer EMS Type logic
-        let processedEmsType = rawEmsType;
+        let processedEmsType = canonicalOpusType(rawEmsType);
         let needsReview = 0;
         
         // Inherit manual selections from historical scans to protect user overrides
@@ -1560,35 +1572,24 @@ function applyStoreData(db, storeId, data) {
         let historicalMatch = historicalRacks[rawRackName.toUpperCase()];
         if (!historicalMatch) {
             const sameHost = (historicalByHost[hostOf(child)] || []).find(h =>
-                h.review === 0 && vendorKey(h.type) === vendorKey(rawEmsType) && !newNames.has(h.name.toUpperCase()));
-            if (sameHost) historicalMatch = { type: sameHost.type, review: 0 };
+                vendorKey(h.type) === vendorKey(rawEmsType) && !newNames.has(h.name.toUpperCase()));
+            if (sameHost) historicalMatch = sameHost;
         }
-        if (historicalMatch && historicalMatch.review === 0) {
+        if (historicalMatch?.review === 0 &&
+            (vendorKey(rawEmsType) !== 'O' || vendorKey(historicalMatch.type) === 'O')) {
             // User previously verified this and assigned a permanent type
-            processedEmsType = historicalMatch.type;
+            processedEmsType = canonicalOpusType(historicalMatch.type);
             needsReview = 0;
         } else {
             if (processedEmsType.toUpperCase() === 'OPUS') {
-                needsReview = 1; // Default to needing manual confirmation
-                
-                // Deterministic check for Architect vs Magnum
-                if (child.children) {
-                    let hasXcm20r = false;
-                    
-                    for (const c of child.children) {
-                        const modStr = c.modLabelForGrouping || "";
-                        if (modStr.includes("XCM20R")) hasXcm20r = true;
-                    }
-                    
-                    if (hasXcm20r) {
-                        // Based on field verification, the presence of an XCM20R board securely denotes Opus Architect.
-                        processedEmsType = "Opus Architect";
-                        needsReview = 0;
-                    }
-                    // Telemetry (BacnetNetwork vs Spectrum) overlaps unpredictably in the API, 
-                    // so without an XCM20R, it must fall back to "OPUS" and into the Needs Review tab automatically.
+                if (child.children?.some(c => /XCM20R/i.test(c.modLabelForGrouping || ''))) {
+                    processedEmsType = "Opus Architect";
+                } else if (vendorKey(historicalMatch?.type) === 'O') {
+                    needsReview = 1;
+                } else {
+                    processedEmsType = "Opus Magnum";
                 }
-            } else {
+            } else if (processedEmsType !== 'Opus Architect' && processedEmsType !== 'Opus Magnum') {
                 // Attempt to normalize known types
                 const upper = processedEmsType.toUpperCase();
                 if (upper.includes('NOVAR')) processedEmsType = 'Novar';
@@ -2084,10 +2085,7 @@ function importSqliteData(event) {
             if (db) db.close(); // Close existing DB
             db = new SQL.Database(Uints);
             
-            // Check if host_address column exists, add if missing for backward compatibility
-            try {
-                db.run("ALTER TABLE Racks ADD COLUMN host_address TEXT");
-            } catch(e) {}
+            migrateRackTypes(db);
             
             saveToIndexedDB(); // Save imported db to IndexedDB
             if (SharedDb.isReady()) await SharedDb.writeBytes(db.export());

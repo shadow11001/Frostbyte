@@ -674,6 +674,13 @@
         border-bottom: none;
       }
 
+      .work-order-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 5px;
+      }
+
       .store-controls {
         display: flex;
         gap: 10px;
@@ -892,6 +899,16 @@
       .quick-note-btn:hover {
         transform: translateY(-1px);
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      [data-note-action-id].note-action-unavailable,
+      .display-rule-hidden {
+        display: none !important;
+      }
+
+      .display-rule-disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
       }
 
       .success-quick {
@@ -3851,6 +3868,7 @@
 
             <div class="button-group" style="margin-bottom: 15px;">
               <!-- Rack Management Buttons -->
+              <!-- BUTTONS: RACK_MANAGEMENT_START -->
               <button
                 onclick="setCurrentRack()"
                 class="quick-note-btn success-quick"
@@ -3886,8 +3904,10 @@
               >
                 RECV LVL
               </button>
+              <!-- BUTTONS: RACK_MANAGEMENT_END -->
             </div>
 
+            <!-- QUICK_NOTES_GROUPS_START -->
             <!-- System Login Group -->
             <div class="accordion-group" data-group="system-login">
               <div class="accordion-header" onclick="toggleAccordion(this)">
@@ -3906,17 +3926,17 @@
                     Novar
                   </button>
                   <button
-                    onclick="selectSystem('Opus Arch')"
+                    onclick="selectSystem('Opus Architect')"
                     class="quick-note-btn"
-                    title="Opus Arch Login"
+                    title="Opus Architect Login"
                     data-search="opus arch login system"
                   >
                     Opus Arch
                   </button>
                   <button
-                    onclick="selectSystem('Opus Mag')"
+                    onclick="selectSystem('Opus Magnum')"
                     class="quick-note-btn"
-                    title="Opus Mag Login"
+                    title="Opus Magnum Login"
                     data-search="opus mag login system"
                   >
                     Opus Mag
@@ -3928,6 +3948,15 @@
                     data-search="cpc login system"
                   >
                     CPC
+                  </button>
+                  <button
+                    type="button"
+                    onclick="selectSystem('Connect+')"
+                    class="quick-note-btn"
+                    title="Connect+ Login"
+                    data-search="connect+ connect plus login system"
+                  >
+                    Connect+
                   </button>
                   <button
                     onclick="selectSystem('AKA65')"
@@ -4059,7 +4088,6 @@
                       onclick="addQuickNote('Checked clocks.')"
                       class="quick-note-btn system-novar"
                       title="Clock Check"
-                      style="display: none"
                     >
                       Clocks
                     </button>
@@ -4144,7 +4172,6 @@
                       onclick="addQuickNote('Checked clocks.')"
                       class="quick-note-btn system-novar"
                       title="Clock Check"
-                      style="display: none"
                     >
                       Clocks
                     </button>
@@ -4246,7 +4273,6 @@
                       onclick="addQuickNote('Checked clocks.')"
                       class="quick-note-btn system-novar"
                       title="Clock Check"
-                      style="display: none"
                     >
                       Clocks
                     </button>
@@ -4440,7 +4466,6 @@
                       onclick="addQuickNote('Reset clocks.')"
                       class="quick-note-btn system-novar"
                       title="Reset System Clocks"
-                      style="display: none"
                     >
                       Reset Clocks
                     </button>
@@ -4701,7 +4726,8 @@
                 <div class="button-group">
                   <!-- BUTTONS: SPECIAL_CASES_START -->
                   <button
-                    onclick="addPowerCycleNote()"
+                    onclick="addPowerCycleNote(this)"
+                    data-action-id="powerCycle"
                     class="quick-note-btn"
                     title="Power Cycle Recommendation"
                     data-search="power cycle restart reboot"
@@ -4733,7 +4759,6 @@
                     class="quick-note-btn system-opus-cpc"
                     title="Sporlan Controller Restart"
                     data-search="sporlan restart gateway controller"
-                    style="display: none"
                   >
                     Sporlan
                   </button>
@@ -4859,6 +4884,7 @@
                 </div>
               </div>
             </div>
+            <!-- QUICK_NOTES_GROUPS_END -->
           </div>
 
           <!-- QA Checklist Tab Content -->
@@ -5232,8 +5258,8 @@
                     >
                       <option value="">Select System...</option>
                       <option value="Novar">Novar</option>
-                      <option value="Opus Arch">Opus Arch</option>
-                      <option value="Opus Mag">Opus Mag</option>
+                      <option value="Opus Architect">Opus Architect</option>
+                      <option value="Opus Magnum">Opus Magnum</option>
                       <option value="CPC">CPC</option>
                       <option value="AKA65">AKA65 (Danfoss)</option>
                       <option value="Danfoss">Danfoss</option>
@@ -5462,6 +5488,18 @@
           <div id="ems-insights-content" class="ems-insights-content">
             <!-- Dynamic badges go here -->
           </div>
+          <div id="selected-rack-address" hidden>
+            <label for="rack-host-address">Rack address</label>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <input id="rack-host-address" type="text" readonly />
+              <span id="rack-address-unavailable" hidden>Address unavailable</span>
+              <button id="copy-rack-address" type="button" class="ems-add-btn"
+                aria-label="Copy rack address" title="Copy rack address"
+                onclick="copyToClipboard(event, 'rack-host-address')">
+                <i class="fas fa-copy" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
         </div>
 
         <label for="work-order">Work Order Number:</label>
@@ -5662,7 +5700,223 @@
 
     <!-- Templates are now managed in JavaScript for maintainability -->
 
+    <script type="application/json" id="frostbyte-settings">
+      {
+        "schemaVersion": 1,
+        "settings": {
+          "defaultTheme": {
+            "label": "Default theme",
+            "help": "Used when a user has not already chosen a theme.",
+            "choices": { "light": "Light", "dark": "Dark" },
+            "value": "light"
+          },
+          "deadAirSeconds": {
+            "label": "Dead air infraction threshold (seconds)",
+            "min": 1,
+            "max": 3600,
+            "value": 30
+          },
+          "autosaveSeconds": {
+            "label": "Auto-save delay after inactivity (seconds)",
+            "min": 1,
+            "max": 3600,
+            "value": 5
+          },
+          "micSensitivity": {
+            "label": "Default microphone sensitivity",
+            "help": "Used when the user has not set a microphone sensitivity.",
+            "min": 10,
+            "max": 50,
+            "value": 25
+          },
+          "microphoneDetection": {
+            "label": "Microphone voice detection",
+            "help": "Off skips microphone access. The manual timer reset stays available.",
+            "choices": { "enabled": "On", "disabled": "Off" },
+            "value": "enabled"
+          }
+        },
+        "copy": {
+          "powerCycle": {
+            "label": "Power Cycle",
+            "noteText": "Adv tech to power cycle controller{rack}.",
+            "opusText": "Adv tech to power cycle controller, 15 min down, 15 min up{rack}."
+          },
+          "ENTER_EQUIPMENT": {
+            "label": "Force On: equipment prompt",
+            "title": "Enter Details",
+            "message": "Enter equipment name:",
+            "defaultValue": ""
+          },
+          "FORCE_PARAM": {
+            "label": "Forced: parameter",
+            "title": "Force Parameter",
+            "message": "What parameter are you forcing?",
+            "defaultValue": ""
+          },
+          "FORCE_OFF_ITEM": {
+            "label": "Forced Off: item",
+            "title": "Force Off",
+            "message": "What are you forcing off?",
+            "defaultValue": ""
+          },
+          "SHUTDOWN_CIRCUIT": {
+            "label": "Shutdown Circuit: circuit",
+            "title": "Shutdown Circuit",
+            "message": "What circuit are you shutting down?",
+            "defaultValue": ""
+          },
+          "BREAKER_PANEL": {
+            "label": "Breakers: panel",
+            "title": "Breaker Panel",
+            "message": "What panel are the breakers in? {breakerDetails}",
+            "defaultValue": ""
+          },
+          "BREAKER_NUMBERS": {
+            "label": "Breakers: numbers",
+            "title": "Breaker Numbers",
+            "message": "What are the breaker numbers in panel {panel}?",
+            "defaultValue": ""
+          },
+          "BREAKER_STATUS": {
+            "label": "Breakers: status",
+            "title": "Breaker Status",
+            "message": "Are the breakers tripped or off?",
+            "defaultValue": ""
+          },
+          "ADVISORY_ISSUE": {
+            "label": "Advisory: issue",
+            "title": "Advisory Note",
+            "message": "What is the issue you are advising on?",
+            "defaultValue": ""
+          },
+          "TECH_QUESTION": {
+            "label": "Tech Question",
+            "title": "Tech Question",
+            "message": "What is the technician's question?",
+            "defaultValue": ""
+          },
+          "STATUS_UPDATE": {
+            "label": "Status Update",
+            "title": "Status Update",
+            "message": "What item are you providing a status update for?",
+            "defaultValue": ""
+          },
+          "TECH_REFUSED": {
+            "label": "Tech Refused",
+            "title": "Tech Refused",
+            "message": "What action did the technician refuse?",
+            "defaultValue": ""
+          },
+          "CIRCUIT_DEFROSTING": {
+            "label": "Defrost: circuit already defrosting",
+            "title": "Defrost",
+            "message": "What circuit is defrosting?",
+            "defaultValue": ""
+          },
+          "OLD_COOLING_SETPOINT": {
+            "label": "RTU Setpoint: old cooling setpoint",
+            "title": "Old Cooling Setpoint",
+            "message": "What was the old cooling setpoint?",
+            "defaultValue": ""
+          },
+          "OLD_HEATING_SETPOINT": {
+            "label": "RTU Setpoint: old heating setpoint",
+            "title": "Old Heating Setpoint",
+            "message": "What was the old heating setpoint?",
+            "defaultValue": ""
+          },
+          "NEW_COOLING_SETPOINT": {
+            "label": "RTU Setpoint: new cooling setpoint",
+            "title": "New Cooling Setpoint",
+            "message": "What is the new cooling setpoint?",
+            "defaultValue": ""
+          },
+          "NEW_HEATING_SETPOINT": {
+            "label": "RTU Setpoint: new heating setpoint",
+            "title": "New Heating Setpoint",
+            "message": "What is the new heating setpoint?",
+            "defaultValue": ""
+          },
+          "RTU_NUMBER": {
+            "label": "RTU Setpoint: unit number",
+            "title": "RTU Number",
+            "message": "What is the RTU number?",
+            "defaultValue": ""
+          },
+          "TEST_COMPONENT": {
+            "label": "Tested: component",
+            "title": "Test Component",
+            "message": "What component are you testing?",
+            "defaultValue": ""
+          },
+          "MONITOR_INSTRUCTION": {
+            "label": "Monitor: instructions",
+            "title": "Monitor Instruction",
+            "message": "What should be monitored?",
+            "defaultValue": ""
+          },
+          "CONTACT_SELECTION": {
+            "label": "Contact: select an option",
+            "title": "Contact Selection",
+            "message": "{message}",
+            "defaultValue": ""
+          },
+          "CUSTOM_CONTACT": {
+            "label": "Contact: custom contact",
+            "title": "Custom Contact",
+            "message": "Enter the name and number of the person you spoke with:",
+            "defaultValue": ""
+          },
+          "CONTACT_DETAILS": {
+            "label": "Contact: details",
+            "title": "Contact Details",
+            "message": "Who did you speak with?",
+            "defaultValue": ""
+          },
+          "RACK_NAME": {
+            "label": "Rack name",
+            "title": "Rack Name",
+            "message": "Enter the rack name for {action}:",
+            "defaultValue": ""
+          },
+          "ENTER_CIRCUIT": {
+            "label": "Circuit name",
+            "title": "Enter Details",
+            "message": "Enter circuit name:",
+            "defaultValue": ""
+          }
+        },
+        "noteActionVersion": 5,
+        "noteActions": {},
+        "displayRules": {
+          "supportsButtonTargets": true,
+          "supportsButtonEnablement": true,
+          "targets": {
+            "novar-clocks": { "label": "Novar clock buttons", "selector": ".system-novar" },
+            "sporlan-restart": { "label": "Sporlan controller restart button", "selector": ".system-opus-cpc" },
+            "diagnostics": { "label": "Diagnostics section", "selector": "[data-group='diagnostics']" },
+            "actions": { "label": "Actions section", "selector": "[data-group='actions']" },
+            "downloads": { "label": "Downloads section", "selector": "[data-group='downloads']" },
+            "escalations": { "label": "Escalations section", "selector": "[data-group='escalations']" },
+            "call-status": { "label": "Call Status section", "selector": "[data-group='call-status']" },
+            "special-cases": { "label": "Special Cases section", "selector": "[data-group='special-cases']" },
+            "recommendations": { "label": "Recommendations section", "selector": "[data-group='recommendations']" },
+            "communication": { "label": "Communication section", "selector": "[data-group='communication']" }
+          },
+          "rules": [
+            { "target": "novar-clocks", "action": "show", "systems": ["Novar"] },
+            { "target": "sporlan-restart", "action": "show", "systems": ["Opus Architect", "Opus Magnum", "CPC"] }
+          ]
+        }
+      }
+    </script>
+
     <script>
+      const frostbyteCatalog = JSON.parse(document.getElementById("frostbyte-settings").textContent);
+      const frostbyteSettings = frostbyteCatalog.settings;
+      const microphoneDetectionEnabled = frostbyteSettings.microphoneDetection?.value !== "disabled";
+
       // Global state management
       const AppState = {
         autoSaveTimer: null,
@@ -5684,7 +5938,7 @@
         selectedTags: new Set(),
         sessionInfractions: 0, // Resets each call
         totalInfractions: 0, // Persists across calls
-        deadAirThreshold: 30, // Seconds before infraction
+        deadAirThreshold: frostbyteSettings.deadAirSeconds.value,
         currentVersion: "2.0.0", // Update this when you make changes
 
         // Minimal usage tracking for timer functionality only (analytics removed)
@@ -5718,6 +5972,7 @@
 
         // Current Rack Tracking
         currentRack: null, // Stores the current rack name (e.g., 'LTA', 'MTB', etc.)
+        currentRackStore: null,
 
         // Persistent Work Orders for War Room
         persistentWorkOrders: [],
@@ -5731,7 +5986,7 @@
         youSpokeNotifications: true,
 
         // Microphone sensitivity and level tracking
-        micSensitivity: 25, // Default speech threshold
+        micSensitivity: frostbyteSettings.micSensitivity.value,
         currentMicLevel: 0,
         micLevelHistory: [],
 
@@ -6082,129 +6337,6 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
 
           "Mastermind Work Order": `Mastermind Report Notes Show: (Enter the notes from the work order attachment that is in all caps).
 Please email acserv@wal-mart.com when service is complete. Please provide notes regarding work done along with on/off site dates and times. You may also contact Alarm Central at 479-273-4600, options 1 and 4 between the hours of 7AM-7PM CST Mon-Fri:`,
-        },
-      };
-
-      const MODAL_REGISTRY = {
-        FORCE_PARAM: {
-          title: "Force Parameter",
-          message: "What parameter are you forcing?",
-          defaultValue: "",
-        },
-        FORCE_OFF_ITEM: {
-          title: "Force Off",
-          message: "What are you forcing off?",
-          defaultValue: "",
-        },
-        SHUTDOWN_CIRCUIT: {
-          title: "Shutdown Circuit",
-          message: "What circuit are you shutting down?",
-          defaultValue: "",
-        },
-        BREAKER_PANEL: {
-          title: "Breaker Panel",
-          message: "What panel are the breakers in? {breakerDetails}",
-          defaultValue: "",
-        },
-        BREAKER_NUMBERS: {
-          title: "Breaker Numbers",
-          message: "What are the breaker numbers in panel {panel}?",
-          defaultValue: "",
-        },
-        BREAKER_STATUS: {
-          title: "Breaker Status",
-          message: "Are the breakers tripped or off?",
-          defaultValue: "",
-        },
-        ADVISORY_ISSUE: {
-          title: "Advisory Note",
-          message: "What is the issue you are advising on?",
-          defaultValue: "",
-        },
-        TECH_QUESTION: {
-          title: "Tech Question",
-          message: "What is the technician's question?",
-          defaultValue: "",
-        },
-        STATUS_UPDATE: {
-          title: "Status Update",
-          message: "What item are you providing a status update for?",
-          defaultValue: "",
-        },
-        TECH_REFUSED: {
-          title: "Tech Refused",
-          message: "What action did the technician refuse?",
-          defaultValue: "",
-        },
-        CIRCUIT_DEFROSTING: {
-          title: "Defrost",
-          message: "What circuit is defrosting?",
-          defaultValue: "",
-        },
-        OLD_COOLING_SETPOINT: {
-          title: "Old Cooling Setpoint",
-          message: "What was the old cooling setpoint?",
-          defaultValue: "",
-        },
-        OLD_HEATING_SETPOINT: {
-          title: "Old Heating Setpoint",
-          message: "What was the old heating setpoint?",
-          defaultValue: "",
-        },
-        NEW_COOLING_SETPOINT: {
-          title: "New Cooling Setpoint",
-          message: "What is the new cooling setpoint?",
-          defaultValue: "",
-        },
-        NEW_HEATING_SETPOINT: {
-          title: "New Heating Setpoint",
-          message: "What is the new heating setpoint?",
-          defaultValue: "",
-        },
-        RTU_NUMBER: {
-          title: "RTU Number",
-          message: "What is the RTU number?",
-          defaultValue: "",
-        },
-        TEST_COMPONENT: {
-          title: "Test Component",
-          message: "What component are you testing?",
-          defaultValue: "",
-        },
-        MONITOR_INSTRUCTION: {
-          title: "Monitor Instruction",
-          message: "What should be monitored?",
-          defaultValue: "",
-        },
-        CONTACT_SELECTION: {
-          title: "Contact Selection",
-          message: "{message}",
-          defaultValue: "",
-        },
-        CUSTOM_CONTACT: {
-          title: "Custom Contact",
-          message: "Enter the name and number of the person you spoke with:",
-          defaultValue: "",
-        },
-        CONTACT_DETAILS: {
-          title: "Contact Details",
-          message: "Who did you speak with?",
-          defaultValue: "",
-        },
-        RACK_NAME: {
-          title: "Rack Name",
-          message: "Enter the rack name for {action}:",
-          defaultValue: "",
-        },
-        ENTER_EQUIPMENT: {
-          title: "Enter Details",
-          message: "Enter equipment name:",
-          defaultValue: "",
-        },
-        ENTER_CIRCUIT: {
-          title: "Enter Details",
-          message: "Enter circuit name:",
-          defaultValue: "",
         },
       };
 
@@ -6664,7 +6796,7 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
           return;
         }
 
-        const tagScores = {};
+        const tagScores = Object.create(null);
 
         // Analyze content for tag keywords
         for (const [tag, keywords] of Object.entries(TAG_KEYWORDS)) {
@@ -6713,16 +6845,15 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
           return;
         }
 
-        const tagElements = tags
-          .map(({ tag, confidence }) => {
-            const isSelected = AppState.selectedTags.has(tag);
-            return `<span class="tag-item ${confidence}-confidence ${isSelected ? "selected" : ""}" 
-                              onclick="toggleTag('${tag.replace(/'/g, "\\'")}')" 
-                              title="Click to select/deselect this tag">
-                            ${tag}
-                        </span>`;
-          })
-          .join("");
+        const tagElements = tags.map(({ tag, confidence }) => {
+          const element = document.createElement("span");
+          element.classList.add("tag-item", `${confidence}-confidence`);
+          element.classList.toggle("selected", AppState.selectedTags.has(tag));
+          element.title = "Click to select/deselect this tag";
+          element.textContent = tag;
+          element.addEventListener("click", () => toggleTag(tag));
+          return element;
+        });
 
         const legend = `
                 <div class="tag-confidence-legend">
@@ -6732,7 +6863,8 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
                 </div>
             `;
 
-        tagContainer.innerHTML = tagElements + legend;
+        tagContainer.replaceChildren(...tagElements);
+        tagContainer.insertAdjacentHTML("beforeend", legend);
       }
 
       function toggleTag(tagName) {
@@ -6968,6 +7100,12 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
 
       // Microphone Detection (for voice detection only)
       async function initializeMicrophone() {
+        if (!microphoneDetectionEnabled) {
+          document.getElementById("mic-status").hidden = true;
+          document.getElementById("mic-level-toggle").closest(".settings-item").style.display = "none";
+          toggleMicLevelDisplayState(false);
+          return;
+        }
         try {
           console.log("Attempting to initialize microphone...");
 
@@ -7456,6 +7594,7 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
       }
 
       function toggleMicLevelDisplay() {
+        if (!microphoneDetectionEnabled) return;
         const micLevelContainer = document.getElementById(
           "mic-level-container",
         );
@@ -7480,6 +7619,7 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
       }
 
       function toggleMicLevelDisplayState(show) {
+        show = show && microphoneDetectionEnabled;
         const micLevelContainer = document.getElementById(
           "mic-level-container",
         );
@@ -9023,7 +9163,6 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
           currentTemplate: null,
           sessionStartTime: null,
           sessionId: null,
-          currentStoreWorkOrders: [], // Store-specific work orders for current store
         },
 
         templates: {
@@ -9073,8 +9212,8 @@ verified in {SYSTEM}
 
         systemRacks: {
           Novar: [],
-          "Opus Arch": [],
-          "Opus Mag": [],
+          "Opus Architect": [],
+          "Opus Magnum": [],
           CPC: ["CKTS"],
           AKA65: ["HVAC"],
           Danfoss: ["LTA", "LTB", "MTC", "MTD"],
@@ -9112,11 +9251,14 @@ verified in {SYSTEM}
         },
 
         generateRackStatus(racks, format) {
+          const rackLabel = (rack) => rack.emsType
+            ? `${rack.name} (${canonicalEmsName(rack.emsType)})`
+            : rack.name;
           switch (format) {
             case "detailed":
               return racks
                 .map((rack) => {
-                  let line = `  ${rack.name}: ${rack.status}`;
+                  let line = `  ${rackLabel(rack)}: ${rack.status}`;
                   if (rack.details && rack.details.trim()) {
                     line += ` - ${rack.details}`;
                   }
@@ -9132,12 +9274,12 @@ verified in {SYSTEM}
 
               let result = "";
               if (noAlarmRacks.length > 0) {
-                result += `${noAlarmRacks.map((r) => r.name).join("/")}-No Alarms on monitored assets\\n`;
+                result += `${noAlarmRacks.map(rackLabel).join("/")}-No Alarms on monitored assets\\n`;
               }
               if (alarmRacks.length > 0) {
                 result += alarmRacks
                   .map((r) => {
-                    let line = `${r.name} in alarm (${r.status})`;
+                    let line = `${rackLabel(r)} in alarm (${r.status})`;
                     if (r.details && r.details.trim()) {
                       line += ` - ${r.details}`;
                     }
@@ -9153,7 +9295,7 @@ verified in {SYSTEM}
                 const alarmDetails = racks
                   .filter((r) => r.status !== "No Alarms")
                   .map((r) => {
-                    let line = `${r.name}: ${r.status}`;
+                    let line = `${rackLabel(r)}: ${r.status}`;
                     if (r.details && r.details.trim()) {
                       line += ` - ${r.details}`;
                     }
@@ -9162,12 +9304,13 @@ verified in {SYSTEM}
                   .join(", ");
                 return alarmDetails;
               }
-              return "No Alarms Found";
+              const annotated = racks.filter((rack) => rack.emsType).map(rackLabel);
+              return annotated.length ? `No Alarms Found (${annotated.join(", ")})` : "No Alarms Found";
 
             default:
               return racks
                 .map((rack) => {
-                  let line = `${rack.name}: ${rack.status}`;
+                  let line = `${rackLabel(rack)}: ${rack.status}`;
                   if (rack.details && rack.details.trim()) {
                     line += ` - ${rack.details}`;
                   }
@@ -9184,11 +9327,11 @@ verified in {SYSTEM}
           result = result.replace(/{SYSTEM}/g, storeData.system);
           result = result.replace(
             /{RACKS}/g,
-            this.generateRackStatus(storeData.racks, template.rackFormat),
+            () => this.generateRackStatus(storeData.racks, template.rackFormat),
           );
           result = result.replace(
             /{WORK_ORDERS}/g,
-            storeData.workOrders.length > 0
+            () => storeData.workOrders.length > 0
               ? storeData.workOrders.map((wo) => `  - ${wo}`).join("\\n")
               : "  - None",
           );
@@ -9546,8 +9689,8 @@ verified in {SYSTEM}
 
         if (savedStoreData) {
           // Restore previously saved data
-          systemSelect.value = savedStoreData.system;
-          generateRackInterface(savedStoreData.system);
+          systemSelect.value = canonicalEmsName(savedStoreData.system);
+          generateRackInterface(systemSelect.value, { restore: savedStoreData });
 
           const source =
             dataSource === "localStorage" ? " (from previous check)" : "";
@@ -9562,7 +9705,7 @@ verified in {SYSTEM}
 
           if (knownSystem) {
             systemSelect.value = knownSystem;
-            generateRackInterface(knownSystem);
+            generateRackInterface(knownSystem, { restore: {} });
             showNotification(
               `🎯 Auto-detected: ${currentStore} uses ${knownSystem}`,
               "info",
@@ -9580,184 +9723,98 @@ verified in {SYSTEM}
         renderWorkOrders();
       }
 
-      function generateRackInterface(system) {
-        const racks = WAR_ROOM_SYSTEM.systemRacks[system] || [];
-        const rackListElement = document.getElementById("rack-list");
-        const currentStore =
-          WAR_ROOM_SYSTEM.state.assignedStores[
-            WAR_ROOM_SYSTEM.state.currentStoreIndex
-          ];
-
-        // Check for saved data: First check current session, then localStorage
-        let savedStoreData = WAR_ROOM_SYSTEM.state.storeResults.find(
-          (s) => s.store === currentStore,
-        );
-
-        if (!savedStoreData) {
-          // No data in current session, check localStorage
-          const persistentData = loadRackDataFromLocalStorage(currentStore);
-          if (persistentData && persistentData.system === system) {
-            savedStoreData = persistentData;
-            console.log(
-              "📂 Loaded data from localStorage for store:",
-              currentStore,
-            );
-          }
-        }
-
-        // Determine which custom racks to use: saved data takes precedence over DOM
-        let customRacksToUse = [];
-
-        if (savedStoreData?.racks) {
-          // Use custom racks from saved data
-          customRacksToUse = savedStoreData.racks.filter(
-            (r) => !racks.includes(r.name),
-          );
-          console.log(
-            "🔧 Using saved custom racks:",
-            customRacksToUse.map((r) => r.name),
-          );
-        } else {
-          // No saved data, preserve what's currently in the DOM
-          const existingRackItems =
-            rackListElement.querySelectorAll(".rack-item");
-          existingRackItems.forEach((item) => {
-            const select = item.querySelector('select[name^="rack-"]');
-            if (select) {
-              const rackName = select.name.replace("rack-", "");
-              // Check if this is a custom rack (not in predefined list)
-              if (!racks.includes(rackName)) {
-                const textarea = item.querySelector("textarea");
-                customRacksToUse.push({
-                  name: rackName,
-                  status: select.value,
-                  details: textarea ? textarea.value : "",
-                });
-              }
-            }
-          });
-          console.log(
-            "🔧 Preserving DOM custom racks:",
-            customRacksToUse.map((r) => r.name),
-          );
-        }
-
-        if (racks.length === 0 && customRacksToUse.length === 0) {
-          rackListElement.innerHTML =
-            '<p>No predefined racks for this system. Use "Add Custom Rack" button.</p>';
-          return;
-        }
-
-        console.log("🔍 Generating rack interface for store:", currentStore);
-        console.log("📦 Saved store data:", savedStoreData);
-
-        // Generate predefined racks
-        let rackHTML = racks
-          .map((rack) => {
-            // Find saved rack data if it exists
-            const savedRack = savedStoreData?.racks?.find(
-              (r) => r.name === rack,
-            );
-            const savedStatus = savedRack?.status || "No Alarms";
-            const savedDetails = savedRack?.details || "";
-
-            console.log(
-              `  📍 Rack ${rack}: status="${savedStatus}", details="${savedDetails}"`,
-            );
-
-            return `
-                <div class="rack-item">
-                    <label>${rack}:</label>
-                    <select name="rack-${rack}" onchange="toggleRackDetails('${rack}', this.value)">
-                        <option value="No Alarms" ${savedStatus === "No Alarms" ? "selected" : ""}>No Alarms</option>
-                        <option value="Alarm Found" ${savedStatus === "Alarm Found" ? "selected" : ""}>Alarm Found</option>
-                        <option value="Not Monitored" ${savedStatus === "Not Monitored" ? "selected" : ""}>Not Monitored</option>
-                        <option value="System Down" ${savedStatus === "System Down" ? "selected" : ""}>System Down</option>
-                    </select>
-                    <textarea placeholder="Describe alarm details here..." 
-                              name="rack-${rack}-details" 
-                              style="display: ${savedStatus === "Alarm Found" ? "block" : "none"};"
-                              rows="5">${savedDetails}</textarea>
-                </div>
-            `;
-          })
-          .join("");
-
-        // Add custom racks back
-        customRacksToUse.forEach((customRack) => {
-          rackHTML += `
-                <div class="rack-item">
-                    <label>${customRack.name}:</label>
-                    <select name="rack-${customRack.name}" onchange="toggleRackDetails('${customRack.name}', this.value)">
-                        <option value="No Alarms" ${customRack.status === "No Alarms" ? "selected" : ""}>No Alarms</option>
-                        <option value="Alarm Found" ${customRack.status === "Alarm Found" ? "selected" : ""}>Alarm Found</option>
-                        <option value="Not Monitored" ${customRack.status === "Not Monitored" ? "selected" : ""}>Not Monitored</option>
-                        <option value="System Down" ${customRack.status === "System Down" ? "selected" : ""}>System Down</option>
-                    </select>
-                    <textarea placeholder="Describe alarm details here..." 
-                              name="rack-${customRack.name}-details" 
-                              style="display: ${customRack.status === "Alarm Found" ? "block" : "none"};"
-                              rows="5">${customRack.details || ""}</textarea>
-                    <button onclick="this.parentElement.remove()" class="danger-button" style="padding: 2px 6px; font-size: 12px;">✕</button>
-                </div>
-            `;
-        });
-
-        rackListElement.innerHTML =
-          rackHTML || '<p>No racks defined. Use "Add Custom Rack" button.</p>';
+      function readWarRoomRacks() {
+        return Array.from(document.querySelectorAll("#rack-list .rack-item"), (row) => ({
+          name: row.dataset.rackName,
+          status: row.querySelector(".rack-status").value,
+          emsType: row.querySelector(".rack-ems").value,
+          details: row.querySelector("textarea").value.trim(),
+        }));
       }
 
-      function toggleRackDetails(rackName, status) {
-        const detailsTextarea = document.querySelector(
-          `textarea[name="rack-${rackName}-details"]`,
-        );
-        if (detailsTextarea) {
-          detailsTextarea.style.display =
-            status === "Alarm Found" ? "block" : "none";
-          if (status !== "Alarm Found") {
-            detailsTextarea.value = "";
-          }
+      function generateRackInterface(system, { restore } = {}) {
+        const predefined = WAR_ROOM_SYSTEM.systemRacks[system] || [];
+        const current = new Map((restore ? restore.racks || [] : readWarRoomRacks())
+          .map((rack) => [rack.name, rack]));
+        const names = new Set([...predefined, ...current.keys()]);
+        const rackList = document.getElementById("rack-list");
+        rackList.replaceChildren(...Array.from(names, (name) =>
+          createWarRoomRackRow(current.get(name) || { name }, !predefined.includes(name)),
+        ));
+        if (!names.size) {
+          const message = document.createElement("p");
+          message.textContent = 'No predefined racks for this system. Use "Add Custom Rack" to add one.';
+          rackList.append(message);
         }
+      }
+
+      function createWarRoomRackRow({ name, status = "No Alarms", emsType, details = "" }, custom) {
+        const row = document.createElement("div");
+        row.className = "rack-item";
+        row.dataset.rackName = name;
+        const statusLabel = document.createElement("label");
+        const statusSelect = document.createElement("select");
+        statusSelect.className = "rack-status";
+        statusSelect.append(...["No Alarms", "Alarm Found", "Not Monitored", "System Down"]
+          .map((value) => new Option(value, value)));
+        statusSelect.value = status;
+        statusLabel.append(`${name}: `, statusSelect);
+
+        const emsLabel = document.createElement("label");
+        const emsSelect = document.createElement("select");
+        emsSelect.className = "rack-ems";
+        emsSelect.setAttribute("aria-label", `EMS type for ${name}`);
+        emsSelect.append(new Option("Use store system", ""), ...Array.from(
+          document.querySelectorAll("#control-system option[value]:not([value=''])"),
+          (option) => new Option(option.text, option.value),
+        ), new Option("Connect+", "Connect+"), new Option("Storeview", "Storeview"));
+        const savedEms = canonicalEmsName(emsType) || "";
+        if (savedEms && !Array.from(emsSelect.options).some((option) => option.value === savedEms)) {
+          emsSelect.append(new Option(savedEms, savedEms));
+        }
+        emsSelect.value = savedEms;
+        emsLabel.append("EMS Type: ", emsSelect);
+
+        const textarea = document.createElement("textarea");
+        textarea.placeholder = "Describe alarm details here...";
+        textarea.rows = 5;
+        textarea.value = details;
+        textarea.hidden = status !== "Alarm Found";
+        statusSelect.onchange = () => {
+          textarea.hidden = statusSelect.value !== "Alarm Found";
+          if (textarea.hidden) textarea.value = "";
+        };
+        row.append(statusLabel, emsLabel, textarea);
+        if (custom) {
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "danger-button";
+          remove.textContent = "Remove rack";
+          remove.setAttribute("aria-label", `Remove rack ${name}`);
+          remove.onclick = () => row.remove();
+          row.append(remove);
+        }
+        return row;
       }
 
       function addCustomRack() {
-        const rackName = prompt("Enter custom rack/component name:");
-        if (!rackName) return;
-
+        const name = prompt("Enter custom rack/component name:")?.trim();
+        if (!name) return;
         const rackList = document.getElementById("rack-list");
-        const customRackHTML = `
-                <div class="rack-item">
-                    <label>${rackName}:</label>
-                    <select name="rack-${rackName}" onchange="toggleRackDetails('${rackName}', this.value)">
-                        <option value="No Alarms">No Alarms</option>
-                        <option value="Alarm Found">Alarm Found</option>
-                        <option value="Not Monitored">Not Monitored</option>
-                        <option value="System Down">System Down</option>
-                    </select>
-                    <textarea placeholder="Describe alarm details here..." 
-                              name="rack-${rackName}-details" 
-                              style="display: none;"
-                              rows="5"></textarea>
-                    <button onclick="this.parentElement.remove()" class="danger-button" style="padding: 2px 6px; font-size: 12px;">✕</button>
-                </div>
-            `;
-
-        if (
-          rackList.innerHTML.includes("No predefined racks") ||
-          rackList.innerHTML.includes("Select a control system")
-        ) {
-          rackList.innerHTML = customRackHTML;
-        } else {
-          rackList.innerHTML += customRackHTML;
+        if (readWarRoomRacks().some((rack) => rack.name.toLowerCase() === name.toLowerCase())) {
+          showNotification(`A rack named ${name} already exists.`, "warning");
+          return;
         }
+        rackList.querySelector("p")?.remove();
+        rackList.append(createWarRoomRackRow({ name }, true));
       }
 
       function addWorkOrder() {
-        const workOrderNumber = prompt("Enter work order number:");
+        const workOrderNumber = prompt("Enter work order number:")?.trim();
         if (!workOrderNumber) return;
 
         const description =
-          prompt("Enter work order description (optional):") ||
+          prompt("Enter work order description (optional):")?.trim() ||
           "Standard work order";
 
         const currentStore =
@@ -9765,7 +9822,6 @@ verified in {SYSTEM}
             WAR_ROOM_SYSTEM.state.currentStoreIndex
           ];
 
-        // Add to both persistent storage and current store
         const workOrder = {
           number: workOrderNumber,
           description: description,
@@ -9773,18 +9829,51 @@ verified in {SYSTEM}
           store: currentStore, // Track which store this work order belongs to
         };
 
-        // Add to persistent storage
-        AppState.persistentWorkOrders.push(workOrder);
-        localStorage.setItem(
-          "persistentWorkOrders",
-          JSON.stringify(AppState.persistentWorkOrders),
-        );
+        saveWarRoomWorkOrders([...AppState.persistentWorkOrders, workOrder], currentStore);
+      }
 
-        // Also add to current store's temporary array for this check
-        WAR_ROOM_SYSTEM.state.currentStoreWorkOrders.push(workOrder);
-
-        // Update UI
+      function saveWarRoomWorkOrders(workOrders, store) {
+        try {
+          localStorage.setItem("persistentWorkOrders", JSON.stringify(workOrders));
+        } catch (error) {
+          console.error("Could not save War Room work orders:", error);
+          showNotification("Could not save the work order change.", "error");
+          return;
+        }
+        AppState.persistentWorkOrders = workOrders;
+        const result = WAR_ROOM_SYSTEM.state.storeResults.find((item) => item.store === store);
+        if (result) result.workOrders = formatWarRoomWorkOrders(store);
         renderWorkOrders();
+      }
+
+      function formatWarRoomWorkOrders(store) {
+        return AppState.persistentWorkOrders.filter((wo) => wo.store === store)
+          .map((wo) => `${wo.number} - ${wo.description}`);
+      }
+
+      function editWarRoomWorkOrder(workOrder) {
+        const entry = prompt("Edit work order number:", workOrder.number);
+        if (entry === null) return;
+        const number = entry.trim();
+        if (!number) {
+          showNotification("Enter a work order number.", "warning");
+          return;
+        }
+        const description = prompt("Edit work order description (optional):", workOrder.description);
+        if (description === null) return;
+        const updated = { ...workOrder, number, description: description.trim() || "Standard work order" };
+        saveWarRoomWorkOrders(AppState.persistentWorkOrders.map((item) =>
+          item === workOrder ? updated : item), workOrder.store);
+      }
+
+      async function copyWarRoomWorkOrder(number) {
+        try {
+          await writeClipboardText(number);
+          showNotification("Work order number copied.", "success");
+        } catch (error) {
+          console.error("Could not copy War Room work order number:", error);
+          showNotification("Could not copy the work order number.", "error");
+        }
       }
 
       function renderWorkOrders() {
@@ -9805,41 +9894,30 @@ verified in {SYSTEM}
           return;
         }
 
-        workOrderList.innerHTML = storeWorkOrders
-          .map(
-            (wo, index) => `
-                <div class="work-order-item" data-wo-number="${wo.number}">
-                    <strong>${wo.number}</strong> - ${wo.description}
-                    <button onclick="removeWorkOrder('${wo.number}', '${currentStore}')" class="danger-button" style="float: right; padding: 2px 6px; font-size: 12px;">✕</button>
-                </div>
-            `,
-          )
-          .join("");
-      }
-
-      function removeWorkOrder(woNumber, store) {
-        // Remove from persistent storage
-        const index = AppState.persistentWorkOrders.findIndex(
-          (wo) => wo.number === woNumber && wo.store === store,
-        );
-        if (index !== -1) {
-          AppState.persistentWorkOrders.splice(index, 1);
-          localStorage.setItem(
-            "persistentWorkOrders",
-            JSON.stringify(AppState.persistentWorkOrders),
-          );
-        }
-
-        // Remove from current store's temporary array
-        const tempIndex =
-          WAR_ROOM_SYSTEM.state.currentStoreWorkOrders.findIndex(
-            (wo) => wo.number === woNumber,
-          );
-        if (tempIndex !== -1) {
-          WAR_ROOM_SYSTEM.state.currentStoreWorkOrders.splice(tempIndex, 1);
-        }
-
-        renderWorkOrders();
+        workOrderList.replaceChildren(...storeWorkOrders.map((wo) => {
+          const row = document.createElement("div");
+          row.className = "work-order-item";
+          const number = document.createElement("strong");
+          number.textContent = wo.number;
+          const actions = document.createElement("div");
+          actions.className = "work-order-actions";
+          for (const [label, action] of [
+            ["Copy number", () => copyWarRoomWorkOrder(wo.number)],
+            ["Edit", () => editWarRoomWorkOrder(wo)],
+            ["Remove", () => saveWarRoomWorkOrders(
+              AppState.persistentWorkOrders.filter((item) => item !== wo), wo.store)],
+          ]) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = label === "Remove" ? "danger-button" : "secondary-button";
+            button.textContent = label;
+            button.setAttribute("aria-label", `${label} for work order ${wo.number}`);
+            button.onclick = action;
+            actions.append(button);
+          }
+          row.append(number, ` - ${wo.description}`, actions);
+          return row;
+        }));
       }
 
       function saveStoreData(autoSave = false) {
@@ -9861,45 +9939,14 @@ verified in {SYSTEM}
         }
 
         // Collect rack data
-        const racks = [];
-        const rackSelects = document.querySelectorAll('select[name^="rack-"]');
-
-        console.log("💾 Saving data for store:", currentStore);
-        console.log("📊 Found rack selects:", rackSelects.length);
-
-        rackSelects.forEach((select) => {
-          const rackName = select.name.replace("rack-", "");
-          const status = select.value;
-          const detailsTextarea = document.querySelector(
-            `textarea[name="rack-${rackName}-details"]`,
-          );
-          const details = detailsTextarea ? detailsTextarea.value.trim() : "";
-
-          console.log(
-            `  💾 Saving ${rackName}: status="${status}", details="${details}"`,
-          );
-
-          racks.push({
-            name: rackName,
-            status: status,
-            details: details,
-          });
-        });
-
-        // Get work orders for this store from persistent storage
-        const storeWorkOrders = AppState.persistentWorkOrders.filter(
-          (wo) => wo.store === currentStore,
-        );
-        const workOrders = storeWorkOrders.map(
-          (wo) => `${wo.number} - ${wo.description}`,
-        );
+        const racks = readWarRoomRacks();
 
         // Store the data
         const storeData = {
           store: currentStore,
           system: system,
           racks: racks,
-          workOrders: workOrders,
+          workOrders: formatWarRoomWorkOrders(currentStore),
           timestamp: new Date().toISOString(),
           hasAlarms: racks.some((r) => r.status === "Alarm Found"),
         };
@@ -10025,9 +10072,6 @@ verified in {SYSTEM}
           // All stores completed
           completeWarRoomCheck();
         } else {
-          // Work orders are now store-specific and loaded from persistent storage
-          // No need to clear currentStoreWorkOrders
-
           updateProgress();
           loadCurrentStore();
           updateNavigationButtons();
@@ -10769,6 +10813,64 @@ verified in {SYSTEM}
         }
       }
 
+      function getNoteActionRequirementMessage(action) {
+        if (action.system && canonicalEmsName(AppState.selectedSystem) !== canonicalEmsName(action.system)) {
+          return `Select ${action.system} before using this button.`;
+        }
+        if (action.requiresRack && !AppState.currentRack) {
+          return "Select a rack before using this button.";
+        }
+        return "";
+      }
+
+      function updateNoteActionVisibility() {
+        document.querySelectorAll("[data-note-action-id]").forEach((button) => {
+          const action = frostbyteCatalog.noteActions?.[button.dataset.noteActionId];
+          button.classList.toggle("note-action-unavailable",
+            action?.hideWhenUnavailable === true && Boolean(getNoteActionRequirementMessage(action)));
+        });
+      }
+
+      async function runConfiguredNoteAction(button) {
+        const action = frostbyteCatalog.noteActions?.[button.dataset.noteActionId];
+        if (!action) {
+          console.error("Missing configured note action:", button.dataset.noteActionId);
+          showNotification("This note button is missing its configuration.", "error");
+          return;
+        }
+        const canRun = () => {
+          const message = getNoteActionRequirementMessage(action);
+          if (message) showNotification(message, "info");
+          return !message;
+        };
+        if (!canRun()) return;
+        if (action.tag && !Object.hasOwn(TAG_KEYWORDS, action.tag)) {
+          showNotification(`The tag "${action.tag}" is not configured for this button.`, "error");
+          return;
+        }
+        const steps = action.steps ?? [{ promptId: action.promptId, token: "answer" }];
+        const answers = new Map();
+        for (const { promptId, token } of steps) {
+          const answer = (await customPrompt(promptId))?.trim();
+          if (!answer) return;
+          answers.set(token, answer);
+        }
+        if (!canRun()) return;
+        const note = action.noteText.replace(/\{(answer\d*)\}/g,
+          (match, token) => answers.get(token) ?? match);
+        addQuickNote(note);
+        if (action.tag) selectTagByName(action.tag);
+        if (action.copyNote) {
+          try {
+            await writeClipboardText(note);
+            showNotification("Note added and copied to clipboard.", "success");
+          } catch (error) {
+            console.error("Could not copy configured note:", error);
+            showNotification("Note added, but it could not be copied to the clipboard.", "warning");
+          }
+        }
+      }
+
       // ============= Rack Management Functions =============
 
       // Helper function to get current rack context
@@ -11039,6 +11141,7 @@ verified in {SYSTEM}
 
         if (rackName && rackName.trim() !== "") {
           AppState.currentRack = rackName.trim();
+          AppState.currentRackStore = document.getElementById("store-number").value.trim();
           updateRackDisplay();
           showNotification(
             `✓ Rack set to: ${AppState.currentRack}`,
@@ -11062,7 +11165,9 @@ verified in {SYSTEM}
       }
 
       // Update UI to show current rack
-      function updateRackDisplay() {
+      function updateRackDisplay({ learnMapping = true } = {}) {
+        updateNoteActionVisibility();
+        updateConditionalButtons();
         const rackDisplayElements = document.querySelectorAll(
           ".current-rack-display",
         );
@@ -11094,7 +11199,7 @@ verified in {SYSTEM}
         if (typeof updateEmsInsightsPanel === "function") {
           const rackField = document.getElementById("quick-notes-rack");
           if (rackField) rackField.value = AppState.currentRack || "";
-          updateEmsInsightsPanel();
+          updateEmsInsightsPanel({ learnMapping });
         }
       }
 
@@ -11911,20 +12016,12 @@ verified in {SYSTEM}
         }
       }
 
-      function addPowerCycleNote() {
+      function addPowerCycleNote(button) {
         const rackContext = getCurrentRackContext();
         const rackSuffix = rackContext ? ` on ${rackContext}` : "";
-
-        const selectedSystem = AppState.selectedSystem;
-
-        // Check if Opus system
-        if (selectedSystem === "Opus Arch" || selectedSystem === "Opus Mag") {
-          addQuickNote(
-            `Adv tech to power cycle controller, 15 min down, 15 min up${rackSuffix}.`,
-          );
-        } else {
-          addQuickNote(`Adv tech to power cycle controller${rackSuffix}.`);
-        }
+        const copy = frostbyteCatalog.copy[button.dataset.actionId];
+        const template = isOpusSystem(AppState.selectedSystem) ? copy.opusText : copy.noteText;
+        addQuickNote(template.replaceAll("{rack}", () => rackSuffix));
       }
 
       function addDownloadNote(noteText) {
@@ -12081,65 +12178,53 @@ verified in {SYSTEM}
 
       // ============= Display Rules System =============
 
-      // Configuration for conditional display logic
-      // This is parsed by the Generator to populate the Display Rules tab
-      const DISPLAY_RULES = [
-        {
-          condition: "AppState.selectedSystem === 'Novar'",
-          action: "show",
-          target: ".system-novar",
-        },
-        {
-          condition:
-            "AppState.selectedSystem === 'Opus Arch' || AppState.selectedSystem === 'Opus Mag' || AppState.selectedSystem === 'CPC'",
-          action: "show",
-          target: ".system-opus-cpc",
-        },
-      ];
+      document.addEventListener("click", (event) => {
+        if (!event.target.closest?.("#quick-notes button.display-rule-disabled")) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        showNotification("This button is unavailable in the current EMS and rack selection.", "info");
+      }, true);
 
-      // Update conditional button visibility based on system selection
       function updateConditionalButtons() {
-        const selectedSystem = AppState.selectedSystem;
-
-        // Apply configured rules
-        if (typeof DISPLAY_RULES !== "undefined") {
-          DISPLAY_RULES.forEach((rule) => {
-            try {
-              // Evaluate condition
-              // We use a safe evaluation wrapper
-              const checkCondition = new Function(
-                "AppState",
-                "selectedSystem",
-                `return ${rule.condition}`,
-              );
-              const isMatch = checkCondition(AppState, selectedSystem);
-
-              const elements = document.querySelectorAll(rule.target);
-              elements.forEach((el) => {
-                if (rule.action === "show") {
-                  el.style.display = isMatch ? "" : "none";
-                } else if (rule.action === "hide") {
-                  el.style.display = isMatch ? "none" : "";
-                } else if (rule.action === "enable") {
-                  el.disabled = !isMatch;
-                } else if (rule.action === "disable") {
-                  el.disabled = isMatch;
-                }
-              });
-            } catch (e) {
-              console.warn("Error applying display rule:", rule, e);
+        const { targets, rules } = frostbyteCatalog.displayRules;
+        const system = canonicalEmsName(AppState.selectedSystem);
+        const buttonsByTarget = new Map(Array.from(
+          document.querySelectorAll("#quick-notes button[data-display-rule-id]"),
+          (button) => [`button:${button.dataset.displayRuleId}`, button],
+        ));
+        const visibility = new Map();
+        for (const rule of rules) {
+          const conditions = [];
+          if (rule.systems?.length) {
+            conditions.push(rule.systems.some((name) => canonicalEmsName(name) === system));
+          }
+          if (rule.requiresRack) conditions.push(Boolean(AppState.currentRack));
+          const matches = rule.match === "any" ? conditions.some(Boolean) : conditions.every(Boolean);
+          const button = buttonsByTarget.get(rule.target);
+          if (rule.action === "enable" || rule.action === "disable") {
+            if (!button) {
+              console.warn("Unknown button enablement target:", rule.target);
+              continue;
             }
-          });
+            const disabled = rule.action === "enable" ? !matches : matches;
+            // Keep built-in native disabled states independent of display rules.
+            button.classList.toggle("display-rule-disabled", disabled);
+            if (disabled) button.setAttribute("aria-disabled", "true");
+            else button.removeAttribute("aria-disabled");
+            continue;
+          }
+          const hidden = rule.action === "show" ? !matches : matches;
+          const target = Object.hasOwn(targets, rule.target) ? targets[rule.target] : undefined;
+          if (!button && !target) {
+            console.warn("Unknown display rule target:", rule.target);
+            continue;
+          }
+          const elements = button ? [button] : document.querySelectorAll(target.selector);
+          for (const element of elements) visibility.set(element, visibility.get(element) || hidden);
         }
-
-        // Legacy/Hardcoded logic (preserved for safety, though rules above cover it)
-        // Show/hide Clocks buttons (Novar only)
-        /* 
-            const clockButtons = document.querySelectorAll('.system-novar');
-            clockButtons.forEach(btn => {
-                btn.style.display = selectedSystem === 'Novar' ? '' : 'none';
-            });
-            */
+        for (const [element, hidden] of visibility) {
+          element.classList.toggle("display-rule-hidden", hidden);
+        }
       }
 
       // Show ping buttons when Comms button is clicked
@@ -12390,11 +12475,8 @@ verified in {SYSTEM}
         let finalTitle = title;
 
         // Check registry
-        if (
-          typeof MODAL_REGISTRY !== "undefined" &&
-          MODAL_REGISTRY[messageOrKey]
-        ) {
-          const config = MODAL_REGISTRY[messageOrKey];
+        const config = Object.hasOwn(frostbyteCatalog.copy, messageOrKey) ? frostbyteCatalog.copy[messageOrKey] : null;
+        if (config && typeof config.message === "string") {
           message = config.message;
           finalTitle = config.title;
           finalDefaultValue = config.defaultValue;
@@ -12405,7 +12487,7 @@ verified in {SYSTEM}
           ) {
             const replacements = defaultValueOrReplacements;
             Object.entries(replacements).forEach(([key, value]) => {
-              message = message.replace(new RegExp(`{${key}}`, "g"), value);
+              message = message.replaceAll(`{${key}}`, () => String(value));
             });
           } else if (
             typeof defaultValueOrReplacements === "string" &&
@@ -12519,8 +12601,32 @@ verified in {SYSTEM}
       }
 
       // Enhanced clipboard functionality
+      async function writeClipboardText(text, input) {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+        const field = input || document.createElement("textarea");
+        const focused = document.activeElement;
+        if (!input) {
+          field.value = text;
+          field.readOnly = true;
+          field.style.cssText = "position: fixed; opacity: 0; pointer-events: none;";
+          document.body.append(field);
+        }
+        try {
+          field.select();
+          if (!document.execCommand("copy")) throw new Error("Clipboard copy was rejected");
+        } finally {
+          if (!input) {
+            field.remove();
+            focused?.focus();
+          }
+        }
+      }
+
       async function copyToClipboard(event, elementId) {
-        const button = event.target;
+        const button = event.currentTarget;
         try {
           const element = document.getElementById(elementId);
 
@@ -12538,13 +12644,7 @@ verified in {SYSTEM}
           button.disabled = true;
           button.classList.add("loading");
 
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(textToCopy);
-          } else {
-            // Fallback for older browsers
-            element.select();
-            document.execCommand("copy");
-          }
+          await writeClipboardText(textToCopy, element);
 
           addButtonFeedback(button, "success");
           showNotification("Copied to clipboard!", "success");
@@ -12718,10 +12818,21 @@ verified in {SYSTEM}
 
       // Show/hide button groups based on system selection
       
-      function selectSystem(system) {
-        /* [INJECTED OPUS EVENT] */
-        console.log("selectSystem called with", system);
-        if (system === 'Opus Arch' || system === 'Opus Architect' || system === 'Opus Mag' || system === 'Opus Magnum') {
+      function canonicalEmsName(system) {
+        const name = system?.trim();
+        if (/^opus arch(?:itect)?$/i.test(name)) return "Opus Architect";
+        if (/^opus mag(?:num)?$/i.test(name)) return "Opus Magnum";
+        return name;
+      }
+
+      function isOpusSystem(system) {
+        const name = canonicalEmsName(system);
+        return name === "Opus Architect" || name === "Opus Magnum";
+      }
+
+      function selectSystem(system, { fromRack = false } = {}) {
+        system = canonicalEmsName(system);
+        if (!fromRack && isOpusSystem(system)) {
             const storeNum = document.getElementById("store-number").value.trim();
             const rackName = AppState.currentRack ? (typeof AppState.currentRack === "object" ? AppState.currentRack.name : AppState.currentRack) : "Unknown";
             console.log("Opus detected! storeNum:", storeNum, "rackName:", rackName);
@@ -12788,11 +12899,12 @@ verified in {SYSTEM}
 
         // Update conditional button visibility
         updateConditionalButtons();
+        updateNoteActionVisibility();
 
         console.log("Selected system:", system);
 
         // Auto-map if possible
-        if (typeof updateEmsInsightsPanel === "function") {
+        if (!fromRack && typeof updateEmsInsightsPanel === "function") {
           updateEmsInsightsPanel();
         }
       }
@@ -12809,6 +12921,8 @@ verified in {SYSTEM}
           downloadsSection.style.display = "none";
         }
         AppState.selectedSystem = null;
+        updateNoteActionVisibility();
+        updateConditionalButtons();
 
         // Hide all system-dependent accordion groups
         const hiddenGroups = document.querySelectorAll(
@@ -12939,7 +13053,7 @@ verified in {SYSTEM}
               AppState.lastSavedData = currentData;
             }
           }
-        }, 5000); // Auto-save after 5 seconds of inactivity
+        }, frostbyteSettings.autosaveSeconds.value * 1000);
       }
 
       function clearAutoSave() {
@@ -13638,7 +13752,7 @@ verified in {SYSTEM}
         try {
           // Set theme from localStorage
           const savedTheme = localStorage.getItem("theme");
-          const isDark = savedTheme === "dark";
+          const isDark = (savedTheme ?? frostbyteSettings.defaultTheme.value) === "dark";
 
           document.body.classList.remove("light-mode", "dark-mode");
           document.body.classList.add(isDark ? "dark-mode" : "light-mode");
@@ -14312,13 +14426,12 @@ verified in {SYSTEM}
              assignments.forEach(([name, t]) => { (byType[t] = byType[t] || []).push(name); });
              showNotification(Object.entries(byType).map(([t, names]) => `${names.join(", ")} → ${t}`).join("; "), "success", 5000);
 
-             // The legacy JSON mapping keeps the short button names (Opus Arch / Opus Mag).
              const legacyRacks = frostbyteEmsMapping[storeId] && frostbyteEmsMapping[storeId].racks;
              if (legacyRacks) {
                  let legacyChanged = false;
                  assignments.forEach(([name, t]) => {
                      const key = Object.keys(legacyRacks).find((k) => k.toUpperCase() === name.toUpperCase());
-                     if (key) { legacyRacks[key].system = t === "Opus Magnum" ? "Opus Mag" : "Opus Arch"; legacyChanged = true; }
+                     if (key) { legacyRacks[key].system = t; legacyChanged = true; }
                  });
                  if (legacyChanged) saveEmsData();
              }
@@ -14501,7 +14614,7 @@ verified in {SYSTEM}
                    html += `<div style="display:flex; flex-wrap:wrap; gap:8px;">`;
                    res[0].values.forEach(row => {
                        const rackName = row[0] ? row[0].toString().trim() : '';
-                       const system = row[1];
+                       const system = canonicalEmsName(row[1]) || "Unknown";
                        const circuitsStr = row[2] || "";
                        const circuits = circuitsStr ? circuitsStr.split(',') : [];
                        
@@ -14534,7 +14647,9 @@ verified in {SYSTEM}
                    });
                    html += `</div>`;
                }
-            } catch(e) {}
+            } catch(e) {
+               console.error("Failed to read EMS insights", e);
+            }
         } else {
             // Legacy logic
             const storeData = frostbyteEmsMapping[storeNumber];
@@ -14542,6 +14657,7 @@ verified in {SYSTEM}
               html += `<div style="display:flex; flex-wrap:wrap; gap:8px;">`;
               for (const rackName in storeData.racks) {
                 const info = storeData.racks[rackName];
+                const system = canonicalEmsName(info.system) || "Unknown";
                 
                 
                 const isSelected = AppState.currentRack && ((typeof AppState.currentRack === 'object' ? AppState.currentRack.name : AppState.currentRack.toString()).trim() === rackName);
@@ -14555,8 +14671,8 @@ verified in {SYSTEM}
                 if (isSelected || circuitMatch) {
                   highlightStyle = "background-color: #007acc; color: white;";
                 }
-                html += `<div style="padding: 5px 10px; border-radius: 12px; background: var(--bg-secondary); border: 1px solid var(--border-color); font-size: 11px; cursor: pointer; ${highlightStyle}" onclick="selectRackAndEms('${rackName}', '${info.system}')">`;
-                html += `<strong>${rackName}</strong>: ${info.system}`;
+                html += `<div style="padding: 5px 10px; border-radius: 12px; background: var(--bg-secondary); border: 1px solid var(--border-color); font-size: 11px; cursor: pointer; ${highlightStyle}" onclick="selectRackAndEms('${rackName}', '${system}')">`;
+                html += `<strong>${rackName}</strong>: ${system}`;
                   const cCount = info.circuits ? Object.keys(info.circuits).length : 0;
                   if (cCount > 0) {
                        html += ` <span style="display:inline-block; background:rgba(255,255,255,0.2); color:inherit; padding:2px 6px; border-radius:10px; font-size:9px; margin-left:4px;">${cCount}</span>`;
@@ -14573,63 +14689,29 @@ verified in {SYSTEM}
       }
 
       function selectRackAndEms(rackName, system) {
-          // Explicitly set AppState.currentRack to just a STRING natively
           AppState.currentRack = rackName;
-
-          const rackField = document.getElementById("quick-notes-rack");
-          if (rackField) {
-            rackField.value = rackName;
+          AppState.currentRackStore = document.getElementById("store-number").value.trim();
+          const ems = canonicalEmsName(system);
+          if (ems && !/^(unknown|opus)$/i.test(ems)) {
+            const loginSystem = {
+              "cpc ultrasite": "CPC",
+              "danfoss aka65": "AKA65",
+              "danfoss storeview": "Storeview",
+            }[ems.toLowerCase()] || ems;
+            selectSystem(loginSystem, { fromRack: true });
+            showNotification(`Selected ${rackName} and set system to ${ems}`, "success");
+          } else {
+            hideDownloadsSection();
+            updateConditionalButtons();
+            showNotification(`Selected ${rackName}. Please select a specific EMS type.`, "info");
           }
 
-          if (typeof updateEmsInsightsPanel === 'function') {
-              updateEmsInsightsPanel();
-            }
-            
-            console.log("Checking addQuickNote typeof:", typeof addQuickNote);
-            
-            // Add a "Logged into" note dynamically
-            try {
-                if (typeof addQuickNote === 'function') {
-                    addQuickNote(`Logged into ${rackName}.`);
-                } else if (window.addQuickNote) {
-                    window.addQuickNote(`Logged into ${rackName}.`);
-                } else {
-                    // Fallback to inserting manually if scoping is broken
-                    const notesTextarea = document.getElementById("notes");
-                    if (notesTextarea) {
-                        const currentNotes = notesTextarea.value.trim();
-                        if (currentNotes) {
-                           notesTextarea.value = currentNotes + " Logged into " + rackName + ".";
-                        } else {
-                           notesTextarea.value = "Logged into " + rackName + ".";
-                        }
-                        if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
-                        if (typeof analyzeNotesForTags === 'function') analyzeNotesForTags();
-                    }
-                }
-            } catch(e) {
-                console.error("Failed to add note", e);
-            }
-
-          setTimeout(async () => {
-               const sysUpper = system ? system.toUpperCase() : "";
-               if (sysUpper && sysUpper !== "UNKNOWN" && sysUpper !== "OPUS") {
-                    selectSystem(system);
-                    showNotification(`Selected ${rackName} and set system to ${system}`, "success");
-               } else {
-                    showNotification(`Selected ${rackName}. Please select specific EMS type.`, "info");
-               }
-           }, 100);
+          updateRackDisplay({ learnMapping: false });
+          addQuickNote(`Logged into ${rackName}.`);
         }
 
-      function updateEmsInsightsPanel() {
-        // Re-sync if AppState.currentRack exists but quick-notes-rack is empty
-        const rackField = document.getElementById("quick-notes-rack");
-        if (AppState.currentRack && rackField && rackField.value === "") {
-          rackField.value = typeof AppState.currentRack === "object" ? AppState.currentRack.name : AppState.currentRack;
-        }
-
-        checkAndAutoMapEms(); // Try to auto-learn from current selections
+      function updateEmsInsightsPanel({ learnMapping = true } = {}) {
+        if (learnMapping) checkAndAutoMapEms();
 
         const storeInput = document.getElementById("store-number").value.trim();
         const rackInput =
@@ -14642,13 +14724,33 @@ verified in {SYSTEM}
 
         const insightPanel = document.getElementById("ems-insights-panel");
         const insightContent = document.getElementById("ems-insights-content");
+        const selectedRack = AppState.currentRackStore === storeInput ? AppState.currentRack : null;
+        const address = selectedRack && getRackAddress(storeInput, selectedRack);
+        document.getElementById("selected-rack-address").hidden = !selectedRack;
+        const addressField = document.getElementById("rack-host-address");
+        addressField.value = address || "";
+        addressField.hidden = !address;
+        document.getElementById("copy-rack-address").hidden = !address;
+        document.getElementById("rack-address-unavailable").hidden = Boolean(address);
 
-        if (storeInput) {
-            insightPanel.style.display = "block";
-            insightContent.innerHTML = getEmsInsightForStore(storeInput, rackInput, circuitInput);
-          } else {
-            insightPanel.style.display = "none";
+        insightPanel.style.display = storeInput || selectedRack ? "block" : "none";
+        insightContent.innerHTML = getEmsInsightForStore(storeInput, rackInput, circuitInput);
+      }
+
+      function getRackAddress(store, rack) {
+        if (window.mainDB && store) {
+          try {
+            const result = window.mainDB.exec(
+              "SELECT host_address FROM Racks WHERE store_id = ? AND rack_name = ? COLLATE NOCASE",
+              [Number(store), rack],
+            );
+            const host = result[0]?.values[0]?.[0];
+            if (host) return host;
+          } catch (error) {
+            console.error("Failed to read rack address", error);
           }
+        }
+        return frostbyteEmsMapping[store]?.racks?.[rack]?.host_address;
       }
 
       // ----- EMS Mapper requests -----
@@ -14708,8 +14810,6 @@ verified in {SYSTEM}
       // Maps the builder's short system names to the ems_type values the EMS Mapper stores.
       const BUILDER_DB_TYPES = {
         "Novar": "Novar",
-        "Opus Arch": "Opus Architect",
-        "Opus Mag": "Opus Magnum",
         "CPC": "CPC Ultrasite",
         "Ultrasite": "CPC Ultrasite",
         "Emerson": "CPC Ultrasite",
@@ -14729,7 +14829,7 @@ verified in {SYSTEM}
             [parseInt(storeId, 10)],
           );
           return res.length === 0 ? [] : res[0].values.map((v) => ({
-            name: String(v[0]), system: v[1], circuits: v[2] ? String(v[2]).split(",") : [],
+            name: String(v[0]), system: canonicalEmsName(v[1]), circuits: v[2] ? String(v[2]).split(",") : [],
           }));
         } catch (err) {
           console.error("Failed to read racks", err);
@@ -14740,7 +14840,7 @@ verified in {SYSTEM}
       // Adds (or updates) a rack, and any circuits, for a store, creating the store when it is not listed yet.
       async function saveMappingToDb(storeId, rackName, system, circuits) {
         const sid = parseInt(storeId, 10);
-        const emsType = BUILDER_DB_TYPES[system] || system;
+        const emsType = BUILDER_DB_TYPES[system] || canonicalEmsName(system);
         try {
           await window.commitDb((d) => {
             d.run("INSERT OR IGNORE INTO Stores (store_id) VALUES (?)", [sid]);
@@ -14805,7 +14905,7 @@ verified in {SYSTEM}
         emsSelect.className = "form-control";
         emsSelect.style.width = "100%";
         emsSelect.style.marginBottom = "15px";
-        const emsOptions = ["Select EMS...", "Novar", "Opus Arch", "Opus Mag", "CPC", "AKA65", "Danfoss", "Carel Boss", "Connect+", "Ultrasite", "Emerson", "E2", "E3"];
+        const emsOptions = ["Select EMS...", "Novar", "Opus Architect", "Opus Magnum", "CPC", "AKA65", "Danfoss", "Carel Boss", "Connect+", "Ultrasite", "Emerson", "E2", "E3"];
         emsOptions.forEach(opt => {
           const option = document.createElement("option");
           option.value = opt === "Select EMS..." ? "" : opt;
@@ -14984,7 +15084,7 @@ verified in {SYSTEM}
                const div = document.createElement("div");
                div.style.padding = "5px";
                div.style.borderBottom = "1px solid rgba(255,255,255,0.1)";
-               div.innerHTML = `<strong>${r}</strong> <span style="color:var(--text-muted)">→</span> ${racks[r].system}`;
+               div.textContent = `${r} → ${canonicalEmsName(racks[r].system)}`;
                
                if (racks[r].circuits && Object.keys(racks[r].circuits).length > 0) {
                  const circs = Object.keys(racks[r].circuits).map(c => `${c} (${racks[r].circuits[c]})`).join(", ");
@@ -15125,7 +15225,7 @@ verified in {SYSTEM}
                     results[0].values.forEach(row => {
                         const storeId = row[0];
                         const rackName = row[1];
-                        const system = row[2];
+                        const system = canonicalEmsName(row[2]);
                         const needsReview = row[3];
                         const circuits = row[4] ? row[4].split(',').slice(0, 5).join(', ') + '...' : '-';
                         
@@ -15165,7 +15265,7 @@ verified in {SYSTEM}
                   <tr>
                     <td>${storeId}</td>
                     <td>${rackName}</td>
-                    <td>${rackInfo.system}</td>
+                    <td>${canonicalEmsName(rackInfo.system)}</td>
                     <td>${cHtml}</td>
                     <td>
                       <!-- Legacy actions omitted -->
@@ -15194,7 +15294,7 @@ verified in {SYSTEM}
         
         // Open the mapping modal with prefilled data
         openInlineMapper();
-        document.getElementById('inline-ems-system').value = rackInfo.system || '';
+        document.getElementById('inline-ems-system').value = canonicalEmsName(rackInfo.system) || '';
         
         showNotification('Update the details below and click Save.', 'info');
       }
@@ -15267,7 +15367,14 @@ verified in {SYSTEM}
 
         // Hook up listeners for EMS Insights
         const snInput = document.getElementById("store-number");
-        if (snInput) snInput.addEventListener("input", updateEmsInsightsPanel);
+        if (snInput) snInput.addEventListener("input", () => {
+          if (AppState.currentRack && AppState.currentRackStore !== snInput.value.trim()) {
+            AppState.currentRack = null;
+            updateRackDisplay({ learnMapping: false });
+          } else {
+            updateEmsInsightsPanel({ learnMapping: false });
+          }
+        });
 
         const qrInput = document.getElementById("quick-notes-rack");
         if (qrInput) qrInput.addEventListener("input", updateEmsInsightsPanel);
