@@ -364,6 +364,45 @@
             margin: 5px 0;
         }
 
+        #clipboard-field-order {
+            padding-left: 0;
+        }
+
+        #clipboard-fields-editor {
+            min-width: 0;
+        }
+
+        #clipboard-field-order .rule-item {
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        #clipboard-field-order label {
+            margin: 0;
+        }
+
+        #clipboard-field-order span {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .report-field-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        #war-room-schedule-fields fieldset {
+            min-width: 0;
+        }
+
+        #war-room-schedule-fields label:focus-within input[type="checkbox"] {
+            outline: 2px solid #5365cc;
+            outline-offset: 2px;
+        }
+
         #rule-systems {
             display: flex;
             flex-wrap: wrap;
@@ -535,7 +574,7 @@
                 </fieldset>
                 <fieldset class="form-group" id="visual-recovery">
                     <legend>Recover visual edits</legend>
-                    <p>Keep one local draft of valid visual changes in this browser. It contains generated HTML, not live Frostbyte data or unsaved source edits.</p>
+                    <p>Keep one local draft of valid visual changes in this browser. It does not include live Frostbyte data or unsaved source edits.</p>
                     <label><input type="checkbox" id="auto-save-visual-draft" onchange="toggleVisualDraft()" disabled> Keep a recovery draft in this browser</label>
                     <button type="button" class="btn btn-secondary" id="restore-visual-draft" onclick="restoreVisualDraft()" disabled>Restore draft</button>
                     <button type="button" class="btn btn-secondary" id="discard-visual-draft" onclick="discardVisualDraft()" disabled>Discard draft</button>
@@ -577,7 +616,7 @@
             <div class="section">
                 <h2>App Settings</h2>
                 <div id="app-settings-fields"><p>Load a Frostbyte template to edit its settings.</p></div>
-                <p>Settings files contain the fields listed here, Power Cycle wording, and the built-in prompts shown in Modals when supported by the template. Other visual edits and user data are not included.</p>
+                <p>Settings files include catalog settings, such as Notes Format and War Room defaults, plus Power Cycle wording and built-in prompts. Other visual edits and user data are not included.</p>
                 <button type="button" class="btn btn-secondary" id="import-app-settings" disabled>Import app settings</button>
                 <button type="button" class="btn btn-secondary" id="export-app-settings" onclick="saveConfiguration()" disabled>Export app settings</button>
                 <input type="file" id="app-settings-file" accept=".json,application/json" hidden onchange="loadConfiguration(this)">
@@ -735,6 +774,21 @@
                     <p id="email-processor-unavailable">Load a template with an Email Processor tab to configure its visibility.</p>
                     <button type="button" class="toggle-switch active" aria-label="Show Email Processor" aria-pressed="true" onclick="toggleFeature('emailProcessor')"></button>
                 </div>
+            </div>
+            <div class="section" id="war-room-report-editor" hidden>
+                <h2>Default War Room Report</h2>
+                <p>This default is used when someone has not saved their own War Room template.</p>
+                <div id="war-room-report-fields"></div>
+                <h3 id="war-room-report-sample-title">Sample War Room report</h3>
+                <pre id="war-room-report-sample" aria-live="polite" style="white-space: pre-wrap; overflow-wrap: anywhere;"></pre>
+                <p id="war-room-report-summary-sample"></p>
+            </div>
+            <div class="section" id="war-room-schedule-editor" hidden>
+                <h2>Default War Room Schedule</h2>
+                <p>These choices fill in the schedule for users who have not saved one. Each user still turns reminders on in Frostbyte.</p>
+                <div id="war-room-schedule-fields"></div>
+                <h3>Schedule preview</h3>
+                <p id="war-room-schedule-sample" aria-live="polite"></p>
             </div>
         </div>
 
@@ -1052,7 +1106,9 @@
         let visualDraftTimer;
         let lastDraftState;
         let draftSavedSinceLoad = false;
-        const APP_SETTINGS_PATTERN = /(<script type="application\/json" id="frostbyte-settings">)[\s\S]*?(<\/script>)/;
+        const APP_SETTINGS_PATTERN = /(<script type="application\/json" id="frostbyte-settings">)([\s\S]*?)(<\/script>)/;
+        const VISUAL_PROJECT_FORMAT = 'frostbyte-visual-project';
+        const VISUAL_PROJECT_VERSION = 2;
         const FEATURE_VISIBILITY = {
             warRoom: { editor: 'war-room', target: 'war-room' },
             emailProcessor: { editor: 'email-processor', target: 'email-processing' },
@@ -1310,8 +1366,9 @@
 
                 loadAppSettingsCatalog(preflight?.catalog);
 
-                config.displayRules = appSettingsCatalog?.displayRules?.rules ?? [];
-                validateDisplayRules(config.displayRules);
+                const rules = appSettingsCatalog?.displayRules?.rules ?? [];
+                validateDisplayRules(rules);
+                config.displayRules = [...rules];
 
                 // Extract Modal Registry
                 // Matches: const MODAL_REGISTRY = { ... };
@@ -2315,6 +2372,14 @@
             }
         }
 
+        function describeDisplayRule(rule) {
+            const conditions = [];
+            if (rule.systems?.length) conditions.push(`EMS is ${rule.systems.join(' or ')}`);
+            if (rule.requiresRack) conditions.push('a rack is selected');
+            const action = { show: 'Show only', hide: 'Hide', enable: 'Allow clicks only', disable: 'Block clicks' }[rule.action];
+            return `${action} when ${conditions.join(rule.match === 'any' ? ' OR ' : ' AND ')}.`;
+        }
+
         function loadRules() {
             const targets = appSettingsCatalog?.displayRules?.targets;
             const list = document.getElementById('rules-list');
@@ -2342,12 +2407,8 @@
                 const row = document.createElement('div');
                 row.className = 'rule-item';
                 const label = labels.get(rule.target);
-                const conditions = [];
-                if (rule.systems?.length) conditions.push(`EMS is ${rule.systems.join(' or ')}`);
-                if (rule.requiresRack) conditions.push('a rack is selected');
                 const summary = document.createElement('span');
-                const action = { show: 'Show only', hide: 'Hide', enable: 'Allow clicks only', disable: 'Block clicks' }[rule.action];
-                summary.textContent = `${label}: ${action} when ${conditions.join(rule.match === 'any' ? ' OR ' : ' AND ')}.`;
+                summary.textContent = `${label}: ${describeDisplayRule(rule)}`;
                 const controls = ['Edit', 'Delete'].map(action => {
                     const button = document.createElement('button');
                     button.className = `btn btn-small ${action === 'Edit' ? 'btn-primary' : 'btn-danger'}`;
@@ -3597,6 +3658,77 @@
                 : config.features.warRoom
                     ? 'Export preview: War Room and its reminders follow each user’s saved settings.'
                     : 'Export preview: the War Room tab is hidden, but scheduled reminders can still run.';
+            renderWarRoomReportSample();
+            renderWarRoomScheduleSample();
+        }
+
+        function renderWarRoomScheduleSample() {
+            const shift = document.getElementById('app-setting-warRoomScheduleShift');
+            document.getElementById('war-room-schedule-editor').hidden = !shift;
+            if (!shift) return;
+            const days = readAppSettingControl(document.getElementById('app-setting-warRoomScheduleDays'));
+            const role = document.getElementById('app-setting-warRoomScheduleRole');
+            document.querySelectorAll('#war-room-schedule-fields input[type="checkbox"]').forEach(input => {
+                input.checked = days.includes(input.value);
+            });
+            const available = document.getElementById('app-setting-warRoomAvailability')?.value !== 'disabled';
+            document.getElementById('war-room-schedule-sample').textContent = !available
+                ? 'War Room is off in this build. No reminders will run.'
+                : !shift.value || !days.length
+                    ? 'Choose a shift and at least one day to preview a complete schedule.'
+                    : `${days.join(', ')} · ${shift.selectedOptions[0].text} Central time · ${role.selectedOptions[0].text}. Reminders stay off until the user enables them.`;
+        }
+
+        function renderWarRoomReportSample() {
+            const body = document.getElementById('app-setting-warRoomReportBody');
+            const editor = document.getElementById('war-room-report-editor');
+            editor.hidden = !body;
+            if (!body) return;
+            const definition = appSettingsCatalog.settings.warRoomReportBody;
+            const error = validateTextSetting(definition, body.value);
+            body.setAttribute('aria-invalid', String(Boolean(error)));
+            document.getElementById('war-room-report-error').textContent = error;
+            const format = document.getElementById('app-setting-warRoomReportRackFormat')?.value ?? 'detailed';
+            const racks = {
+                detailed: ['  LTA (Opus Architect): No Alarms\n  LTB: Alarm - High temperature', '  RCU: No Alarms'],
+                condensed: ['LTA (Opus Architect)-No Alarms on monitored assets\nLTB in alarm (Alarm) - High temperature',
+                    'RCU-No Alarms on monitored assets\n'],
+                simple: ['LTB: Alarm - High temperature', 'No Alarms Found'],
+            }[format];
+            const stores = [
+                { STORE: '1234', SYSTEM: 'Opus Magnum', RACKS: racks[0], WORK_ORDERS: '  - 000123: Refrigeration follow-up' },
+                { STORE: '2345', SYSTEM: 'Carel Boss', RACKS: racks[1], WORK_ORDERS: '  - None' },
+            ];
+            if (appSettingsCatalog.warRoomReportGroupsByEms) {
+                const [clear, alarm, secondStore] = {
+                    detailed: ['  LTA: No Alarms', '  LTB: Alarm - High temperature', '  RCU: No Alarms'],
+                    condensed: ['LTA-No Alarms on monitored assets', 'LTB in alarm (Alarm) - High temperature',
+                        'RCU-No Alarms on monitored assets'],
+                    simple: ['No Alarms Found', 'LTB: Alarm - High temperature', 'No Alarms Found'],
+                }[format];
+                stores[0].SYSTEM = 'Opus Architect, Opus Magnum';
+                stores[0].RACKS = `Verified in Opus Architect:\n${clear}\n\nVerified in Opus Magnum:\n${alarm}`;
+                stores[1].RACKS = `Verified in Carel Boss:\n${secondStore}`;
+            }
+            const summaryLines = appSettingsCatalog.warRoomReportSummaryLines;
+            const includeSummary = document.getElementById('app-setting-warRoomReportSummary')?.value === 'enabled';
+            const substitute = (text, fields) => text.replace(/{([A-Z_]+)}/g,
+                (token, key) => Object.hasOwn(fields, key) ? fields[key] : token);
+            let sample = (summaryLines ? stores : stores.slice(0, 1))
+                .map(fields => substitute(body.value, fields)).join('\n\n');
+            if (summaryLines && includeSummary) {
+                const fields = { SESSION: 'Sample session', AGENT: 'Sample agent', STORES: 2, ALARMS: 1, ORDERS: 1,
+                    START: new Date(2026, 0, 5, 8, 0).toLocaleString(),
+                    END: new Date(2026, 0, 5, 8, 15).toLocaleString(), CODE: 'Sample only' };
+                sample += '\n\n\n' + summaryLines.map(line => substitute(line, fields)).join('\n');
+            }
+            document.getElementById('war-room-report-sample-title').textContent = summaryLines
+                ? 'Sample War Room session (two stores)' : 'Sample report for one store';
+            document.getElementById('war-room-report-sample').textContent = error ? '' : sample;
+            document.getElementById('war-room-report-summary-sample').textContent = error ? '' :
+                !includeSummary ? 'The exported report does not add a session summary.' :
+                    summaryLines ? 'Session IDs and verification codes shown here are examples only.' :
+                        'The exported report adds a session summary after the last store.';
         }
 
         function toggleFeature(key) {
@@ -3616,10 +3748,19 @@
             if (!APP_SETTINGS_PATTERN.test(html)) {
                 throw new Error('The app settings block is not in the expected template format.');
             }
+            const summary = catalog.warRoomReportSummaryLines;
+            if (summary !== undefined && (!Array.isArray(summary) || !summary.length ||
+                summary.some(line => typeof line !== 'string'))) {
+                throw new Error('The War Room report summary must be a list of text lines.');
+            }
             validateAppSettings(catalog.settings, Object.fromEntries(
                 Object.entries(catalog.settings).map(([key, setting]) => [key, setting?.value])
             ));
             return catalog;
+        }
+
+        function formatTemplateCatalog(catalog) {
+            return `\n${JSON.stringify(catalog, null, 2).replaceAll('<', '\\u003c')}\n`;
         }
 
         function validateProjectCopy(copy) {
@@ -3642,11 +3783,15 @@
             const fields = document.getElementById('app-settings-fields');
             const clipboardFields = document.getElementById('clipboard-settings-fields');
             const featureFields = document.getElementById('feature-settings-fields');
+            const reportFields = document.getElementById('war-room-report-fields');
+            const scheduleFields = document.getElementById('war-room-schedule-fields');
             const importButton = document.getElementById('import-app-settings');
             const exportButton = document.getElementById('export-app-settings');
             fields.replaceChildren();
             clipboardFields.replaceChildren();
             featureFields.replaceChildren();
+            reportFields.replaceChildren();
+            scheduleFields.replaceChildren();
             importButton.disabled = true;
             exportButton.disabled = true;
 
@@ -3666,16 +3811,68 @@
                 fields.append(message);
             }
             for (const [key, setting] of Object.entries(definitions)) {
+                if (key === 'clipboardFields') {
+                    const fieldset = document.createElement('fieldset');
+                    fieldset.id = 'clipboard-fields-editor';
+                    fieldset.className = 'form-group';
+                    const legend = document.createElement('legend');
+                    legend.textContent = setting.label;
+                    const help = document.createElement('p');
+                    help.textContent = setting.help;
+                    const control = document.createElement('input');
+                    control.type = 'hidden';
+                    control.id = 'app-setting-clipboardFields';
+                    control.dataset.settingKey = key;
+                    control.value = JSON.stringify(setting.value);
+                    const list = document.createElement('ul');
+                    list.id = 'clipboard-field-order';
+                    list.className = 'dae-list';
+                    fieldset.append(legend, help, control, list);
+                    clipboardFields.append(fieldset);
+                    continue;
+                }
+                if (key === 'warRoomScheduleDays') {
+                    const fieldset = document.createElement('fieldset');
+                    fieldset.className = 'form-group';
+                    const legend = document.createElement('legend');
+                    legend.textContent = setting.label;
+                    const control = document.createElement('input');
+                    control.type = 'hidden';
+                    control.id = 'app-setting-warRoomScheduleDays';
+                    control.dataset.settingKey = key;
+                    control.value = JSON.stringify(setting.value);
+                    const days = document.createElement('div');
+                    days.className = 'report-field-buttons';
+                    for (const [value, name] of Object.entries(setting.orderedItems)) {
+                        const label = document.createElement('label');
+                        const input = document.createElement('input');
+                        input.type = 'checkbox';
+                        input.value = value;
+                        label.append(input, ` ${name}`);
+                        days.appendChild(label);
+                    }
+                    days.addEventListener('change', () => {
+                        control.value = JSON.stringify([...days.querySelectorAll('input:checked')].map(input => input.value));
+                        renderWarRoomScheduleSample();
+                        recordVisualEdit();
+                    });
+                    fieldset.append(legend, control, days);
+                    scheduleFields.append(fieldset);
+                    continue;
+                }
                 const row = document.createElement('div');
                 row.className = 'form-group';
                 const label = document.createElement('label');
                 label.htmlFor = `app-setting-${key}`;
                 label.textContent = setting.label;
-                const control = document.createElement(setting.choices ? 'select' : 'input');
+                const control = document.createElement(setting.choices ? 'select' : setting.multiline ? 'textarea' : 'input');
                 control.id = label.htmlFor;
                 control.dataset.settingKey = key;
                 if (setting.choices) {
                     control.append(...Object.entries(setting.choices).map(([value, title]) => new Option(title, value)));
+                } else if (setting.multiline) {
+                    control.rows = 9;
+                    control.required = true;
                 } else {
                     control.type = 'number';
                     control.min = setting.min;
@@ -3698,6 +3895,34 @@
                 } else if (setting.section === 'features') {
                     featureFields.append(row);
                     if (key === 'warRoomAvailability') control.addEventListener('change', renderFeatureVisibility);
+                } else if (setting.section === 'war-room-report') {
+                    reportFields.append(row);
+                    control.addEventListener(setting.multiline ? 'input' : 'change', renderWarRoomReportSample);
+                    if (key === 'warRoomReportBody') {
+                        const actions = document.createElement('div');
+                        actions.className = 'report-field-buttons';
+                        for (const [token, label] of Object.entries(setting.placeholders)) {
+                            const button = document.createElement('button');
+                            button.type = 'button';
+                            button.className = 'btn btn-small btn-secondary';
+                            button.textContent = `Insert ${label}`;
+                            button.addEventListener('click', () => {
+                                control.setRangeText(`{${token}}`, control.selectionStart, control.selectionEnd, 'end');
+                                control.focus();
+                                renderWarRoomReportSample();
+                                recordVisualEdit();
+                            });
+                            actions.append(button);
+                        }
+                        const error = document.createElement('p');
+                        error.id = 'war-room-report-error';
+                        error.setAttribute('role', 'status');
+                        control.setAttribute('aria-describedby', `${control.getAttribute('aria-describedby') || ''} ${error.id}`.trim());
+                        row.append(actions, error);
+                    }
+                } else if (setting.section === 'war-room-schedule') {
+                    scheduleFields.append(row);
+                    control.addEventListener('change', renderWarRoomScheduleSample);
                 } else {
                     fields.append(row);
                 }
@@ -3708,13 +3933,68 @@
             renderFeatureVisibility();
         }
 
+        function renderClipboardFieldOrder() {
+            const control = document.getElementById('app-setting-clipboardFields');
+            if (!control) return;
+            const { orderedItems } = appSettingsCatalog.settings.clipboardFields;
+            const chosen = JSON.parse(control.value);
+            const list = document.getElementById('clipboard-field-order');
+            const inDisplayOrder = included => [...included, ...Object.keys(orderedItems).filter(id => !included.includes(id))];
+            list.replaceChildren(...inDisplayOrder(chosen).map(id => {
+                const index = chosen.indexOf(id);
+                const row = document.createElement('li');
+                row.className = 'rule-item';
+                const label = document.createElement('label');
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.checked = index >= 0;
+                checkbox.disabled = index >= 0 && chosen.length === 1;
+                label.append(checkbox, ` ${orderedItems[id]}`);
+                const update = (next, focusIndex) => {
+                    control.value = JSON.stringify(next);
+                    renderClipboardFormatSample();
+                    const controls = [...list.children[inDisplayOrder(next).indexOf(id)].querySelectorAll('input, button')];
+                    const focus = controls[focusIndex];
+                    (focus.disabled ? controls.find(item => !item.disabled) : focus)?.focus();
+                    recordVisualEdit();
+                };
+                checkbox.addEventListener('change', () => update(checkbox.checked
+                    ? [...chosen, id] : chosen.filter(key => key !== id), 0));
+                const moves = document.createElement('span');
+                if (index >= 0) {
+                    for (const [offset, text] of [[-1, 'Move up'], [1, 'Move down']]) {
+                        const button = document.createElement('button');
+                        button.type = 'button';
+                        button.className = 'btn btn-secondary btn-small';
+                        button.textContent = text;
+                        button.setAttribute('aria-label', `${text}: ${orderedItems[id]}`);
+                        const target = index + offset;
+                        button.disabled = target < 0 || target >= chosen.length;
+                        button.addEventListener('click', () => {
+                            const next = [...chosen];
+                            [next[index], next[target]] = [next[target], next[index]];
+                            update(next, offset < 0 ? 1 : 2);
+                        });
+                        moves.append(button);
+                    }
+                }
+                row.append(label, moves);
+                return row;
+            }));
+        }
+
         function renderClipboardFormatSample() {
+            renderClipboardFieldOrder();
             const separator = document.getElementById('app-setting-clipboardSeparator');
             const capitalize = document.getElementById('app-setting-clipboardCapitalization')?.value !== 'disabled';
             const period = document.getElementById('app-setting-clipboardPeriod')?.value === 'enabled';
             const note = `${capitalize ? 'Checked' : 'checked'} temperatures${period ? '.' : ''}`;
+            const sample = { techName: 'Alex', storeNumber: '1234', workOrder: '000123',
+                ems: 'Opus Magnum', contactMethod: 'Inbound', notes: note };
+            const control = document.getElementById('app-setting-clipboardFields');
+            const order = control ? JSON.parse(control.value) : Object.keys(sample);
             document.getElementById('clipboard-format-sample').textContent =
-                ['Alex', '1234', '000123', 'Opus Magnum', 'Inbound', note].join(separator?.value ?? ' | ');
+                order.map(id => sample[id]).join(separator?.value ?? ' | ');
         }
 
         function validateAppSettings(definitions, values) {
@@ -3727,7 +4007,22 @@
                     throw new Error('The settings file does not match this template.');
                 }
                 const value = values[key];
-                if (setting.choices) {
+                if (key === 'warRoomReportRackFormat' && !['detailed', 'condensed', 'simple'].includes(value)) {
+                    throw new Error(`${setting.label}: choose a supported rack format.`);
+                }
+                if (setting.orderedItems || key === 'clipboardFields' || key === 'warRoomScheduleDays') {
+                    if (!setting.orderedItems || !Array.isArray(value) || (key === 'clipboardFields' && !value.length) ||
+                        new Set(value).size !== value.length ||
+                        value.some(id => typeof id !== 'string' || typeof setting.orderedItems[id] !== 'string' ||
+                            !Object.hasOwn(setting.orderedItems, id))) {
+                        throw new Error(key === 'clipboardFields'
+                            ? 'Fields to copy: choose at least one supported field, with no duplicates.'
+                            : `${setting.label}: choose supported options with no duplicates.`);
+                    }
+                } else if (setting.multiline) {
+                    const error = validateTextSetting(setting, value);
+                    if (error) throw new Error(error);
+                } else if (setting.choices) {
                     if (typeof value !== 'string' || !Object.hasOwn(setting.choices, value)) {
                         throw new Error(`${setting.label}: choose one of the listed options.`);
                     }
@@ -3740,11 +4035,24 @@
             return values;
         }
 
+        function validateTextSetting(setting, value) {
+            if (typeof value !== 'string' || !value.trim()) return `${setting.label}: enter some text.`;
+            for (const [token, key] of value.matchAll(/{([A-Z_]+)}/g)) {
+                if (!Object.hasOwn(setting.placeholders ?? {}, key)) return `${setting.label}: replace ${token} with a supported field.`;
+            }
+            return '';
+        }
+
         function readAppSettings() {
             const inputs = document.querySelectorAll('.tab-content [data-setting-key]');
             return validateAppSettings(appSettingsCatalog.settings, Object.fromEntries(
-                Array.from(inputs, input => [input.dataset.settingKey, input.type === 'number' ? input.valueAsNumber : input.value])
+                Array.from(inputs, input => [input.dataset.settingKey, readAppSettingControl(input)])
             ));
+        }
+
+        function readAppSettingControl(input) {
+            if (appSettingsCatalog?.settings[input.dataset.settingKey]?.orderedItems) return JSON.parse(input.value);
+            return input.type === 'number' ? input.valueAsNumber : input.value;
         }
 
         function readSharedCopy() {
@@ -3832,16 +4140,19 @@
                     values = { ...values };
                     for (const key of ['micSensitivity', 'microphoneDetection', 'deadAirWarningLead',
                         'warRoomAvailability', 'automaticNoteSaving',
-                        'clipboardSeparator', 'clipboardCapitalization', 'clipboardPeriod']) {
+                        'clipboardSeparator', 'clipboardCapitalization', 'clipboardPeriod', 'clipboardFields',
+                        'warRoomReportBody', 'warRoomReportSummary', 'warRoomReportRackFormat',
+                        'warRoomScheduleShift', 'warRoomScheduleRole', 'warRoomScheduleDays']) {
                         if (!Object.hasOwn(catalog.settings, key) || Object.hasOwn(values, key)) continue;
                         const field = document.getElementById(`app-setting-${key}`);
-                        values[key] = field.type === 'number' ? field.valueAsNumber : field.value;
+                        values[key] = readAppSettingControl(field);
                     }
                 }
                 const settings = validateAppSettings(catalog.settings, values);
                 const copy = project.copy === undefined ? undefined : validateSharedCopy(project.copy, { allowOlder: true });
                 for (const [key, value] of Object.entries(settings)) {
-                    document.getElementById(`app-setting-${key}`).value = value;
+                    document.getElementById(`app-setting-${key}`).value =
+                        Array.isArray(value) ? JSON.stringify(value) : value;
                 }
                 renderClipboardFormatSample();
                 renderFeatureVisibility();
@@ -3880,20 +4191,49 @@
             }
         }
 
-        function reopenVisualProject(serialized) {
-            const project = JSON.parse(serialized);
-            if (project?.format !== 'frostbyte-visual-project' || project.schemaVersion !== 1 ||
-                typeof project.html !== 'string' || !project.html.trim()) {
-                throw new Error('Choose a supported Frostbyte visual project file.');
+        function visualProjectFromHTML(html) {
+            const block = APP_SETTINGS_PATTERN.exec(html);
+            const catalog = block ? JSON.parse(block[2]) : null;
+            // Canonical catalogs can be rebuilt byte for byte. Keep noncanonical source in the template for unchanged exports.
+            const template = block && block[2] === formatTemplateCatalog(catalog)
+                ? html.replace(APP_SETTINGS_PATTERN, (_, start, _source, end) => start + end)
+                : html;
+            return { format: VISUAL_PROJECT_FORMAT, schemaVersion: VISUAL_PROJECT_VERSION, template, catalog };
+        }
+
+        function projectTemplateHTML(project) {
+            if (project?.format === VISUAL_PROJECT_FORMAT) {
+                if (project.schemaVersion === 1 && typeof project.html === 'string' && project.html.trim()) {
+                    return project.html;
+                }
+                if (project.schemaVersion === VISUAL_PROJECT_VERSION &&
+                    typeof project.template === 'string' && project.template.trim()) {
+                    const { template, catalog } = project;
+                    const block = APP_SETTINGS_PATTERN.exec(template);
+                    if (!block && catalog === null) return template;
+                    if (!block || !catalog || typeof catalog !== 'object' || Array.isArray(catalog)) {
+                        throw new Error('The project catalog does not match its Frostbyte template.');
+                    }
+                    if (block[2].trim() && JSON.stringify(JSON.parse(block[2])) === JSON.stringify(catalog)) {
+                        return template;
+                    }
+                    return template.replace(APP_SETTINGS_PATTERN,
+                        (_, start, _source, end) => start + formatTemplateCatalog(catalog) + end);
+                }
             }
-            const template = new DOMParser().parseFromString(project.html, 'text/html');
+            throw new Error('Choose a supported Frostbyte visual project file.');
+        }
+
+        function reopenVisualProject(serialized) {
+            const html = projectTemplateHTML(JSON.parse(serialized));
+            const template = new DOMParser().parseFromString(html, 'text/html');
             if (!template.getElementById('quick-notes') || !template.getElementById('notes')) {
                 throw new Error('The project does not contain a Frostbyte template.');
             }
-            const catalog = readTemplateSettings(project.html, template);
+            const catalog = readTemplateSettings(html, template);
             validateProjectCopy(catalog?.copy);
-            const parsed = parseButtonsFromHTML(project.html, template);
-            const appConfig = readTemplateAppConfig(project.html);
+            const parsed = parseButtonsFromHTML(html, template);
+            const appConfig = readTemplateAppConfig(html);
             const tags = appConfig?.TAG_KEYWORDS === undefined ? {} : validateTagKeywords(appConfig.TAG_KEYWORDS);
             if (appConfig?.DAE_TEMPLATES !== undefined && (!appConfig.DAE_TEMPLATES ||
                 typeof appConfig.DAE_TEMPLATES !== 'object' || Array.isArray(appConfig.DAE_TEMPLATES) ||
@@ -3903,7 +4243,7 @@
             validateDisplayRules(catalog?.displayRules?.rules ?? [], parsed.buttons, catalog?.displayRules ?? null);
             const workflows = readTemplateWorkflows(parsed.buttons, catalog, () => tags);
             const preflight = { catalog, parsed, appConfig, workflows };
-            loadFrostbyteTemplate(new File([project.html], 'Frostbyte.html'), { replacingProject: true, preflight });
+            loadFrostbyteTemplate(new File([html], 'Frostbyte.html'), { replacingProject: true, preflight });
         }
 
         function resetVisualProject() {
@@ -4126,6 +4466,14 @@
             for (const [id, value] of after.fields) {
                 if (previousFields.get(id) === value) continue;
                 const control = document.getElementById(id);
+                const definition = appSettingsCatalog?.settings[control.dataset.settingKey];
+                if (definition?.orderedItems) {
+                    const { label, orderedItems } = definition;
+                    const describe = order => JSON.parse(order).map(key => orderedItems[key]).join('\n');
+                    report(`Changed setting: ${label}.`, [[id === 'app-setting-clipboardFields' ? 'Copy order' : 'Selected days',
+                        describe(previousFields.get(id)), describe(value)]]);
+                    continue;
+                }
                 const label = control.labels?.[0]?.textContent.trim() ||
                     control.previousElementSibling?.textContent.trim() || id;
                 if (id === 'tags-json') {
@@ -4145,6 +4493,7 @@
             }
             const oldButtons = new Map(before.buttons.map(button => [button.id, button]));
             const currentButtons = new Map(after.buttons.map(button => [button.id, button]));
+            const promptLabels = new Map(after.modals.map(prompt => [prompt.id, prompt.label || prompt.title]));
             for (const button of after.buttons) {
                 const old = oldButtons.get(button.id);
                 if (!old) report(`Added button: ${button.label}.`);
@@ -4153,6 +4502,17 @@
                         label: 'Label', title: 'Tooltip', category: 'Category', subCategory: 'Subcategory',
                         noteText: 'Note wording', opusText: 'Opus note wording', system: 'Required EMS', tag: 'Completion tag',
                     });
+                    for (const [key, label] of [['requiresRack', 'Requires a selected rack'],
+                        ['hideWhenUnavailable', 'Hide when requirements are not met'], ['copyNote', 'Copy note on completion']]) {
+                        if (Boolean(old[key]) !== Boolean(button[key])) {
+                            changes.push([label, old[key] ? 'Yes' : 'No', button[key] ? 'Yes' : 'No']);
+                        }
+                    }
+                    if (JSON.stringify(old.promptSteps) !== JSON.stringify(button.promptSteps)) {
+                        const describe = steps => steps?.map(({ promptId, token }) =>
+                            `${promptLabels.get(promptId) || promptId} → {${token}}`).join('\n') || '(no questions)';
+                        changes.push(['Question order', describe(old.promptSteps), describe(button.promptSteps)]);
+                    }
                     if (JSON.stringify(old.completion) !== JSON.stringify(button.completion)) {
                         const describe = steps => steps?.map(({ type, tag, when }) =>
                             `${COMPLETION_LABELS[type]}${tag ? `: ${tag}` : ''}${when ? ` (${COMPLETION_CONDITIONS[when]})` : ''}`).join('\n');
@@ -4183,12 +4543,24 @@
                 }
                 report('Changed: DAE templates.', changes);
             }
-            for (const [key, label] of Object.entries({
-                categoryOrder: 'Category order', displayRules: 'Display Rules', modals: 'Prompt wording',
-                features: 'Feature settings',
-            })) {
-                if (JSON.stringify(before[key]) !== JSON.stringify(after[key])) report(`Changed: ${label}.`);
+            if (JSON.stringify(before.categoryOrder) !== JSON.stringify(after.categoryOrder)) {
+                report('Changed: Category order.', [['Order', before.categoryOrder.join('\n'), after.categoryOrder.join('\n')]]);
             }
+            if (JSON.stringify(before.displayRules) !== JSON.stringify(after.displayRules)) {
+                const oldLabels = getDisplayRuleLabels(before.buttons);
+                const newLabels = getDisplayRuleLabels(after.buttons);
+                const oldRules = new Map(before.displayRules.map(rule => [rule.target, describeDisplayRule(rule)]));
+                const newRules = new Map(after.displayRules.map(rule => [rule.target, describeDisplayRule(rule)]));
+                const changes = [...new Set([...oldRules.keys(), ...newRules.keys()])]
+                    .filter(target => oldRules.get(target) !== newRules.get(target))
+                    .map(target => [newLabels.get(target) || oldLabels.get(target), oldRules.get(target) ?? '(no rule)',
+                        newRules.get(target) ?? '(no rule)']);
+                if (changes.length) report('Changed: Display Rules.', changes);
+            }
+            const features = changedValues(before.features, after.features, {
+                warRoom: 'Show War Room', emailProcessor: 'Show Email Processor',
+            }).map(([label, old, current]) => [label, old ? 'On' : 'Off', current ? 'On' : 'Off']);
+            if (features.length) report('Changed: Feature settings.', features);
             if (!results.childElementCount) report('No visual changes since this template or project was loaded.');
         }
 
@@ -4196,7 +4568,7 @@
             if (mode === 'rule-scenario') {
                 renderCombinedRuleScenario(html);
             } else if (mode === 'project' || mode === 'draft') {
-                const project = JSON.stringify({ format: 'frostbyte-visual-project', schemaVersion: 1, html });
+                const project = JSON.stringify(visualProjectFromHTML(html));
                 if (mode === 'draft') {
                     localStorage.setItem(VISUAL_DRAFT_KEY, project);
                     draftSavedSinceLoad = true;
@@ -4264,10 +4636,9 @@
                     const displayRules = appSettingsCatalog.displayRules &&
                         { ...appSettingsCatalog.displayRules, rules: config.displayRules };
                     validateDisplayRules(config.displayRules);
-                    const json = JSON.stringify({ ...appSettingsCatalog, settings, copy: catalogCopy, noteActions, displayRules }, null, 2)
-                        .replaceAll('<', '\\u003c');
+                    const json = formatTemplateCatalog({ ...appSettingsCatalog, settings, copy: catalogCopy, noteActions, displayRules });
                     generatedHTML = generatedHTML.replace(APP_SETTINGS_PATTERN,
-                        (_, start, end) => `${start}\n${json}\n${end}`);
+                        (_, start, _source, end) => start + json + end);
                 } else if (legacyAppSettings) {
                     const threshold = document.getElementById('app-setting-deadAirSeconds');
                     if (threshold && !threshold.checkValidity()) throw new Error('Enter a positive whole number for the dead air threshold.');

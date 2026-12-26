@@ -538,24 +538,6 @@
         color: #f57c00;
       }
 
-      .system-selection {
-        margin-bottom: 20px;
-      }
-
-      .system-selection label {
-        display: block;
-        font-weight: bold;
-        margin-bottom: 5px;
-        color: #495057;
-      }
-
-      #control-system {
-        width: 200px;
-        padding: 8px;
-        border: 1px solid #ced4da;
-        border-radius: 4px;
-      }
-
       .rack-checker {
         margin-bottom: 20px;
       }
@@ -788,7 +770,6 @@
       }
 
       body.dark-mode .store-assignment label,
-      body.dark-mode .system-selection label,
       body.dark-mode .rack-checker h5,
       body.dark-mode .work-order-section h5,
       body.dark-mode .template-settings label {
@@ -796,7 +777,6 @@
       }
 
       body.dark-mode #assigned-stores,
-      body.dark-mode #control-system,
       body.dark-mode .rack-item select,
       body.dark-mode .rack-item input,
       body.dark-mode .rack-item textarea,
@@ -5283,30 +5263,11 @@
                     🏪 Current Store: <span id="current-store">----</span>
                   </h4>
 
-                  <div class="system-selection">
-                    <label>Control System:</label>
-                    <select
-                      id="control-system"
-                      onchange="generateRackInterface(this.value)"
-                    >
-                      <option value="">Select System...</option>
-                      <option value="Novar">Novar</option>
-                      <option value="Opus Architect">Opus Architect</option>
-                      <option value="Opus Magnum">Opus Magnum</option>
-                      <option value="CPC">CPC</option>
-                      <option value="AKA65">AKA65 (Danfoss)</option>
-                      <option value="Danfoss">Danfoss</option>
-                      <option value="Carel Boss">Carel Boss</option>
-                      <option value="Other">Other</option>
-                    </select>
-                  </div>
-
                   <div class="rack-checker">
                     <h5>Rack/Component Status:</h5>
                     <div id="rack-list">
                       <p>
-                        Select a control system to see available
-                        racks/components
+                        Use Add Custom Rack to add a rack or component.
                       </p>
                     </div>
                     <button onclick="addCustomRack()" class="secondary-button">
@@ -5787,11 +5748,77 @@
             "choices": { "enabled": "Allow War Room", "disabled": "Off" },
             "value": "enabled"
           },
+          "warRoomReportBody": {
+            "label": "Report text for each store",
+            "help": "Insert a field where that value should appear. Leave out fields you do not want in the report.",
+            "section": "war-room-report",
+            "multiline": true,
+            "placeholders": {
+              "STORE": "store number",
+              "SYSTEM": "EMS types at the store",
+              "RACKS": "rack results",
+              "WORK_ORDERS": "work orders"
+            },
+            "value": "*Site {STORE}\n{RACKS}\n\nOpen WorkOrders:\n\nSite {STORE}:\n{WORK_ORDERS}"
+          },
+          "warRoomReportSummary": {
+            "label": "Include the session summary",
+            "section": "war-room-report",
+            "choices": { "enabled": "On", "disabled": "Off" },
+            "value": "enabled"
+          },
+          "warRoomReportRackFormat": {
+            "label": "Rack results format",
+            "section": "war-room-report",
+            "choices": { "detailed": "Detailed", "condensed": "Condensed", "simple": "Alarms only, or a no-alarms message" },
+            "value": "detailed"
+          },
+          "warRoomScheduleShift": {
+            "label": "Default shift (Central time)",
+            "section": "war-room-schedule",
+            "choices": {
+              "": "No shift selected",
+              "7am-1pm": "7:00 AM - 1:00 PM",
+              "3pm-9pm": "3:00 PM - 9:00 PM",
+              "7am-5pm": "7:00 AM - 5:00 PM",
+              "11pm-5am": "11:00 PM - 5:00 AM (overnight)"
+            },
+            "value": ""
+          },
+          "warRoomScheduleRole": {
+            "label": "Default role",
+            "section": "war-room-schedule",
+            "choices": { "primary": "Primary", "backup": "Backup" },
+            "value": "primary"
+          },
+          "warRoomScheduleDays": {
+            "label": "Default check days",
+            "section": "war-room-schedule",
+            "orderedItems": {
+              "Monday": "Monday", "Tuesday": "Tuesday", "Wednesday": "Wednesday",
+              "Thursday": "Thursday", "Friday": "Friday", "Saturday": "Saturday", "Sunday": "Sunday"
+            },
+            "value": []
+          },
           "clipboardSeparator": {
             "label": "Separate fields with",
             "section": "clipboard",
             "choices": { " | ": "Vertical bar ( | )", "\n": "New line", ", ": "Comma and space" },
             "value": " | "
+          },
+          "clipboardFields": {
+            "label": "Fields to copy",
+            "help": "Choose at least one field. Use Move up and Move down to set the copy order.",
+            "section": "clipboard",
+            "orderedItems": {
+              "techName": "Technician name",
+              "storeNumber": "Store number",
+              "workOrder": "Work order",
+              "ems": "EMS",
+              "contactMethod": "Contact type",
+              "notes": "Call notes"
+            },
+            "value": ["techName", "storeNumber", "workOrder", "ems", "contactMethod", "notes"]
           },
           "clipboardCapitalization": {
             "label": "Start copied notes with a capital letter",
@@ -5962,6 +5989,18 @@
           "prompts": ["OLD_COOLING_SETPOINT", "OLD_HEATING_SETPOINT", "NEW_COOLING_SETPOINT", "NEW_HEATING_SETPOINT", "RTU_NUMBER"],
           "note": "Changed setpoint to {3}°/{4}° for RTU {5} from {1}°/{2}°."
         },
+        "warRoomReportGroupsByEms": true,
+        "warRoomReportSummaryLines": [
+          "--- WAR ROOM SUMMARY ---",
+          "Session ID: {SESSION}",
+          "Agent: {AGENT}",
+          "Total Stores Checked: {STORES}",
+          "Stores with Alarms: {ALARMS}",
+          "Work Orders Monitored: {ORDERS}",
+          "Check Started: {START}",
+          "Check Completed: {END}",
+          "Verification Code: {CODE}"
+        ],
         "noteActionVersion": 6,
         "noteActions": {},
         "displayRules": {
@@ -8205,11 +8244,11 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
           }
         }
 
-        if (!nextDay && warRoomDays.length > 0) {
+        if (nextDay === null && warRoomDays.length > 0) {
           nextDay = warRoomDays[0];
         }
 
-        if (!nextDay) {
+        if (nextDay === null) {
           // No War Room days configured - clear display
           AppState.warRoomSchedule.nextCheck = null;
           updateWarRoomStatusDisplay();
@@ -8369,24 +8408,18 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
 
       function loadWarRoomSchedule() {
         const saved = localStorage.getItem("warRoomSchedule");
+        const applySchedule = (schedule) => {
+          Object.assign(AppState.warRoomSchedule, schedule);
+          document.getElementById("warRoomShift").value = schedule.shift || "";
+          document.getElementById("warRoomRole").value = schedule.role || "primary";
+          document.querySelectorAll(".warRoomDay").forEach((checkbox) => {
+            checkbox.checked = schedule.days?.includes(checkbox.value);
+          });
+        };
         if (saved) {
           try {
             const schedule = JSON.parse(saved);
-            AppState.warRoomSchedule = {
-              ...AppState.warRoomSchedule,
-              ...schedule,
-            };
-
-            // Update UI
-            const shiftSelect = document.getElementById("warRoomShift");
-            const roleSelect = document.getElementById("warRoomRole");
-            if (shiftSelect) shiftSelect.value = schedule.shift || "";
-            if (roleSelect) roleSelect.value = schedule.role || "primary";
-
-            // Update day checkboxes
-            document.querySelectorAll(".warRoomDay").forEach((cb) => {
-              cb.checked = schedule.days?.includes(cb.value);
-            });
+            applySchedule(schedule);
 
             // Show/hide config
             const config = document.getElementById("war-room-schedule-config");
@@ -8409,6 +8442,13 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
           } catch (e) {
             console.error("Failed to load War Room schedule:", e);
           }
+        } else {
+          applySchedule({
+            enabled: false,
+            shift: frostbyteSettings.warRoomScheduleShift.value,
+            role: frostbyteSettings.warRoomScheduleRole.value,
+            days: [...frostbyteSettings.warRoomScheduleDays.value],
+          });
         }
 
         // Load persistent work orders
@@ -9233,20 +9273,13 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
         templates: {
           presets: {
             detailed_format: {
-              name: "Detailed Format",
+              name: frostbyteSettings.warRoomReportRackFormat.value === "detailed" ? "Detailed Format" : "Default Format",
               siteHeader: "*Site {STORE}",
               systemFormat: "Verified in {SYSTEM}:",
-              rackFormat: "detailed",
+              rackFormat: frostbyteSettings.warRoomReportRackFormat.value,
               includeWorkOrders: true,
-              includeSummary: true,
-              customTemplate: `*Site {STORE}
-Verified in {SYSTEM}:
-{RACKS}
-
-Open WorkOrders:
-
-Site {STORE}:
-{WORK_ORDERS}`,
+              includeSummary: frostbyteSettings.warRoomReportSummary.value === "enabled",
+              customTemplate: frostbyteSettings.warRoomReportBody.value,
             },
 
             condensed_format: {
@@ -9257,7 +9290,6 @@ Site {STORE}:
               includeWorkOrders: false,
               includeSummary: true,
               customTemplate: `Site {STORE}
-Verified in {SYSTEM}:
 {RACKS}`,
             },
 
@@ -9269,7 +9301,6 @@ Verified in {SYSTEM}:
               includeWorkOrders: false,
               includeSummary: true,
               customTemplate: `Site {STORE}
-verified in {SYSTEM}
 {RACKS}`,
             },
           },
@@ -9285,6 +9316,8 @@ verified in {SYSTEM}
           "Carel Boss": ["LTA", "LTB", "MTC", "MTD", "RCU"],
           Other: [],
         },
+        rackEmsTypes: ["Novar", "Opus Architect", "Opus Magnum", "CPC", "AKA65", "Danfoss",
+          "Carel Boss", "Connect+", "Storeview", "Other"],
 
         // Predefined War Room sites with their systems
         warRoomSites: {
@@ -9386,22 +9419,26 @@ verified in {SYSTEM}
         },
 
         applyTemplate(storeData, template) {
-          let result = template.customTemplate;
-
-          result = result.replace(/{STORE}/g, storeData.store);
-          result = result.replace(/{SYSTEM}/g, storeData.system);
-          result = result.replace(
-            /{RACKS}/g,
-            () => this.generateRackStatus(storeData.racks, template.rackFormat),
-          );
-          result = result.replace(
-            /{WORK_ORDERS}/g,
-            () => storeData.workOrders.length > 0
+          const groups = new Map();
+          const legacySystem = canonicalEmsName(storeData.system);
+          for (const rack of storeData.racks) {
+            const system = canonicalEmsName(rack.emsType) || legacySystem || "";
+            if (!groups.has(system)) groups.set(system, []);
+            groups.get(system).push({ ...rack, emsType: "" });
+          }
+          const header = template.systemFormat || "Verified in {SYSTEM}:";
+          const fields = {
+            STORE: storeData.store,
+            SYSTEM: [...groups.keys()].map(system => system || "EMS not set").join(", ") || legacySystem || "EMS not set",
+            RACKS: groups.size ? [...groups].map(([system, racks]) =>
+              `${system ? header.replace(/{SYSTEM}/g, () => system) : "EMS not set:"}\\n${this.generateRackStatus(racks, template.rackFormat).replace(/\\n$/, "")}`
+            ).join("\\n\\n") : "  No racks recorded",
+            WORK_ORDERS: storeData.workOrders.length
               ? storeData.workOrders.map((wo) => `  - ${wo}`).join("\\n")
               : "  - None",
-          );
-
-          return result;
+          };
+          return template.customTemplate.replace(/{([A-Z_]+)}/g, (token, key) =>
+            Object.hasOwn(fields, key) ? fields[key] : token);
         },
       };
 
@@ -9496,6 +9533,8 @@ verified in {SYSTEM}
           template.rackFormat || "detailed";
         document.getElementById("include-wo-section").checked =
           template.includeWorkOrders !== false;
+        document.getElementById("include-summary-section").checked =
+          template.includeSummary !== false;
         document.getElementById("custom-template").value =
           template.customTemplate || "";
 
@@ -9534,7 +9573,7 @@ verified in {SYSTEM}
         };
 
         const preview = WAR_ROOM_SYSTEM.applyTemplate(sampleData, template);
-        document.getElementById("template-preview-text").textContent = preview;
+        document.getElementById("template-preview-text").textContent = preview.replace(/\\n/g, "\n");
       }
 
       function saveWarRoomTemplate() {
@@ -9758,13 +9797,11 @@ verified in {SYSTEM}
           }
         }
 
-        const systemSelect = document.getElementById("control-system");
+        const knownSystem = WAR_ROOM_SYSTEM.getSystemForSite(currentStore);
+        const legacySystem = canonicalEmsName(savedStoreData?.system);
+        generateRackInterface(legacySystem || knownSystem, savedStoreData?.racks, legacySystem);
 
         if (savedStoreData) {
-          // Restore previously saved data
-          systemSelect.value = canonicalEmsName(savedStoreData.system);
-          generateRackInterface(systemSelect.value, { restore: savedStoreData });
-
           const source =
             dataSource === "localStorage" ? " (from previous check)" : "";
           showNotification(
@@ -9772,24 +9809,6 @@ verified in {SYSTEM}
             "info",
             3000,
           );
-        } else {
-          // Auto-detect control system for known sites (first visit)
-          const knownSystem = WAR_ROOM_SYSTEM.getSystemForSite(currentStore);
-
-          if (knownSystem) {
-            systemSelect.value = knownSystem;
-            generateRackInterface(knownSystem, { restore: {} });
-            showNotification(
-              `🎯 Auto-detected: ${currentStore} uses ${knownSystem}`,
-              "info",
-              3000,
-            );
-          } else {
-            // Reset form for unknown sites
-            systemSelect.value = "";
-            document.getElementById("rack-list").innerHTML =
-              "<p>Select a control system to see available racks/components</p>";
-          }
         }
 
         // Render work orders for this store
@@ -9805,18 +9824,18 @@ verified in {SYSTEM}
         }));
       }
 
-      function generateRackInterface(system, { restore } = {}) {
+      function generateRackInterface(system, racks = [], legacySystem) {
         const predefined = WAR_ROOM_SYSTEM.systemRacks[system] || [];
-        const current = new Map((restore ? restore.racks || [] : readWarRoomRacks())
-          .map((rack) => [rack.name, rack]));
+        const current = new Map(racks.map((rack) =>
+          [rack.name, { ...rack, emsType: canonicalEmsName(rack.emsType) || legacySystem }]));
         const names = new Set([...predefined, ...current.keys()]);
         const rackList = document.getElementById("rack-list");
         rackList.replaceChildren(...Array.from(names, (name) =>
-          createWarRoomRackRow(current.get(name) || { name }, !predefined.includes(name)),
+          createWarRoomRackRow(current.get(name) || { name, emsType: system }, !predefined.includes(name)),
         ));
         if (!names.size) {
           const message = document.createElement("p");
-          message.textContent = 'No predefined racks for this system. Use "Add Custom Rack" to add one.';
+          message.textContent = "Use Add Custom Rack to add a rack or component.";
           rackList.append(message);
         }
       }
@@ -9837,10 +9856,9 @@ verified in {SYSTEM}
         const emsSelect = document.createElement("select");
         emsSelect.className = "rack-ems";
         emsSelect.setAttribute("aria-label", `EMS type for ${name}`);
-        emsSelect.append(new Option("Use store system", ""), ...Array.from(
-          document.querySelectorAll("#control-system option[value]:not([value=''])"),
-          (option) => new Option(option.text, option.value),
-        ), new Option("Connect+", "Connect+"), new Option("Storeview", "Storeview"));
+        emsSelect.append(new Option("EMS not set", ""), ...WAR_ROOM_SYSTEM.rackEmsTypes.map(
+          (type) => new Option(type === "AKA65" ? "AKA65 (Danfoss)" : type, type),
+        ));
         const savedEms = canonicalEmsName(emsType) || "";
         if (savedEms && !Array.from(emsSelect.options).some((option) => option.value === savedEms)) {
           emsSelect.append(new Option(savedEms, savedEms));
@@ -9998,26 +10016,12 @@ verified in {SYSTEM}
           WAR_ROOM_SYSTEM.state.assignedStores[
             WAR_ROOM_SYSTEM.state.currentStoreIndex
           ];
-        const system = document.getElementById("control-system").value;
-
-        if (!system) {
-          if (!autoSave) {
-            showNotification(
-              "❌ Please select a control system",
-              "error",
-              3000,
-            );
-          }
-          return;
-        }
-
         // Collect rack data
         const racks = readWarRoomRacks();
 
         // Store the data
         const storeData = {
           store: currentStore,
-          system: system,
           racks: racks,
           workOrders: formatWarRoomWorkOrders(currentStore),
           timestamp: new Date().toISOString(),
@@ -10036,7 +10040,7 @@ verified in {SYSTEM}
         WAR_ROOM_SYSTEM.state.storeResults.push(storeData);
 
         // PERSIST: Save rack data to localStorage for future War Room checks
-        saveRackDataToLocalStorage(currentStore, system, racks);
+        saveRackDataToLocalStorage(currentStore, racks);
 
         console.log(
           "✅ Updated storeResults:",
@@ -10053,7 +10057,7 @@ verified in {SYSTEM}
       }
 
       // Save rack data to localStorage for persistence across War Room sessions
-      function saveRackDataToLocalStorage(store, system, racks) {
+      function saveRackDataToLocalStorage(store, racks) {
         try {
           // Get existing persistent rack data
           let persistentRackData = JSON.parse(
@@ -10062,7 +10066,6 @@ verified in {SYSTEM}
 
           // Update data for this store
           persistentRackData[store] = {
-            system: system,
             racks: racks,
             lastUpdated: new Date().toISOString(),
           };
@@ -10117,7 +10120,7 @@ verified in {SYSTEM}
           "success",
           2000,
         );
-        nextStore();
+        nextStore({ save: false });
       }
 
       function previousStore() {
@@ -10132,9 +10135,8 @@ verified in {SYSTEM}
         }
       }
 
-      function nextStore() {
-        // Auto-save current store data before navigating
-        saveStoreData(true);
+      function nextStore({ save = true } = {}) {
+        if (save) saveStoreData(true);
 
         WAR_ROOM_SYSTEM.state.currentStoreIndex++;
 
@@ -10164,7 +10166,7 @@ verified in {SYSTEM}
 
       function skipStore() {
         if (confirm("Skip this store? No data will be recorded.")) {
-          nextStore();
+          nextStore({ save: false });
         }
       }
 
@@ -10198,7 +10200,7 @@ verified in {SYSTEM}
                 data.lastUpdated,
               ).toLocaleDateString();
 
-              message += `Store ${store} (${data.system}):\n`;
+              message += `Store ${store}:\n`;
               message += `  • Last updated: ${lastUpdated}\n`;
               message += `  • ${data.racks.length} racks tracked\n`;
               if (alarmsFound > 0) {
@@ -10272,40 +10274,30 @@ verified in {SYSTEM}
         const template =
           WAR_ROOM_SYSTEM.state.currentTemplate ||
           WAR_ROOM_SYSTEM.templates.presets.detailed_format;
-        let finalReport = "";
-
-        // Generate report for each store
-        WAR_ROOM_SYSTEM.state.storeResults.forEach((storeData) => {
-          finalReport +=
-            WAR_ROOM_SYSTEM.applyTemplate(storeData, template) + "\\n\\n";
-        });
-
-        // Add summary if enabled in template
-        const includeSummary = template.includeSummary !== false;
-        if (includeSummary) {
-          finalReport += `\\n--- WAR ROOM SUMMARY ---\\n`;
-          finalReport += `Session ID: ${WAR_ROOM_SYSTEM.state.sessionId}\\n`;
-          finalReport += `Agent: ${localStorage.getItem("agentName") || "Unknown"}\\n`;
-          finalReport += `Total Stores Checked: ${WAR_ROOM_SYSTEM.state.storeResults.length}\\n`;
-          finalReport += `Stores with Alarms: ${WAR_ROOM_SYSTEM.state.storeResults.filter((s) => s.hasAlarms).length}\\n`;
-          finalReport += `Work Orders Monitored: ${WAR_ROOM_SYSTEM.state.storeResults.reduce((total, s) => total + s.workOrders.length, 0)}\\n`;
-          finalReport += `Check Started: ${WAR_ROOM_SYSTEM.state.sessionStartTime.toLocaleString()}\\n`;
-          finalReport += `Check Completed: ${new Date().toLocaleString()}\\n`;
-          finalReport += `Verification Code: ${WAR_ROOM_SYSTEM.generateVerificationCode()}\\n`;
+        const { storeResults, sessionId, sessionStartTime } = WAR_ROOM_SYSTEM.state;
+        let finalReport = storeResults.map(store => WAR_ROOM_SYSTEM.applyTemplate(store, template) + "\n\n").join("");
+        if (template.includeSummary !== false) {
+          const fields = {
+            SESSION: sessionId,
+            AGENT: localStorage.getItem("agentName") || "Unknown",
+            STORES: storeResults.length,
+            ALARMS: storeResults.filter(store => store.hasAlarms).length,
+            ORDERS: storeResults.reduce((total, store) => total + store.workOrders.length, 0),
+            START: sessionStartTime.toLocaleString(),
+            END: new Date().toLocaleString(),
+            CODE: WAR_ROOM_SYSTEM.generateVerificationCode(),
+          };
+          finalReport += "\n" + frostbyteCatalog.warRoomReportSummaryLines
+            .map(line => line.replace(/{([A-Z_]+)}/g, (token, key) => Object.hasOwn(fields, key) ? fields[key] : token))
+            .join("\n") + "\n";
         }
 
-        // Convert newlines to <br> tags for HTML display
-        const displayReport = finalReport.replace(/\\n/g, "<br>");
-        document.getElementById("results-content").innerHTML = displayReport;
+        document.getElementById("results-content").textContent = finalReport.replace(/\\n/g, "\n");
       }
 
       function copyWarRoomResults() {
-        // Get the HTML content and convert <br> tags back to newlines
-        let resultsText = document.getElementById("results-content").innerHTML;
-        resultsText = resultsText.replace(/<br>/g, "\n");
-
-        // Also handle any remaining literal \n characters
-        resultsText = resultsText.replace(/\\n/g, "\n");
+        const results = document.getElementById("results-content");
+        const resultsText = results.innerText ?? results.textContent;
 
         navigator.clipboard
           .writeText(resultsText)
@@ -10323,7 +10315,6 @@ verified in {SYSTEM}
 
       function editWarRoomResults() {
         const resultsContent = document.getElementById("results-content");
-        const currentText = resultsContent.textContent;
 
         // Make the content editable
         resultsContent.contentEditable = true;
@@ -12869,33 +12860,29 @@ verified in {SYSTEM}
             notes += ".";
           }
 
-          // Parse notes to auto-learn circuits assigned to racks
-          if (storeNumber !== "N/A" && formData.notes) {
-            parseNotesForEmsMapping(formData.notes, storeNumber);
-          }
-
-          // Format: Tech Name | Store # | Work Order # | EMS | Contact Type | Notes
-          const formattedNote = [
+          const fields = {
             techName,
             storeNumber,
             workOrder,
-            systemsStr,
+            ems: systemsStr,
             contactMethod,
             notes,
-          ]
-            .filter((part, i) => i < 5 || part)
+          };
+          const formattedNote = frostbyteSettings.clipboardFields.value
+            .map((field) => fields[field])
+            .filter(Boolean)
             .join(frostbyteSettings.clipboardSeparator.value);
 
-          if (
-            !techName &&
-            storeNumber === "N/A" &&
-            workOrder === "NA" &&
-            !notes
-          ) {
-            showNotification("No data to copy", "error");
+          if (!formattedNote) {
+            showNotification("No text in the configured fields to copy", "error");
             button.disabled = false;
             button.classList.remove("loading");
             return;
+          }
+
+          // Parse notes to auto-learn circuits assigned to racks
+          if (storeNumber !== "N/A" && formData.notes) {
+            parseNotesForEmsMapping(formData.notes, storeNumber);
           }
 
           button.disabled = true;

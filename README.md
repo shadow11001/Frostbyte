@@ -134,9 +134,9 @@ Select a sample EMS and rack state, then choose **Start rehearsal** to check req
 
 With the current Frostbyte template, a prompt button can require a specific EMS, a selected rack, or both. Under **When requirements are not met**, choose whether the button stays visible and tells you what to select (the default) or hides until all requirements are met. You can also choose an existing tag to apply after all prompts are answered and the note is added.
 
-Use **General Settings → Save visual project** to keep a portable snapshot of the generated visual configuration. Use **Open visual project** to edit it again. Before replacing your edits, the generator checks the project’s app settings, prompt wording, button workflows, display rules, tags, and DAE template entries. The snapshot does not include live app history or unsaved edits in the full-source editor. Project files contain the generated HTML, so open only files you trust.
+Use **General Settings → Save visual project** to keep a portable snapshot of the visual configuration. Use **Open visual project** to edit it again. New project files store app settings, prompt wording, workflows, and display rules as structured data alongside the HTML template. Older projects still open and update to the new format when saved again. The generator validates these settings, tags, and DAE template entries before replacing current edits. Project files include HTML, so open only files you trust. The snapshot does not include live app history or unsaved full-source edits.
 
-Use **Review visual changes** to compare the current visual configuration with the loaded template or project. It shows before and after values for fields, tag keywords, prompt wording, DAE templates, and common button properties. Other changes, such as rule and workflow-step edits, are summarized. Full-source edits are not included.
+Use **Review visual changes** to compare the current visual configuration with the loaded template or project. It shows before and after values for fields, tag keywords, prompt wording, DAE templates, category order, feature visibility, display rules, and workflow question order, requirements, and completion steps. Full-source edits are not included.
 
 In **Recover visual edits**, turn on **Keep a recovery draft in this browser** to save valid visual changes automatically. If an edit cannot be exported, the last valid draft is kept. Use **Restore draft** after reopening the generator, or **Discard draft** to remove that local copy and stop automatic saving. **Reset to loaded template** discards current edits without deleting the recovery draft. Save a visual project for a portable backup.
 
@@ -146,9 +146,13 @@ Use **Undo visual edit** and **Redo visual edit** above the editors to step thro
 
 In **DAE Templates**, add, edit, rename, delete, or reorder the templates in the exported app's DAE dropdown. Use **Move up** and **Move down** or drag a row; the original text moves with its template. Multiline text is preserved. In **Tags**, select a tag and edit one keyword or phrase per line. Remove a completion tag from its prompt buttons before deleting the tag itself.
 
-In **Notes Format**, choose how **Copy Notes** separates fields and whether it capitalizes the note or adds a missing period. The sample updates as you edit. These options do not change the note in the editor, history, or clipboard actions attached to individual quick buttons.
+In **Notes Format**, select which fields **Copy Notes** includes and use **Move up** or **Move down** to change their order. You can also choose the separator, capitalization, and punctuation. The sample updates as you edit. These options do not change which data is saved in note history or affect clipboard actions attached to individual quick buttons.
 
 In **Features**, set **War Room availability** to **Off** to disable checks, report verification, and scheduled reminders in the exported app without deleting saved War Room data. **Show War Room** only controls the tab's visibility. The preview explains which behavior applies. Email visibility is offered only for templates that include an Email Processor tab; the current Frostbyte template does not include a working extractor.
+
+Under **Default War Room Report**, edit the wording for each store, insert fields for store number, EMS, racks, or work orders, and choose the rack results format and whether to include the session summary. The preview shows a two-store session with fictional data and never runs a check or copies anything. The exported default does not replace a user's saved report template.
+
+Under **Default War Room Schedule**, choose a shift, role, and check days. The preview shows the configuration in Central time without scheduling reminders. The exported app fills in these choices only for users without a saved schedule; each user still decides whether to enable reminders.
 
 In **Display Rules**, choose a built-in target, a section, or an individual Quick Notes button by name, then select one or more EMS types, require a selected rack, or both. Choose whether all conditions or any condition must match, and whether to show only on a match or hide on a match. If any applicable rule hides a button, it stays hidden. Rules do not override existing restrictions (for example, Downloads still requires Novar). Renaming a button keeps its rule; deleting the button also deletes its individual rule. EMS login and common rack controls aren't offered as individual targets. Older templates may only support named targets or may preserve their existing rules without letting you edit them.
 
@@ -230,7 +234,7 @@ npm run test:all-in-one
 
 #### War Room Tab
 - **Enable in Settings** - Toggle War Room functionality through settings menu
-- **Set EMS per rack** - Choose an **EMS Type** for each predefined or custom rack, or leave it on **Use store system**. Explicit selections are saved with the store's rack data and shown alongside rack names in reports.
+- **Set EMS per rack** - Choose an **EMS Type** for each rack. Known stores prefill their standard racks and EMS types. Reports group racks by EMS within each store; unassigned racks appear under **EMS not set**. Older saved racks that inherited a store system keep that EMS type.
 - **Manage work orders** - Use **Edit** to change the number or description, or **Copy number** to copy just the work order number.
 - **Configure templates** - Set up custom templates with variable replacement
 - **Systematic checking** - Go through assigned stores one by one
