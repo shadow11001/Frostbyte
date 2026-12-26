@@ -116,7 +116,7 @@ A comprehensive, self-contained web application designed for Upstream Digital As
 2. **Open** in any modern web browser
 3. **Start using** - No installation or setup required!
 
-Select a rack under **EMS Insights** to apply its EMS type to Quick Notes. The selected rack's stored host address appears as plain text beside the **Rack:** label, followed by a copy icon. If the mapping has no host address, Frostbyte shows **Address unavailable** instead.
+Select a rack under **EMS Insights** to apply its EMS type to Quick Notes. The host address appears on one line beside **Rack:** without moving the Rack or Circuit fields. If a long address is shortened on screen, hover over it to see the full text or use the copy icon to copy it in full. If the mapping has no host address, Frostbyte shows **Address unavailable** instead.
 
 The EMS Mapper defaults newly discovered OPUS racks to **Opus Magnum** unless it detects an XCM20R board, which identifies **Opus Architect**. Previously unclassified OPUS racks stay in **Needs Review** unless identified as Architect on a rescan. Existing classifications are preserved. The Crystal captures did not show a reliable controller-added date, so they are not used for backfilling.
 
@@ -134,7 +134,7 @@ Select a sample EMS and rack state, then choose **Start rehearsal** to check req
 
 With the current Frostbyte template, a prompt button can require a specific EMS, a selected rack, or both. Under **When requirements are not met**, choose whether the button stays visible and tells you what to select (the default) or hides until all requirements are met. You can also choose an existing tag to apply after all prompts are answered and the note is added.
 
-Use **General Settings → Save visual project** to keep a portable snapshot of the generated visual configuration. Use **Open visual project** to edit it again. A project with invalid app settings is rejected before it replaces your current edits. The snapshot does not include live app history or unsaved edits in the full-source editor. Project files contain the generated HTML, so open only files you trust.
+Use **General Settings → Save visual project** to keep a portable snapshot of the generated visual configuration. Use **Open visual project** to edit it again. Before replacing your edits, the generator checks the project’s app settings, prompt wording, button workflows, display rules, tags, and DAE template entries. The snapshot does not include live app history or unsaved edits in the full-source editor. Project files contain the generated HTML, so open only files you trust.
 
 Use **Review visual changes** to compare the current visual configuration with the loaded template or project. It shows before and after values for fields, tag keywords, prompt wording, DAE templates, and common button properties. Other changes, such as rule and workflow-step edits, are summarized. Full-source edits are not included.
 
@@ -148,7 +148,7 @@ In **DAE Templates**, add, edit, rename, delete, or reorder the templates in the
 
 In **Notes Format**, choose how **Copy Notes** separates fields and whether it capitalizes the note or adds a missing period. The sample updates as you edit. These options do not change the note in the editor, history, or clipboard actions attached to individual quick buttons.
 
-The **Features** tab controls whether the War Room and Email Processor sections are shown. Hiding a section does not turn off related background behavior.
+In **Features**, set **War Room availability** to **Off** to disable checks, report verification, and scheduled reminders in the exported app without deleting saved War Room data. **Show War Room** only controls the tab's visibility. The preview explains which behavior applies. Email visibility is offered only for templates that include an Email Processor tab; the current Frostbyte template does not include a working extractor.
 
 In **Display Rules**, choose a built-in target, a section, or an individual Quick Notes button by name, then select one or more EMS types, require a selected rack, or both. Choose whether all conditions or any condition must match, and whether to show only on a match or hide on a match. If any applicable rule hides a button, it stays hidden. Rules do not override existing restrictions (for example, Downloads still requires Novar). Renaming a button keeps its rule; deleting the button also deletes its individual rule. EMS login and common rack controls aren't offered as individual targets. Older templates may only support named targets or may preserve their existing rules without letting you edit them.
 
@@ -160,7 +160,9 @@ Under **General Settings → App Settings**, change the default theme, dead-air 
 
 In **Modals**, search for a built-in prompt and edit its title, message, or default answer. Keep any placeholders the editor lists; Frostbyte fills those in when the prompt opens. With the current template, **Start RTU rehearsal** uses the edited wording to walk through all five RTU Setpoint questions and display the resulting note. It does not save or copy sample answers. Changing wording does not change the order of prompts or what the workflow does with an answer.
 
-**Export app settings** saves the catalog settings, including Notes Format, all 24 built-in prompt entries, and Power Cycle wording to a JSON file. Use **Import app settings** after loading a compatible template; older backups still import. To keep other visual edits, save a visual project or generate a new HTML file and reopen it as the template. Settings files contain no runtime user data.
+Set **Automatically save notes to history** to **Off** to stop saving after inactivity. **Copy Notes** still saves when used.
+
+**Export app settings** saves the catalog settings, including Notes Format and feature availability, all 24 built-in prompt entries, and Power Cycle wording to a JSON file. Use **Import app settings** after loading a compatible template; older backups still import. To keep other visual edits, save a visual project or generate a new HTML file and reopen it as the template. Settings files contain no runtime user data.
 
 Run the rack, mapper, and generator regression tests with Node.js 22.13 or later:
 

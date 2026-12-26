@@ -3171,6 +3171,37 @@
         text-decoration: underline;
       }
 
+      .rack-field-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+      }
+
+      #selected-rack-address:not([hidden]) {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+      }
+
+      #rack-host-address,
+      #rack-address-unavailable {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      #copy-rack-address {
+        flex: none;
+        min-height: 0;
+        margin: 0;
+        line-height: 1;
+      }
+
+      .war-room-disabled [data-war-room-feature] {
+        display: none !important;
+      }
+
       .ems-badge {
         display: inline-block;
         background-color: var(--primary-color);
@@ -3417,7 +3448,7 @@
           <div class="settings-toggle-slider"></div>
         </div>
       </div>
-      <div class="settings-item">
+      <div class="settings-item" data-war-room-feature>
         <span class="settings-label">🎯 War Room Check</span>
         <div
           class="settings-toggle"
@@ -3429,7 +3460,7 @@
       </div>
 
       <!-- War Room Schedule Configuration -->
-      <div class="settings-item">
+      <div class="settings-item" data-war-room-feature>
         <span class="settings-label">🕐 War Room Schedule</span>
         <div
           class="settings-toggle"
@@ -3442,6 +3473,7 @@
       <div
         class="war-room-schedule-config"
         id="war-room-schedule-config"
+        data-war-room-feature
         style="display: none; padding: 10px 0"
       >
         <div class="settings-item">
@@ -3818,6 +3850,7 @@
               class="tab-btn"
               onclick="switchTab('war-room')"
               id="war-room-tab"
+              data-war-room-feature
               style="display: none"
             >
               🎯 War Room
@@ -5087,7 +5120,7 @@
           </div>
 
           <!-- War Room Tab Content -->
-          <div id="war-room" class="tab-content">
+          <div id="war-room" class="tab-content" data-war-room-feature>
             <div class="war-room-container">
               <h3>🎯 War Room Check</h3>
 
@@ -5389,7 +5422,7 @@
       <div class="form-section">
         <div class="notes-header">
           <h1>Notes</h1>
-          <div id="warRoomStatus" class="war-room-status" style="display: none">
+          <div id="warRoomStatus" class="war-room-status" data-war-room-feature style="display: none">
             <span class="war-room-icon">📋</span>
             <span id="warRoomNextCheck"></span>
           </div>
@@ -5502,10 +5535,10 @@
           class="input-row"
           style="display: flex; gap: 10px; margin-bottom: 15px"
         >
-          <div style="flex: 1">
-            <div style="display: flex; align-items: baseline; gap: 8px;">
+          <div style="flex: 1; min-width: 0">
+            <div class="rack-field-label">
               <label for="quick-notes-rack">Rack:</label>
-              <span id="selected-rack-address" style="min-width: 0; overflow-wrap: anywhere;" hidden>
+              <span id="selected-rack-address" hidden>
                 <span id="rack-host-address"></span>
                 <button id="copy-rack-address" type="button" class="ems-add-btn"
                   aria-label="Copy rack address" title="Copy rack address"
@@ -5522,7 +5555,7 @@
               aria-required="false"
             />
           </div>
-          <div style="flex: 1">
+          <div style="flex: 1; min-width: 0">
             <label for="quick-notes-circuit">Circuit:</label>
             <input
               type="text"
@@ -5728,6 +5761,12 @@
             "max": 3600,
             "value": 5
           },
+          "automaticNoteSaving": {
+            "label": "Automatically save notes to history",
+            "help": "Off stops saving after inactivity. Copy Notes still saves to history when used.",
+            "choices": { "enabled": "On", "disabled": "Off" },
+            "value": "enabled"
+          },
           "micSensitivity": {
             "label": "Default microphone sensitivity",
             "help": "Used when the user has not set a microphone sensitivity.",
@@ -5739,6 +5778,13 @@
             "label": "Microphone voice detection",
             "help": "Off skips microphone access. The manual timer reset stays available.",
             "choices": { "enabled": "On", "disabled": "Off" },
+            "value": "enabled"
+          },
+          "warRoomAvailability": {
+            "label": "War Room availability",
+            "help": "Off disables checks, verification, and scheduled reminders without deleting War Room data or preferences.",
+            "section": "features",
+            "choices": { "enabled": "Allow War Room", "disabled": "Off" },
             "value": "enabled"
           },
           "clipboardSeparator": {
@@ -5945,6 +5991,8 @@
       const frostbyteCatalog = JSON.parse(document.getElementById("frostbyte-settings").textContent);
       const frostbyteSettings = frostbyteCatalog.settings;
       const microphoneDetectionEnabled = frostbyteSettings.microphoneDetection?.value !== "disabled";
+      const warRoomAvailable = frostbyteSettings.warRoomAvailability?.value !== "disabled";
+      document.documentElement.classList.toggle("war-room-disabled", !warRoomAvailable);
 
       // Global state management
       const AppState = {
@@ -7703,6 +7751,7 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
       // ============= War Room Schedule Functions =============
 
       function toggleWarRoomSchedule() {
+        if (!requireWarRoomAvailability()) return;
         AppState.warRoomSchedule.enabled = !AppState.warRoomSchedule.enabled;
         const config = document.getElementById("war-room-schedule-config");
         if (config) {
@@ -7773,6 +7822,7 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
       }
 
       function saveWarRoomSchedule() {
+        if (!requireWarRoomAvailability()) return;
         const enabled = AppState.warRoomSchedule.enabled;
         const shift = document.getElementById("warRoomShift")?.value;
         const role = document.getElementById("warRoomRole")?.value;
@@ -7824,6 +7874,7 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
       }
 
       function initializeWarRoomSchedule(skipTimerClear = false) {
+        if (!warRoomAvailable) return;
         // Clear any existing timers (unless we're reinitializing after a check completion)
         if (!skipTimerClear) {
           stopWarRoomSchedule();
@@ -8044,6 +8095,7 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
       }
 
       function showWarRoomNotification(type, checkMinutes) {
+        if (!warRoomAvailable) return;
         // Don't show if already dismissed for this check period
         if (AppState.warRoomSchedule.notificationShown) return;
 
@@ -9001,6 +9053,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
 
       // Tab System Functions
       function switchTab(tabName) {
+        if (tabName === "war-room" && !requireWarRoomAvailability()) return;
         // Hide all tab contents
         const tabContents = document.querySelectorAll(".tab-content");
         tabContents.forEach((content) => {
@@ -9353,7 +9406,14 @@ verified in {SYSTEM}
       };
 
       // War Room Functions
+      function requireWarRoomAvailability() {
+        if (warRoomAvailable) return true;
+        showNotification("War Room is turned off in this Frostbyte build.", "info");
+        return false;
+      }
+
       function toggleWarRoom() {
+        if (!requireWarRoomAvailability()) return;
         if (typeof WAR_ROOM_SYSTEM === "undefined") {
           console.error("WAR_ROOM_SYSTEM not yet initialized");
           return;
@@ -9553,6 +9613,7 @@ verified in {SYSTEM}
       }
 
       function startWarRoomCheck() {
+        if (!requireWarRoomAvailability()) return;
         // Track war room check start
         const storesText = document
           .getElementById("assigned-stores")
@@ -10309,6 +10370,7 @@ verified in {SYSTEM}
 
       // War Room Verification System (Level 1 - Basic Validation)
       function verifyWarRoomReport() {
+        if (!requireWarRoomAvailability()) return;
         const sessionId = prompt("Enter Session ID to verify:");
         if (!sessionId) return;
 
@@ -13101,6 +13163,7 @@ verified in {SYSTEM}
 
       // Auto-save functionality
       function scheduleAutoSave() {
+        if (frostbyteSettings.automaticNoteSaving.value === "disabled") return;
         clearTimeout(AppState.autoSaveTimer);
         AppState.autoSaveTimer = setTimeout(() => {
           const currentData = JSON.stringify(getFormData());
@@ -13877,17 +13940,9 @@ verified in {SYSTEM}
           // Initialize microphone settings
           initializeMicrophoneSettings();
 
-          // Initialize War Room system
-          initializeWarRoom();
-
-          // Initialize War Room Schedule
-          loadWarRoomSchedule();
-
-          // Initialize SQLite storage system
-          initializeDatabaseOnStartup();
-
-          // Add War Room template preview event listeners
-          setTimeout(() => {
+          if (warRoomAvailable) {
+            initializeWarRoom();
+            loadWarRoomSchedule();
             const templateFields = [
               "site-header",
               "system-format",
@@ -13902,7 +13957,10 @@ verified in {SYSTEM}
                 field.addEventListener("change", updateTemplatePreview);
               }
             });
-          }, 100);
+          }
+
+          // Initialize SQLite storage system
+          initializeDatabaseOnStartup();
 
           // Load QA checklist state
           loadChecklistState();
@@ -14788,7 +14846,9 @@ verified in {SYSTEM}
         const selectedRack = AppState.currentRackStore === storeInput ? AppState.currentRack : null;
         const address = selectedRack && getRackAddress(storeInput, selectedRack);
         document.getElementById("selected-rack-address").hidden = !selectedRack;
-        document.getElementById("rack-host-address").textContent = address || "";
+        const hostAddress = document.getElementById("rack-host-address");
+        hostAddress.textContent = address || "";
+        hostAddress.title = hostAddress.textContent;
         document.getElementById("copy-rack-address").hidden = !address;
         document.getElementById("rack-address-unavailable").hidden = Boolean(address);
 
