@@ -384,65 +384,6 @@
 
       
 
-      body.dark-mode .email-input-section label {
-        color: #bdc3c7;
-      }
-
-      body.dark-mode .email-field,
-      body.dark-mode .email-textarea,
-      body.dark-mode .response-textarea {
-        background: #34495e;
-        border-color: #4a5f7a;
-        color: #ecf0f1;
-      }
-
-      body.dark-mode .email-field:focus,
-      body.dark-mode .email-textarea:focus,
-      body.dark-mode .response-textarea:focus {
-        border-color: #3498db;
-        box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.25);
-      }
-
-      body.dark-mode .email-analysis {
-        background: #2c3e50;
-        border-color: #34495e;
-      }
-
-      body.dark-mode .email-analysis h4 {
-        color: #bdc3c7;
-      }
-
-      body.dark-mode .extracted-info {
-        background: #34495e;
-        border-color: #4a5f7a;
-      }
-
-      body.dark-mode .info-label {
-        color: #bdc3c7;
-      }
-
-      body.dark-mode .info-value {
-        color: #ecf0f1;
-      }
-
-      body.dark-mode .info-value.highlight {
-        background: #f39c12;
-        border-color: #e67e22;
-        color: #2c3e50;
-      }
-
-      body.dark-mode .suggested-templates {
-        background: #2d4a2f;
-        border-color: #4caf50;
-        color: #a5d6a7;
-      }
-
-      body.dark-mode .email-warning-banner {
-        background: #3a3a2a;
-        color: #ffd54f;
-        border-left-color: #ffb300;
-      }
-
       /* War Room Styles */
       .war-room-container {
         padding: 20px;
@@ -3346,6 +3287,8 @@
         <span id="session-count">0</span>
         <button
           class="infraction-btn"
+          data-control-id="clear-last-infraction"
+          data-icon-only
           onclick="clearLastInfraction()"
           title="Clear Last Infraction"
         >
@@ -3357,6 +3300,8 @@
         <span id="total-count">0</span>
         <button
           class="infraction-btn"
+          data-control-id="clear-total-infractions"
+          data-icon-only
           onclick="clearTotalInfractions()"
           title="Clear Total Count"
         >
@@ -3367,6 +3312,8 @@
 
     <button
       class="theme-toggle"
+      data-control-id="toggle-theme"
+      data-icon-only
       aria-label="Toggle between light and dark mode"
       onclick="toggleTheme()"
       id="theme-toggle-btn"
@@ -3378,6 +3325,8 @@
     <!-- Keyboard Shortcuts Help -->
     <button
       class="keyboard-help-btn"
+      data-control-id="open-shortcuts"
+      data-icon-only
       aria-label="Keyboard Shortcuts"
       onclick="toggleKeyboardHelp()"
       id="keyboard-help-btn"
@@ -3389,6 +3338,8 @@
     <!-- Settings Menu -->
     <button
       class="settings-menu"
+      data-control-id="open-settings"
+      data-icon-only
       aria-label="Open Settings"
       onclick="toggleSettingsMenu()"
       id="settings-btn"
@@ -3625,6 +3576,7 @@
           <span class="settings-label">📤 Export Data</span>
           <button
             class="settings-test-btn"
+            data-control-id="export-data"
             onclick="exportDatabaseToJSON()"
             title="Export all data to JSON file"
           >
@@ -3635,6 +3587,7 @@
           <span class="settings-label">📥 Import Data</span>
           <button
             class="settings-test-btn"
+            data-control-id="import-data"
             onclick="importDatabaseFromJSON()"
             title="Import data from JSON file"
           >
@@ -3645,6 +3598,7 @@
           <span class="settings-label">📈 Database Stats</span>
           <button
             class="settings-test-btn"
+            data-control-id="view-data-stats"
             onclick="showDatabaseStats()"
             title="Show database statistics"
           >
@@ -3672,6 +3626,7 @@
           ></textarea>
           <button
             class="suggestion-submit-btn"
+            data-control-id="submit-feedback"
             onclick="submitSuggestion()"
             title="Submit feedback with usage report"
           >
@@ -3693,119 +3648,12 @@
           Keyboard Shortcuts
         </div>
 
-        <div class="keyboard-shortcut-group">
-          <h3>📝 Notes & Quick Actions</h3>
-          <div class="keyboard-shortcut">
-            <span class="keyboard-shortcut-desc">Copy Notes</span>
-            <div class="keyboard-shortcut-keys">
-              <span class="keyboard-key">Ctrl</span>
-              <span class="keyboard-key">C</span>
-            </div>
-          </div>
-          <div class="keyboard-shortcut">
-            <span class="keyboard-shortcut-desc">Clear Form</span>
-            <div class="keyboard-shortcut-keys">
-              <span class="keyboard-key">Ctrl</span>
-              <span class="keyboard-key">Shift</span>
-              <span class="keyboard-key">X</span>
-            </div>
-          </div>
-          <div class="keyboard-shortcut">
-            <span class="keyboard-shortcut-desc">Clear Everything</span>
-            <div class="keyboard-shortcut-keys">
-              <span class="keyboard-key">Ctrl</span>
-              <span class="keyboard-key">Alt</span>
-              <span class="keyboard-key">X</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="keyboard-shortcut-group">
-          <h3>📋 Templates & DAE</h3>
-          <div class="keyboard-shortcut">
-            <span class="keyboard-shortcut-desc">Copy DAE</span>
-            <div class="keyboard-shortcut-keys">
-              <span class="keyboard-key">Ctrl</span>
-              <span class="keyboard-key">D</span>
-            </div>
-          </div>
-          <div class="keyboard-shortcut">
-            <span class="keyboard-shortcut-desc">Advanced Settings</span>
-            <div class="keyboard-shortcut-keys">
-              <span class="keyboard-key">Ctrl</span>
-              <span class="keyboard-key">Shift</span>
-              <span class="keyboard-key">A</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="keyboard-shortcut-group">
-          <h3>🔍 Search & Navigation</h3>
-          <div class="keyboard-shortcut">
-            <span class="keyboard-shortcut-desc">Focus Search</span>
-            <div class="keyboard-shortcut-keys">
-              <span class="keyboard-key">Ctrl</span>
-              <span class="keyboard-key">F</span>
-            </div>
-          </div>
-          <div class="keyboard-shortcut">
-            <span class="keyboard-shortcut-desc"
-              >Switch to Quick Notes Tab</span
-            >
-            <div class="keyboard-shortcut-keys">
-              <span class="keyboard-key">Ctrl</span>
-              <span class="keyboard-key">1</span>
-            </div>
-          </div>
-          <div class="keyboard-shortcut">
-            <span class="keyboard-shortcut-desc"
-              >Switch to QA Checklist Tab</span
-            >
-            <div class="keyboard-shortcut-keys">
-              <span class="keyboard-key">Ctrl</span>
-              <span class="keyboard-key">2</span>
-            </div>
-          </div>
-          <div class="keyboard-shortcut">
-            <span class="keyboard-shortcut-desc">Switch to War Room Tab</span>
-            <div class="keyboard-shortcut-keys">
-              <span class="keyboard-key">Ctrl</span>
-              <span class="keyboard-key">3</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="keyboard-shortcut-group">
-          <h3>⚙️ System</h3>
-          <div class="keyboard-shortcut">
-            <span class="keyboard-shortcut-desc"
-              >Toggle Theme (Light/Dark)</span
-            >
-            <div class="keyboard-shortcut-keys">
-              <span class="keyboard-key">Ctrl</span>
-              <span class="keyboard-key">Shift</span>
-              <span class="keyboard-key">T</span>
-            </div>
-          </div>
-          <div class="keyboard-shortcut">
-            <span class="keyboard-shortcut-desc">Check for Updates</span>
-            <div class="keyboard-shortcut-keys">
-              <span class="keyboard-key">Ctrl</span>
-              <span class="keyboard-key">U</span>
-            </div>
-          </div>
-          <div class="keyboard-shortcut">
-            <span class="keyboard-shortcut-desc">Show Keyboard Shortcuts</span>
-            <div class="keyboard-shortcut-keys">
-              <span class="keyboard-key">Ctrl</span>
-              <span class="keyboard-key">K</span>
-            </div>
-          </div>
-        </div>
+        <div class="keyboard-shortcut-group" id="keyboard-shortcuts-list"></div>
 
         <div class="keyboard-help-close">
           <button
             class="modal-btn modal-btn-primary"
+            data-control-id="close-shortcuts"
             onclick="toggleKeyboardHelp()"
           >
             Close
@@ -3819,23 +3667,24 @@
       <div class="qa-container">
         <div class="tab-container">
           <div class="tab-buttons">
-            <button class="tab-btn active" onclick="switchTab('quick-notes')">
+            <button class="tab-btn active" data-tab-id="quick-notes" onclick="switchTab('quick-notes')">
               Quick Notes
             </button>
-            <button class="tab-btn" onclick="switchTab('qa-checklist')">
+            <button class="tab-btn" data-tab-id="qa-checklist" onclick="switchTab('qa-checklist')">
               QA Checklist
             </button>
             
             <button
               class="tab-btn"
               onclick="switchTab('war-room')"
+              data-tab-id="war-room"
               id="war-room-tab"
               data-war-room-feature
               style="display: none"
             >
               🎯 War Room
             </button>
-            <button class="tab-btn" onclick="switchTab('ems-mapper')">
+            <button class="tab-btn" data-tab-id="ems-mapper" onclick="switchTab('ems-mapper')">
               🗺️ EMS Mapper
             </button>
           </div>
@@ -3862,6 +3711,7 @@
               <i class="fas fa-server"></i> Current Rack:
               <span class="current-rack-display"></span>
               <button
+                id="clear-current-rack"
                 onclick="clearCurrentRack()"
                 style="
                   margin-left: 10px;
@@ -3931,7 +3781,8 @@
                 <div class="button-group">
                   <!-- BUTTONS: SYSTEM_LOGIN_START -->
                   <button
-                    onclick="selectSystem('Novar')"
+                    data-button-id="builtin-login-novar"
+                    onclick="runCatalogQuickAction(this)"
                     class="quick-note-btn"
                     title="Novar Login"
                     data-search="novar login system"
@@ -3939,7 +3790,8 @@
                     Novar
                   </button>
                   <button
-                    onclick="selectSystem('Opus Architect')"
+                    data-button-id="builtin-login-opus-architect"
+                    onclick="runCatalogQuickAction(this)"
                     class="quick-note-btn"
                     title="Opus Architect Login"
                     data-search="opus arch login system"
@@ -3947,7 +3799,8 @@
                     Opus Arch
                   </button>
                   <button
-                    onclick="selectSystem('Opus Magnum')"
+                    data-button-id="builtin-login-opus-magnum"
+                    onclick="runCatalogQuickAction(this)"
                     class="quick-note-btn"
                     title="Opus Magnum Login"
                     data-search="opus mag login system"
@@ -3955,7 +3808,8 @@
                     Opus Mag
                   </button>
                   <button
-                    onclick="selectSystem('CPC')"
+                    data-button-id="builtin-login-cpc"
+                    onclick="runCatalogQuickAction(this)"
                     class="quick-note-btn"
                     title="CPC Login"
                     data-search="cpc login system"
@@ -3964,7 +3818,8 @@
                   </button>
                   <button
                     type="button"
-                    onclick="selectSystem('Connect+')"
+                    data-button-id="builtin-login-connect-plus"
+                    onclick="runCatalogQuickAction(this)"
                     class="quick-note-btn"
                     title="Connect+ Login"
                     data-search="connect+ connect plus login system"
@@ -3972,7 +3827,8 @@
                     Connect+
                   </button>
                   <button
-                    onclick="selectSystem('AKA65')"
+                    data-button-id="builtin-login-aka65"
+                    onclick="runCatalogQuickAction(this)"
                     class="quick-note-btn"
                     title="Danfoss AKA65 Login"
                     data-search="danfoss aka65 aka login system"
@@ -3980,7 +3836,8 @@
                     AKA65
                   </button>
                   <button
-                    onclick="selectSystem('Storeview')"
+                    data-button-id="builtin-login-storeview"
+                    onclick="runCatalogQuickAction(this)"
                     class="quick-note-btn"
                     title="Danfoss Storeview Login"
                     data-search="danfoss storeview login system"
@@ -3988,7 +3845,8 @@
                     Storeview
                   </button>
                   <button
-                    onclick="selectSystem('None')"
+                    data-button-id="builtin-login-none"
+                    onclick="runCatalogQuickAction(this)"
                     class="quick-note-btn"
                     title="No EMS Login"
                     data-search="none no login ems"
@@ -4015,6 +3873,7 @@
                   <button
                     class="sub-category-btn active"
                     onclick="switchSubCategory('diagnostics', 'hvac')"
+                    data-subcategory="hvac"
                     data-tag="HVAC"
                   >
                     HVAC
@@ -4022,6 +3881,7 @@
                   <button
                     class="sub-category-btn"
                     onclick="switchSubCategory('diagnostics', 'lighting')"
+                    data-subcategory="lighting"
                     data-tag="Lighting"
                   >
                     Lighting
@@ -4029,6 +3889,7 @@
                   <button
                     class="sub-category-btn"
                     onclick="switchSubCategory('diagnostics', 'refrigeration')"
+                    data-subcategory="refrigeration"
                     data-tag="Refrigeration"
                   >
                     Refrigeration
@@ -4203,7 +4064,8 @@
                       Mod Comm Loss
                     </button>
                     <button
-                      onclick="addCheckBreakersNote()"
+                      data-button-id="builtin-breakers"
+                      onclick="runCatalogQuickAction(this)"
                       class="quick-note-btn"
                       title="Check Breakers"
                     >
@@ -4359,6 +4221,7 @@
                   <button
                     class="sub-category-btn active"
                     onclick="switchSubCategory('actions', 'hvac')"
+                    data-subcategory="hvac"
                     data-tag="HVAC"
                   >
                     HVAC
@@ -4366,6 +4229,7 @@
                   <button
                     class="sub-category-btn"
                     onclick="switchSubCategory('actions', 'lighting')"
+                    data-subcategory="lighting"
                     data-tag="Lighting"
                   >
                     Lighting
@@ -4373,6 +4237,7 @@
                   <button
                     class="sub-category-btn"
                     onclick="switchSubCategory('actions', 'refrigeration')"
+                    data-subcategory="refrigeration"
                     data-tag="Refrigeration"
                   >
                     Refrigeration
@@ -4410,7 +4275,8 @@
                       Forced Off
                     </button>
                     <button
-                      onclick="addSetpointNote()"
+                      data-button-id="builtin-rtu-setpoint"
+                      onclick="runCatalogQuickAction(this)"
                       class="quick-note-btn"
                       title="Change Temperature Setpoint"
                     >
@@ -4517,14 +4383,16 @@
                       Forced Off
                     </button>
                     <button
-                      onclick="handleDefrostBtn()"
+                      data-button-id="builtin-defrost"
+                      onclick="runCatalogQuickAction(this)"
                       class="quick-note-btn"
                       title="Force Defrost"
                     >
                       Defrost
                     </button>
                     <button
-                      onclick="handleStopDefrostBtn()"
+                      data-button-id="builtin-stop-defrost"
+                      onclick="runCatalogQuickAction(this)"
                       class="quick-note-btn"
                       title="Stop Defrost"
                     >
@@ -4641,7 +4509,8 @@
                 <div class="button-group">
                   <!-- BUTTONS: ESCALATIONS_START -->
                   <button
-                    onclick="addEscalateNote()"
+                    data-button-id="builtin-escalation"
+                    onclick="runCatalogQuickAction(this)"
                     class="quick-note-btn"
                     title="Escalate with DAE and WO"
                     data-search="escalate escalation workorder"
@@ -4926,7 +4795,7 @@
               </div>
 
               <!-- QA_CHECKLIST_START -->
-              <div class="checklist-item" onclick="toggleChecklistItem(this)">
+              <div class="checklist-item" data-qa-id="greeting" onclick="toggleChecklistItem(this)">
                 <input type="checkbox" class="checklist-checkbox" />
                 <div class="checklist-text">
                   Thanks for calling Upstream Digital Assets, where we're always
@@ -4937,7 +4806,7 @@
                 </div>
               </div>
 
-              <div class="checklist-item" onclick="toggleChecklistItem(this)">
+              <div class="checklist-item" data-qa-id="confirm-details" onclick="toggleChecklistItem(this)">
                 <input type="checkbox" class="checklist-checkbox" />
                 <div class="checklist-text">
                   Repeat site and workorder back to the tech if no work order is
@@ -4946,7 +4815,7 @@
                 </div>
               </div>
 
-              <div class="checklist-item" onclick="toggleChecklistItem(this)">
+              <div class="checklist-item" data-qa-id="dead-air" onclick="toggleChecklistItem(this)">
                 <input type="checkbox" class="checklist-checkbox" />
                 <div class="checklist-text">
                   Fill Dead air with small talk or talking yourself through the
@@ -4954,7 +4823,7 @@
                 </div>
               </div>
 
-              <div class="checklist-item" onclick="toggleChecklistItem(this)">
+              <div class="checklist-item" data-qa-id="survey" onclick="toggleChecklistItem(this)">
                 <input type="checkbox" class="checklist-checkbox" />
                 <div class="checklist-text">
                   Thank you for calling upstream digital assets stay on the line
@@ -4962,140 +4831,34 @@
                 </div>
               </div>
 
-              <div class="checklist-item" onclick="toggleChecklistItem(this)">
+              <div class="checklist-item" data-qa-id="vcc-store" onclick="toggleChecklistItem(this)">
                 <input type="checkbox" class="checklist-checkbox" />
                 <div class="checklist-text">
                   Did you put the store number in VCC?
                 </div>
               </div>
 
-              <div class="checklist-item" onclick="toggleChecklistItem(this)">
+              <div class="checklist-item" data-qa-id="vcc-equipment" onclick="toggleChecklistItem(this)">
                 <input type="checkbox" class="checklist-checkbox" />
                 <div class="checklist-text">
                   Did you tag HVAC, refrigeration, lighting, or comms in VCC?
                 </div>
               </div>
 
-              <div class="checklist-item" onclick="toggleChecklistItem(this)">
+              <div class="checklist-item" data-qa-id="vcc-ems" onclick="toggleChecklistItem(this)">
                 <input type="checkbox" class="checklist-checkbox" />
                 <div class="checklist-text">
                   Did you tag the proper EMS in VCC?
                 </div>
               </div>
 
-              <div class="checklist-item" onclick="toggleChecklistItem(this)">
+              <div class="checklist-item" data-qa-id="work-order" onclick="toggleChecklistItem(this)">
                 <input type="checkbox" class="checklist-checkbox" />
                 <div class="checklist-text">
                   Did you notate service channel if a work order was provided?
                 </div>
               </div>
               <!-- QA_CHECKLIST_END -->
-            </div>
-          </div>
-
-          <!-- Email Processing Tab Content -->
-          <div id="email-processing" class="tab-content">
-            <div class="email-processor">
-              <h3>📧 Email Info Extractor</h3>
-
-              <!-- Limitation Warning -->
-              <div class="email-warning-banner">
-                <strong>ℹ️ What This Tool Does:</strong><br />
-                • Extracts store numbers, work orders, and tech info from
-                emails<br />
-                • Suggests which DAE template might be appropriate<br />
-                • Auto-fills the Quick Notes form to save you time<br />
-                <br />
-                <strong>⚠️ Limitations:</strong><br />
-                • Works best with <strong>initial tech requests</strong><br />
-                • Does NOT work well with email threads or back-and-forth
-                conversations<br />
-                • You still need to write your own response based on the
-                situation
-              </div>
-
-              <div class="email-input-section">
-                <label for="email-subject">Email Subject:</label>
-                <div class="email-field-container">
-                  <textarea
-                    id="email-subject"
-                    class="email-field"
-                    placeholder="Paste email subject here..."
-                    rows="2"
-                  ></textarea>
-                  <button
-                    onclick="copyEmailField('email-subject')"
-                    class="copy-field-btn"
-                    title="Copy Subject"
-                  >
-                    📋
-                  </button>
-                </div>
-
-                <label for="email-body">Email Body:</label>
-                <div class="email-field-container">
-                  <textarea
-                    id="email-body"
-                    class="email-field"
-                    placeholder="Paste initial tech email here (not threads)..."
-                    rows="8"
-                  ></textarea>
-                  <button
-                    onclick="copyEmailField('email-body')"
-                    class="copy-field-btn"
-                    title="Copy Body"
-                  >
-                    📋
-                  </button>
-                </div>
-
-                <div class="email-controls">
-                  <button onclick="processEmail()" class="primary-button">
-                    🔍 Extract Info
-                  </button>
-                  <button onclick="clearEmailProcessor()" class="danger-button">
-                    Clear
-                  </button>
-                </div>
-              </div>
-
-              <!-- Extracted Information Display -->
-              <div
-                id="email-analysis"
-                class="email-analysis"
-                style="display: none"
-              >
-                <h4>📋 Extracted Information:</h4>
-                <div id="extracted-info" class="extracted-info"></div>
-
-                <h4>� Suggested DAE Templates:</h4>
-                <div
-                  id="suggested-templates"
-                  class="suggested-templates"
-                  style="
-                    background: #e8f5e9;
-                    padding: 12px;
-                    border-radius: 6px;
-                    margin-bottom: 15px;
-                  "
-                ></div>
-
-                <div
-                  style="
-                    background: #e3f2fd;
-                    padding: 12px;
-                    border-radius: 6px;
-                    border-left: 4px solid #2196f3;
-                  "
-                >
-                  <strong>Next Steps:</strong><br />
-                  1. Review the extracted info above<br />
-                  2. Check the suggested DAE template(s)<br />
-                  3. Read the actual email to understand the context<br />
-                  4. Write your response based on the situation<br />
-                  5. Use Quick Notes to document your work
-                </div>
-              </div>
             </div>
           </div>
 
@@ -5174,21 +4937,24 @@
 
                 <div class="template-controls">
                   <button
+                    data-control-id="war-room-save-template"
                     onclick="saveWarRoomTemplate()"
                     class="success-button"
                   >
                     💾 Save Template
                   </button>
-                  <button onclick="loadPresetTemplate()" class="primary-button">
+                  <button data-control-id="war-room-load-preset" onclick="loadPresetTemplate()" class="primary-button">
                     📋 Load Preset
                   </button>
                   <button
+                    data-control-id="war-room-reset-template"
                     onclick="resetWarRoomTemplate()"
                     class="danger-button"
                   >
                     🔄 Reset
                   </button>
                   <button
+                    data-control-id="war-room-close-template"
                     onclick="hideTemplateConfig()"
                     class="secondary-button"
                   >
@@ -5211,24 +4977,28 @@
 
                   <div class="war-room-controls">
                     <button
+                      data-control-id="war-room-start-check"
                       onclick="startWarRoomCheck()"
                       class="primary-button"
                     >
                       🚀 Start War Room Check
                     </button>
                     <button
+                      data-control-id="war-room-configure-template"
                       onclick="showTemplateConfig()"
                       class="success-button"
                     >
                       ⚙️ Configure Template
                     </button>
                     <button
+                      data-control-id="war-room-verify-report"
                       onclick="verifyWarRoomReport()"
                       class="warning-button"
                     >
                       🔍 Verify Report
                     </button>
                     <button
+                      data-control-id="war-room-generate-report"
                       onclick="generateWarRoomTemplate()"
                       class="secondary-button"
                     >
@@ -5270,7 +5040,7 @@
                         Use Add Custom Rack to add a rack or component.
                       </p>
                     </div>
-                    <button onclick="addCustomRack()" class="secondary-button">
+                    <button data-control-id="war-room-add-rack" onclick="addCustomRack()" class="secondary-button">
                       ➕ Add Custom Rack
                     </button>
                   </div>
@@ -5280,7 +5050,7 @@
                     <div id="work-order-list" class="work-order-list">
                       <p>No work orders monitored for this store</p>
                     </div>
-                    <button onclick="addWorkOrder()" class="primary-button">
+                    <button data-control-id="war-room-add-order" onclick="addWorkOrder()" class="primary-button">
                       📝 Add Work Order
                     </button>
                   </div>
@@ -5288,16 +5058,17 @@
                   <div class="store-controls">
                     <button
                       id="prev-store-btn"
+                      data-control-id="war-room-previous-store"
                       onclick="previousStore()"
                       class="secondary-button"
                       style="display: none"
                     >
                       ⬅️ Previous Store
                     </button>
-                    <button onclick="saveAndContinue()" class="success-button">
+                    <button data-control-id="war-room-save-store" onclick="saveAndContinue()" class="success-button">
                       ✅ Save & Continue
                     </button>
-                    <button onclick="skipStore()" class="warning-button">
+                    <button data-control-id="war-room-skip-store" onclick="skipStore()" class="warning-button">
                       ⏭️ Skip Store
                     </button>
                   </div>
@@ -5313,18 +5084,21 @@
                   <div id="results-content"></div>
                   <div class="template-controls">
                     <button
+                      data-control-id="war-room-copy-report"
                       onclick="copyWarRoomResults()"
                       class="success-button"
                     >
                       📋 Copy Report
                     </button>
                     <button
-                      onclick="editWarRoomResults()"
+                      data-control-id="war-room-edit-report"
+                      onclick="editWarRoomResults(event)"
                       class="primary-button"
                     >
                       ✏️ Edit Report
                     </button>
                     <button
+                      data-control-id="war-room-new-check"
                       onclick="startNewWarRoom()"
                       class="secondary-button"
                     >
@@ -5348,13 +5122,13 @@
                   style="width: 200px"
                   oninput="renderEmsTable()"
                 />
-                <button class="primary-button" onclick="openEmsModal()">
+                <button data-control-id="ems-mapper-add-store" class="primary-button" onclick="openEmsModal()">
                   + Add New Store
                 </button>
-                <button class="secondary-button" onclick="exportEmsData()">
+                <button data-control-id="ems-mapper-export" class="secondary-button" onclick="exportEmsData()">
                   📥 Export Data
                 </button>
-                <button class="danger-button" onclick="clearEmsData()">
+                <button data-control-id="ems-mapper-clear" class="danger-button" onclick="clearEmsData()">
                   🗑️ Clear Data
                 </button>
               </div>
@@ -5397,6 +5171,8 @@
             <div class="timer-controls">
               <button
                 class="timer-btn"
+                data-control-id="reset-timer"
+                data-icon-only
                 onclick="resetTimer()"
                 title="I Spoke / Reset"
               >
@@ -5474,6 +5250,7 @@
             <button
               type="button"
               class="ems-add-btn"
+              data-control-id="add-ems-mapping"
               onclick="openEmsMappingBuilder()"
             >
               + Add Mapping
@@ -5502,6 +5279,7 @@
               <span id="selected-rack-address" hidden>
                 <span id="rack-host-address"></span>
                 <button id="copy-rack-address" type="button" class="ems-add-btn"
+                  data-control-id="copy-rack-address" data-icon-only
                   aria-label="Copy rack address" title="Copy rack address"
                   onclick="copyToClipboard(event, 'rack-host-address')" hidden>
                   <i class="fas fa-copy" aria-hidden="true"></i>
@@ -5604,6 +5382,7 @@
         >
         <button
           onclick="copyToClipboard(event, 'dropdown-notes')"
+          data-control-id="copy-dae"
           aria-describedby="copy-dae-help"
           class="primary-button"
         >
@@ -5635,6 +5414,7 @@
         >
         <button
           onclick="copyAdditionalNotes(event)"
+          data-control-id="copy-notes"
           aria-describedby="copy-notes-help"
           class="success-button"
         >
@@ -5646,6 +5426,7 @@
         >
         <button
           onclick="clearFormFields()"
+          data-control-id="clear-form"
           aria-describedby="clear-form-help"
           class="primary-button"
         >
@@ -5656,6 +5437,7 @@
         >
         <button
           onclick="clearForm()"
+          data-control-id="clear-everything"
           aria-describedby="clear-all-help"
           class="danger-button"
         >
@@ -5696,12 +5478,284 @@
     <script type="application/json" id="frostbyte-settings">
       {
         "schemaVersion": 1,
+        "qaChecklist": null,
+        "formLabels": {},
+        "contactOptions": null,
+        "daeTemplates": null,
+        "tags": null,
+        "supportsStableButtonIds": true,
+        "quickActionButtons": {
+          "builtin-login-novar": { "system": "Novar" },
+          "builtin-login-opus-architect": { "system": "Opus Architect" },
+          "builtin-login-opus-magnum": { "system": "Opus Magnum" },
+          "builtin-login-cpc": { "system": "CPC" },
+          "builtin-login-connect-plus": { "system": "Connect+" },
+          "builtin-login-aka65": { "system": "AKA65" },
+          "builtin-login-storeview": { "system": "Storeview" },
+          "builtin-login-none": { "system": "None" },
+          "builtin-breakers": "breakers",
+          "builtin-rtu-setpoint": "rtu-setpoint",
+          "builtin-defrost": "defrost",
+          "builtin-stop-defrost": "stop-defrost",
+          "builtin-escalation": "escalation"
+        },
+        "loginSystems": ["Novar", "Opus Architect", "Opus Magnum", "CPC", "Connect+", "AKA65", "Storeview", "None"],
+        "namedQuickActions": {
+          "rtu-setpoint": { "label": "Record an RTU setpoint change", "handler": "addSetpointNote", "asksForInput": true },
+          "breakers": { "label": "Record breaker checks", "handler": "addCheckBreakersNote", "asksForInput": true },
+          "defrost": { "label": "Record a forced defrost", "handler": "handleDefrostBtn", "asksForInput": true },
+          "stop-defrost": { "label": "Record a stopped defrost", "handler": "handleStopDefrostBtn" },
+          "escalation": { "label": "Record an escalation", "handler": "addEscalateNote", "asksForInput": true },
+          "show-ping": { "label": "Show ping controls", "handler": "showPingButtons" }
+        },
         "settings": {
+          "tabLabel-quick-notes": {
+            "label": "Quick Notes tab label",
+            "section": "navigation",
+            "singleLine": true,
+            "value": "Quick Notes"
+          },
+          "tabLabel-qa-checklist": {
+            "label": "QA Checklist tab label",
+            "section": "navigation",
+            "singleLine": true,
+            "value": "QA Checklist"
+          },
+          "tabLabel-war-room": {
+            "label": "War Room tab label",
+            "section": "navigation",
+            "singleLine": true,
+            "value": "🎯 War Room"
+          },
+          "tabLabel-ems-mapper": {
+            "label": "EMS Mapper tab label",
+            "section": "navigation",
+            "singleLine": true,
+            "value": "🗺️ EMS Mapper"
+          },
+          "startingTab": {
+            "label": "Starting tab",
+            "section": "navigation",
+            "help": "If the chosen tab is unavailable, Frostbyte opens Quick Notes or the first visible tab. War Room requires the user's opt-in.",
+            "choices": {
+              "quick-notes": "Quick Notes",
+              "qa-checklist": "QA Checklist",
+              "war-room": "War Room",
+              "ems-mapper": "EMS Mapper"
+            },
+            "value": "quick-notes"
+          },
+          "tabOrder": {
+            "label": "Tab order",
+            "section": "navigation",
+            "orderedItems": {
+              "quick-notes": "Quick Notes",
+              "qa-checklist": "QA Checklist",
+              "war-room": "War Room",
+              "ems-mapper": "EMS Mapper"
+            },
+            "value": ["quick-notes", "qa-checklist", "war-room", "ems-mapper"]
+          },
+          "visibleTabs": {
+            "label": "Visible tabs",
+            "help": "Keep at least one of these tabs visible. War Room tab visibility is set separately in Features.",
+            "section": "navigation",
+            "orderedItems": {
+              "quick-notes": "Quick Notes",
+              "qa-checklist": "QA Checklist",
+              "ems-mapper": "EMS Mapper"
+            },
+            "value": ["quick-notes", "qa-checklist", "ems-mapper"]
+          },
+          "shortcut-startTimer": { "label": "Start timer", "shortcut": true, "value": "Space" },
+          "shortcut-resetTimer": { "label": "Reset timer", "shortcut": true, "value": "R" },
+          "shortcut-pauseTimer": { "label": "Pause timer", "shortcut": true, "value": "P" },
+          "shortcut-resetCall": { "label": "Reset call detection", "shortcut": true, "value": "C" },
+          "shortcut-checkUpdates": { "label": "Check for updates", "shortcut": true, "value": "U" },
+          "shortcut-toggleTheme": { "label": "Toggle theme", "shortcut": true, "value": "F2" },
+          "shortcut-copyNotes": { "label": "Copy Notes", "shortcut": true, "value": "Ctrl+Shift+C" },
+          "shortcut-githubToken": { "label": "Open GitHub token settings", "shortcut": true, "value": "Ctrl+Shift+G" },
+          "shortcut-showHelp": { "label": "Show keyboard shortcuts", "shortcut": true, "value": "Ctrl+K" },
+          "promptConfirmLabel": { "label": "Prompt accept button", "section": "prompts", "singleLine": true, "value": "OK" },
+          "promptCancelLabel": { "label": "Prompt cancel button", "section": "prompts", "singleLine": true, "value": "Cancel" },
+          "confirmationAcceptLabel": { "label": "Confirmation accept button (Yes)", "section": "prompts", "singleLine": true, "value": "Yes" },
+          "confirmationDeclineLabel": { "label": "Confirmation decline button (No)", "section": "prompts", "singleLine": true, "value": "No" },
+          "promptPlaceholder": { "label": "Prompt answer placeholder", "section": "prompts", "singleLine": true, "allowBlank": true, "value": "Enter value..." },
+          "controlLabel-copy-dae": { "label": "Copy DAE button label", "section": "note-controls", "singleLine": true, "value": "Copy DAE" },
+          "controlLabel-copy-notes": { "label": "Copy Notes button label", "section": "note-controls", "singleLine": true, "value": "Copy Notes" },
+          "controlLabel-clear-form": { "label": "Clear Form button label", "section": "note-controls", "singleLine": true, "value": "Clear Form" },
+          "controlLabel-clear-everything": { "label": "Clear Everything button label", "section": "note-controls", "singleLine": true, "value": "Clear Everything" },
+          "controlLabel-export-data": { "label": "Export JSON button label", "singleLine": true, "value": "Export JSON" },
+          "controlLabel-import-data": { "label": "Import JSON button label", "singleLine": true, "value": "Import JSON" },
+          "controlLabel-view-data-stats": { "label": "View Stats button label", "singleLine": true, "value": "View Stats" },
+          "controlLabel-clear-last-infraction": { "label": "Clear Last Infraction accessible label", "singleLine": true, "value": "Clear Last Infraction" },
+          "controlLabel-clear-total-infractions": { "label": "Clear Total Count accessible label", "singleLine": true, "value": "Clear Total Count" },
+          "controlLabel-toggle-theme": { "label": "Theme toggle accessible label", "help": "Leave blank to announce the destination theme automatically.", "singleLine": true, "allowBlank": true, "value": "" },
+          "controlLabel-open-shortcuts": { "label": "Open Keyboard Shortcuts accessible label", "singleLine": true, "value": "Keyboard Shortcuts" },
+          "controlLabel-open-settings": { "label": "Open Settings accessible label", "singleLine": true, "value": "Open Settings" },
+          "controlLabel-submit-feedback": { "label": "Submit Feedback button label", "singleLine": true, "value": "📤 Submit Feedback" },
+          "controlLabel-close-shortcuts": { "label": "Close Keyboard Shortcuts button label", "singleLine": true, "value": "Close" },
+          "controlLabel-reset-timer": { "label": "I Spoke / Reset accessible label", "singleLine": true, "value": "I Spoke / Reset" },
+          "controlLabel-add-ems-mapping": { "label": "Add Mapping button label", "singleLine": true, "value": "+ Add Mapping" },
+          "mappingBuilderTitle": { "label": "EMS Mapping Builder title", "section": "prompts", "singleLine": true, "value": "EMS Mapping Builder" },
+          "mappingBuilderRackPlaceholder": { "label": "EMS Mapping Builder rack hint", "section": "prompts", "singleLine": true, "allowBlank": true, "value": "Rack Name (e.g. LTA)" },
+          "mappingBuilderCircuitPlaceholder": { "label": "EMS Mapping Builder circuit hint", "section": "prompts", "singleLine": true, "allowBlank": true, "value": "Circuit Name (e.g. A01)" },
+          "mappingBuilderQuickSystems": { "label": "EMS Mapping Builder rack system codes", "section": "prompts", "multiline": true, "lineList": true, "value": "HVAC\nHVACL\nAHM" },
+          "mappingBuilderQuickPrefixes": { "label": "EMS Mapping Builder rack prefixes", "section": "prompts", "multiline": true, "lineList": true, "value": "C\nR\nCKT\nCKTS" },
+          "mappingBuilderQuickTypes": { "label": "EMS Mapping Builder rack types", "section": "prompts", "multiline": true, "lineList": true, "value": "LT\nMT\nDT" },
+          "mappingBuilderEmsOptions": { "label": "EMS Mapping Builder controller choices", "section": "prompts", "multiline": true, "lineList": true, "requireOptions": true, "emsOptions": true, "value": "Novar\nOpus Architect\nOpus Magnum\nCPC\nAKA65\nDanfoss\nCarel Boss\nConnect+\nUltrasite\nEmerson\nE2\nE3" },
+          "mappingBuilderCircuitTypes": { "label": "EMS Mapping Builder circuit types", "section": "prompts", "multiline": true, "lineList": true, "requireOptions": true, "value": "Regular\nSporlan\nKE2" },
+          "mappingBuilderQuickLetters": { "label": "EMS Mapping Builder rack letters", "section": "prompts", "multiline": true, "lineList": true, "value": "A\nB\nC\nD\nE\nF\nG\nH\nI\nJ\nK\nL\nM\nN\nO\nP\nQ\nR\nS\nT\nU\nV\nW\nX\nY\nZ" },
+          "controlLabel-save-ems-mapping": { "label": "EMS Mapping Builder save button", "section": "prompts", "singleLine": true, "value": "Add" },
+          "controlLabel-close-ems-mapping": { "label": "EMS Mapping Builder close button", "section": "prompts", "singleLine": true, "value": "Done" },
+          "controlLabel-copy-rack-address": { "label": "Copy Rack Address accessible label", "singleLine": true, "value": "Copy rack address" },
+          "controlLabel-confirm-rack": { "label": "Rack Builder confirm button", "section": "prompts", "singleLine": true, "value": "Set Rack" },
+          "controlLabel-cancel-rack": { "label": "Rack Builder cancel button", "section": "prompts", "singleLine": true, "value": "Cancel" },
+          "rackBuilderTitle": { "label": "Rack Builder dialog title", "section": "prompts", "singleLine": true, "value": "Set Current Rack" },
+          "rackBuilderPlaceholder": { "label": "Rack Builder manual-entry placeholder", "section": "prompts", "singleLine": true, "allowBlank": true, "value": "e.g. Rack 1, HVACL, LTA..." },
+          "rackBuilderSystems": { "label": "Rack Builder systems", "section": "prompts", "multiline": true, "lineList": true, "value": "HVAC\nHVACL\nAHM" },
+          "rackBuilderPrefixes": { "label": "Rack Builder prefixes", "section": "prompts", "multiline": true, "lineList": true, "value": "C\nR\nCKT\nCKTS" },
+          "rackBuilderTypes": { "label": "Rack Builder types", "section": "prompts", "multiline": true, "lineList": true, "value": "LT\nMT\nDT" },
+          "rackBuilderLetters": { "label": "Rack Builder letters", "section": "prompts", "multiline": true, "lineList": true, "value": "A\nB\nC\nD\nE\nF\nG\nH\nI\nJ\nK\nL\nM\nN\nO\nP\nQ\nR\nS\nT\nU\nV\nW\nX\nY\nZ" },
+          "defrostStartNote": { "label": "Defrost note", "section": "defrost-notes", "multiline": true, "placeholders": { "CIRCUIT": "Circuit name" }, "requiredPlaceholders": ["CIRCUIT"], "value": "Forced defrost on {CIRCUIT}." },
+          "defrostStopNote": { "label": "Stop Defrost note with a circuit", "section": "defrost-notes", "multiline": true, "placeholders": { "CIRCUIT": "Circuit name" }, "requiredPlaceholders": ["CIRCUIT"], "value": "Terminated Defrost on {CIRCUIT}." },
+          "defrostStopWithoutCircuitNote": { "label": "Stop Defrost note without a circuit", "section": "defrost-notes", "multiline": true, "value": "Terminated Defrost." },
+          "rtuSetpointNote": {
+            "label": "RTU Setpoint note", "section": "rtu-notes", "multiline": true,
+            "placeholders": { "OLD_COOLING_SETPOINT": "Previous cooling setpoint", "OLD_HEATING_SETPOINT": "Previous heating setpoint", "NEW_COOLING_SETPOINT": "New cooling setpoint", "NEW_HEATING_SETPOINT": "New heating setpoint", "RTU_NUMBER": "RTU number" },
+            "requiredPlaceholders": ["OLD_COOLING_SETPOINT", "OLD_HEATING_SETPOINT", "NEW_COOLING_SETPOINT", "NEW_HEATING_SETPOINT", "RTU_NUMBER"],
+            "value": "Changed setpoint to {NEW_COOLING_SETPOINT}°/{NEW_HEATING_SETPOINT}° for RTU {RTU_NUMBER} from {OLD_COOLING_SETPOINT}°/{OLD_HEATING_SETPOINT}°."
+          },
+          "escalationWithOrder": {
+            "label": "Escalation note with a work order", "section": "escalation-notes", "multiline": true,
+            "placeholders": { "DAE_SUMMARY": "DAE summary", "WORK_ORDER": "Work order number" },
+            "requiredPlaceholders": ["DAE_SUMMARY", "WORK_ORDER"],
+            "value": "{DAE_SUMMARY}. Created WO: {WORK_ORDER}."
+          },
+          "escalationWithoutOrder": {
+            "label": "Escalation note without a work order", "section": "escalation-notes", "multiline": true,
+            "placeholders": { "DAE_SUMMARY": "DAE summary" }, "requiredPlaceholders": ["DAE_SUMMARY"],
+            "value": "{DAE_SUMMARY}."
+          },
+          "breakerInitialNote": {
+            "label": "Initial Breakers note", "section": "breaker-notes", "multiline": true,
+            "value": "Checked breakers."
+          },
+          "breakerDetailNote": {
+            "label": "Note for each breaker status entry", "section": "breaker-notes", "multiline": true,
+            "placeholders": { "PANEL": "Panel name", "BREAKERS": "Breaker numbers", "STATUS": "Breaker status" },
+            "requiredPlaceholders": ["PANEL", "BREAKERS", "STATUS"],
+            "value": "For breaker panel {PANEL}, breakers {BREAKERS}, are showing as {STATUS}."
+          },
+          "breakerDetailsTitle": { "label": "Breaker Details title", "section": "breaker-notes", "singleLine": true, "value": "Breaker Details" },
+          "breakerDetailsQuestion": { "label": "Add details question", "section": "breaker-notes", "singleLine": true, "value": "Add detailed breaker panel information?" },
+          "breakerMoreTitle": { "label": "Add Another Panel title", "section": "breaker-notes", "singleLine": true, "value": "Add Another Panel" },
+          "breakerMoreQuestion": { "label": "Add another panel question", "section": "breaker-notes", "singleLine": true, "value": "Add another breaker panel?" },
+          "breakerPanelPlaceholder": { "label": "Custom panel placeholder", "section": "breaker-notes", "singleLine": true, "value": "Or enter Custom Panel Name..." },
+          "breakerNumbersPlaceholder": { "label": "Custom breakers placeholder", "section": "breaker-notes", "singleLine": true, "value": "Custom Breaker(s) (Optional)" },
+          "breakerPanelPrefixes": { "label": "Breaker panel prefixes", "section": "breaker-notes", "multiline": true, "lineList": true, "value": "H\nL\nIOM" },
+          "breakerPanelNumbers": { "label": "Breaker panel numbers", "section": "breaker-notes", "multiline": true, "lineList": true, "value": "1\n2\n3\n4\n5" },
+          "breakerPanelSuffixes": { "label": "Breaker panel suffixes", "section": "breaker-notes", "multiline": true, "lineList": true, "value": "P\nP1\nP2\nP3\nP4\nP5" },
+          "breakerNumberOptions": { "label": "Quick-select breaker numbers", "section": "breaker-notes", "multiline": true, "lineList": true, "numericOptions": true, "value": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42" },
+          "breakerStatusOptions": { "label": "Breaker statuses", "section": "breaker-notes", "multiline": true, "lineList": true, "requireOptions": true, "value": "Not Present\nFaulted On\nFaulted Off" },
+          "controlLabel-breaker-add-entry": { "label": "Add breaker status button", "section": "breaker-notes", "singleLine": true, "value": "Add to Panel" },
+          "controlLabel-breaker-remove-entry": { "label": "Remove breaker status button name", "section": "breaker-notes", "singleLine": true, "value": "Remove breaker status entry" },
+          "controlLabel-breaker-save-panel": { "label": "Save breaker panel button", "section": "breaker-notes", "singleLine": true, "value": "Save Panel Detailed Info" },
+          "controlLabel-breaker-cancel-panel": { "label": "Cancel breaker panel button", "section": "breaker-notes", "singleLine": true, "value": "Cancel" },
+          "groupLabel-system-login": { "label": "System Login heading", "section": "quick-notes-groups", "singleLine": true, "value": "System Login" },
+          "groupLabel-diagnostics": { "label": "Diagnostics heading", "section": "quick-notes-groups", "singleLine": true, "value": "Diagnostics" },
+          "groupLabel-actions": { "label": "Actions heading", "section": "quick-notes-groups", "singleLine": true, "value": "Actions" },
+          "groupLabel-downloads": { "label": "Downloads heading", "section": "quick-notes-groups", "singleLine": true, "value": "Downloads" },
+          "groupLabel-escalations": { "label": "Escalations heading", "section": "quick-notes-groups", "singleLine": true, "value": "Escalations" },
+          "groupLabel-call-status": { "label": "Call Status heading", "section": "quick-notes-groups", "singleLine": true, "value": "Call Status" },
+          "groupLabel-special-cases": { "label": "Special Cases heading", "section": "quick-notes-groups", "singleLine": true, "value": "Special Cases" },
+          "groupLabel-recommendations": { "label": "Recommendations heading", "section": "quick-notes-groups", "singleLine": true, "value": "Recommendations" },
+          "groupLabel-communication": { "label": "Communication heading", "section": "quick-notes-groups", "singleLine": true, "value": "Communication" },
+          "groupTabLabel-diagnostics-hvac": { "label": "Diagnostics HVAC tab", "section": "quick-notes-groups", "singleLine": true, "value": "HVAC" },
+          "groupTabLabel-diagnostics-lighting": { "label": "Diagnostics Lighting tab", "section": "quick-notes-groups", "singleLine": true, "value": "Lighting" },
+          "groupTabLabel-diagnostics-refrigeration": { "label": "Diagnostics Refrigeration tab", "section": "quick-notes-groups", "singleLine": true, "value": "Refrigeration" },
+          "groupTabLabel-actions-hvac": { "label": "Actions HVAC tab", "section": "quick-notes-groups", "singleLine": true, "value": "HVAC" },
+          "groupTabLabel-actions-lighting": { "label": "Actions Lighting tab", "section": "quick-notes-groups", "singleLine": true, "value": "Lighting" },
+          "groupTabLabel-actions-refrigeration": { "label": "Actions Refrigeration tab", "section": "quick-notes-groups", "singleLine": true, "value": "Refrigeration" },
+          "controlLabel-ems-mapper-add-store": { "label": "Add New Store", "section": "ems-mapper-controls", "singleLine": true, "value": "+ Add New Store" },
+          "controlLabel-ems-mapper-export": { "label": "Export Mapping Data", "section": "ems-mapper-controls", "singleLine": true, "value": "📥 Export Data" },
+          "controlLabel-ems-mapper-clear": { "label": "Clear Mapping Data", "section": "ems-mapper-controls", "singleLine": true, "value": "🗑️ Clear Data" },
+          "controlLabel-war-room-save-template": { "label": "Save Template", "section": "war-room-controls", "singleLine": true, "value": "💾 Save Template" },
+          "controlLabel-war-room-load-preset": { "label": "Load Preset", "section": "war-room-controls", "singleLine": true, "value": "📋 Load Preset" },
+          "controlLabel-war-room-reset-template": { "label": "Reset Template", "section": "war-room-controls", "singleLine": true, "value": "🔄 Reset" },
+          "controlLabel-war-room-close-template": { "label": "Close Template", "section": "war-room-controls", "singleLine": true, "value": "❌ Close" },
+          "controlLabel-war-room-start-check": { "label": "Start War Room Check", "section": "war-room-controls", "singleLine": true, "value": "🚀 Start War Room Check" },
+          "controlLabel-war-room-configure-template": { "label": "Configure Template", "section": "war-room-controls", "singleLine": true, "value": "⚙️ Configure Template" },
+          "controlLabel-war-room-verify-report": { "label": "Verify Report", "section": "war-room-controls", "singleLine": true, "value": "🔍 Verify Report" },
+          "controlLabel-war-room-generate-report": { "label": "Generate Report", "section": "war-room-controls", "singleLine": true, "value": "📋 Generate Report" },
+          "controlLabel-war-room-add-rack": { "label": "Add Custom Rack", "section": "war-room-controls", "singleLine": true, "value": "➕ Add Custom Rack" },
+          "controlLabel-war-room-add-order": { "label": "Add Work Order", "section": "war-room-controls", "singleLine": true, "value": "📝 Add Work Order" },
+          "controlLabel-war-room-previous-store": { "label": "Previous Store", "section": "war-room-controls", "singleLine": true, "value": "⬅️ Previous Store" },
+          "controlLabel-war-room-save-store": { "label": "Save & Continue", "section": "war-room-controls", "singleLine": true, "value": "✅ Save & Continue" },
+          "controlLabel-war-room-skip-store": { "label": "Skip Store", "section": "war-room-controls", "singleLine": true, "value": "⏭️ Skip Store" },
+          "controlLabel-war-room-copy-report": { "label": "Copy Report", "section": "war-room-controls", "singleLine": true, "value": "📋 Copy Report" },
+          "controlLabel-war-room-edit-report": { "label": "Edit Report", "section": "war-room-controls", "singleLine": true, "value": "✏️ Edit Report" },
+          "controlLabel-war-room-save-report": { "label": "Save Report Edits", "section": "war-room-controls", "singleLine": true, "value": "💾 Save Changes" },
+          "controlLabel-war-room-new-check": { "label": "Start New Check", "section": "war-room-controls", "singleLine": true, "value": "🔄 Start New Check" },
+          "controlLabel-war-room-remove-rack": { "label": "Remove Custom Rack", "section": "war-room-controls", "singleLine": true, "value": "Remove rack" },
+          "controlLabel-war-room-copy-order": { "label": "Copy Work Order Number", "section": "war-room-controls", "singleLine": true, "value": "Copy number" },
+          "controlLabel-war-room-edit-order": { "label": "Edit Work Order", "section": "war-room-controls", "singleLine": true, "value": "Edit" },
+          "controlLabel-war-room-remove-order": { "label": "Remove Work Order", "section": "war-room-controls", "singleLine": true, "value": "Remove" },
+          "controlStyle-copy-dae": { "label": "Copy DAE button style", "section": "note-controls", "choices": { "primary": "Standard", "success": "Positive", "danger": "Warning" }, "value": "primary" },
+          "controlStyle-copy-notes": { "label": "Copy Notes button style", "section": "note-controls", "choices": { "primary": "Standard", "success": "Positive", "danger": "Warning" }, "value": "success" },
+          "controlStyle-clear-form": { "label": "Clear Form button style", "section": "note-controls", "choices": { "primary": "Standard", "success": "Positive", "danger": "Warning" }, "value": "primary" },
+          "noteControlOrder": {
+            "label": "Call notes button order",
+            "help": "Reorder the three buttons below the call notes. Copy DAE stays beside its own field.",
+            "section": "note-controls",
+            "orderedItems": { "copy-notes": "Copy Notes", "clear-form": "Clear Form", "clear-everything": "Clear Everything" },
+            "value": ["copy-notes", "clear-form", "clear-everything"]
+          },
+          "serviceChannelLookup": {
+            "label": "ServiceChannel work order lookup",
+            "help": "Off stops the automatic proxy lookup when leaving the work order field. Manual links and work order entry still work.",
+            "section": "features",
+            "choices": { "enabled": "On", "disabled": "Off" },
+            "value": "enabled"
+          },
+          "saOneLookup": {
+            "label": "SAOne store lookup",
+            "help": "Off stops the automatic proxy lookup when leaving the store number field.",
+            "section": "features",
+            "choices": { "enabled": "On", "disabled": "Off" },
+            "value": "enabled"
+          },
+          "crystalLookup": {
+            "label": "Crystal store lookup",
+            "help": "Off stops the automatic store and sensor proxy lookups in the notes form. It does not change manual EMS Mapper tools.",
+            "section": "features",
+            "choices": { "enabled": "On", "disabled": "Off" },
+            "value": "enabled"
+          },
+          "serviceChannelLookupError": {
+            "label": "ServiceChannel lookup failure message", "section": "features", "multiline": true,
+            "placeholders": { "ERROR": "Error details" }, "value": "ServiceChannel Error: {ERROR}"
+          },
+          "saOneLookupError": {
+            "label": "SAOne lookup failure message", "section": "features", "multiline": true,
+            "placeholders": { "ERROR": "Error details" }, "value": "SAOne Error: {ERROR}"
+          },
+          "crystalLookupError": {
+            "label": "Crystal lookup failure message", "section": "features", "multiline": true,
+            "placeholders": { "ERROR": "Error details" }, "value": "Crystal Error: {ERROR}"
+          },
           "defaultTheme": {
             "label": "Default theme",
             "help": "Used when a user has not already chosen a theme.",
             "choices": { "light": "Light", "dark": "Dark" },
             "value": "light"
+          },
+          "defaultDatabaseStorage": {
+            "label": "Default database storage",
+            "help": "Used only when a user has not chosen a database setting. On requires browser support; Off leaves local note history available.",
+            "section": "features",
+            "choices": { "disabled": "Off", "enabled": "On" },
+            "value": "disabled"
           },
           "deadAirSeconds": {
             "label": "Dead air infraction threshold (seconds)",
@@ -5716,6 +5770,18 @@
             "max": 3599,
             "value": 5
           },
+          "visualDeadAirWarnings": {
+            "label": "Default dead-air warning overlay",
+            "help": "Off hides the screen overlay, not the timer or tab alerts. A saved preference takes precedence.",
+            "choices": { "enabled": "On", "disabled": "Off" },
+            "value": "enabled"
+          },
+          "youSpokeNotifications": {
+            "label": "Default \"You Spoke\" notifications",
+            "help": "Off hides the timer-reset notification without changing voice detection. A saved preference takes precedence.",
+            "choices": { "enabled": "On", "disabled": "Off" },
+            "value": "enabled"
+          },
           "autosaveSeconds": {
             "label": "Auto-save delay after inactivity (seconds)",
             "min": 1,
@@ -5727,6 +5793,13 @@
             "help": "Off stops saving after inactivity. Copy Notes still saves to history when used.",
             "choices": { "enabled": "On", "disabled": "Off" },
             "value": "enabled"
+          },
+          "noteHistoryDays": {
+            "label": "Note history retention (days)",
+            "help": "Expired notes are hidden from history and removed from the local history list the next time a note is saved. This does not remove exported backups.",
+            "min": 1,
+            "max": 365,
+            "value": 7
           },
           "micSensitivity": {
             "label": "Default microphone sensitivity",
@@ -5740,6 +5813,12 @@
             "help": "Off skips microphone access. The manual timer reset stays available.",
             "choices": { "enabled": "On", "disabled": "Off" },
             "value": "enabled"
+          },
+          "micLevelDisplay": {
+            "label": "Default microphone meter and sensitivity controls",
+            "help": "Only applies when microphone voice detection is on. A saved preference takes precedence.",
+            "choices": { "enabled": "Show", "disabled": "Hide" },
+            "value": "disabled"
           },
           "warRoomAvailability": {
             "label": "War Room availability",
@@ -5806,6 +5885,18 @@
             "choices": { " | ": "Vertical bar ( | )", "\n": "New line", ", ": "Comma and space" },
             "value": " | "
           },
+          "clipboardTemplate": {
+            "label": "Custom copy layout",
+            "section": "clipboard",
+            "multiline": true,
+            "allowBlank": true,
+            "placeholders": {
+              "TECHNICIAN": "technician", "STORE": "store number", "WORK_ORDER": "work order",
+              "EMS": "EMS", "CONTACT_TYPE": "contact type", "NOTES": "call notes"
+            },
+            "help": "Insert fields and type any text around them. Leave blank to use the field order and separator.",
+            "value": ""
+          },
           "clipboardFields": {
             "label": "Fields to copy",
             "help": "Choose at least one field. Use Move up and Move down to set the copy order.",
@@ -5826,6 +5917,18 @@
             "choices": { "enabled": "On", "disabled": "Off" },
             "value": "enabled"
           },
+          "clipboardRequiredFields": {
+            "label": "Required before copying notes",
+            "help": "Copy Notes will ask for these fields before copying or saving the note. This does not change automatic saving.",
+            "section": "clipboard",
+            "orderedItems": {
+              "techName": "Technician name",
+              "storeNumber": "Store number",
+              "workOrder": "Work order",
+              "notes": "Call notes"
+            },
+            "value": []
+          },
           "clipboardPeriod": {
             "label": "End copied notes with punctuation",
             "help": "Adds a period only if the note does not already end in a period, question mark, or exclamation mark.",
@@ -5838,7 +5941,9 @@
           "powerCycle": {
             "label": "Power Cycle",
             "noteText": "Adv tech to power cycle controller{rack}.",
-            "opusText": "Adv tech to power cycle controller, 15 min down, 15 min up{rack}."
+            "opusText": "Adv tech to power cycle controller, 15 min down, 15 min up{rack}.",
+            "opusArchitectText": "",
+            "opusMagnumText": ""
           },
           "ENTER_EQUIPMENT": {
             "label": "Force On: equipment prompt",
@@ -5942,6 +6047,12 @@
             "message": "What is the RTU number?",
             "defaultValue": ""
           },
+          "ESCALATION_WORK_ORDER": {
+            "label": "Escalation: work order",
+            "title": "Work Order",
+            "message": "Enter Work Order number:",
+            "defaultValue": ""
+          },
           "TEST_COMPONENT": {
             "label": "Tested: component",
             "title": "Test Component",
@@ -5986,10 +6097,14 @@
           }
         },
         "rtuSetpointWorkflow": {
-          "prompts": ["OLD_COOLING_SETPOINT", "OLD_HEATING_SETPOINT", "NEW_COOLING_SETPOINT", "NEW_HEATING_SETPOINT", "RTU_NUMBER"],
-          "note": "Changed setpoint to {3}°/{4}° for RTU {5} from {1}°/{2}°."
+          "prompts": ["OLD_COOLING_SETPOINT", "OLD_HEATING_SETPOINT", "NEW_COOLING_SETPOINT", "NEW_HEATING_SETPOINT", "RTU_NUMBER"]
         },
+        "defrostWorkflow": true,
         "warRoomReportGroupsByEms": true,
+        "warRoomDatedSchedule": true,
+        "customQuickNotesLabels": {},
+        "customQuickNotesPlacements": {},
+        "breakerWorkflow": { "panelLimit": 5 },
         "warRoomReportSummaryLines": [
           "--- WAR ROOM SUMMARY ---",
           "Session ID: {SESSION}",
@@ -6006,7 +6121,55 @@
         "displayRules": {
           "supportsButtonTargets": true,
           "supportsButtonEnablement": true,
+          "supportsRackAndLoginButtons": true,
+          "supportsMissingContext": true,
           "targets": {
+            "copy-dae": { "label": "Copy DAE (notes form)", "selector": "button[data-control-id='copy-dae']", "button": true },
+            "copy-notes": { "label": "Copy Notes (notes form)", "selector": "button[data-control-id='copy-notes']", "button": true },
+            "clear-form": { "label": "Clear Form (notes form)", "selector": "button[data-control-id='clear-form']", "button": true },
+            "clear-everything": { "label": "Clear Everything (notes form)", "selector": "button[data-control-id='clear-everything']", "button": true },
+            "export-data": { "label": "Export JSON (database settings)", "selector": "button[data-control-id='export-data']", "button": true },
+            "import-data": { "label": "Import JSON (database settings)", "selector": "button[data-control-id='import-data']", "button": true },
+            "view-data-stats": { "label": "View Stats (database settings)", "selector": "button[data-control-id='view-data-stats']", "button": true },
+            "clear-last-infraction": { "label": "Clear Last Infraction", "selector": "button[data-control-id='clear-last-infraction']", "button": true },
+            "clear-total-infractions": { "label": "Clear Total Count", "selector": "button[data-control-id='clear-total-infractions']", "button": true },
+            "toggle-theme": { "label": "Toggle Theme", "selector": "button[data-control-id='toggle-theme']", "button": true },
+            "open-shortcuts": { "label": "Open Keyboard Shortcuts", "selector": "button[data-control-id='open-shortcuts']", "button": true },
+            "open-settings": { "label": "Open Settings", "selector": "button[data-control-id='open-settings']", "button": true },
+            "submit-feedback": { "label": "Submit Feedback", "selector": "button[data-control-id='submit-feedback']", "button": true },
+            "close-shortcuts": { "label": "Close Keyboard Shortcuts", "selector": "button[data-control-id='close-shortcuts']", "button": true },
+            "reset-timer": { "label": "I Spoke / Reset", "selector": "button[data-control-id='reset-timer']", "button": true },
+            "add-ems-mapping": { "label": "Add Mapping (EMS Insights)", "selector": "button[data-control-id='add-ems-mapping']", "button": true },
+            "save-ems-mapping": { "label": "Save Mapping (EMS Mapping Builder)", "selector": "button[data-control-id='save-ems-mapping']", "button": true, "generated": true },
+            "copy-rack-address": { "label": "Copy Rack Address", "selector": "button[data-control-id='copy-rack-address']", "button": true },
+            "confirm-rack": { "label": "Confirm Rack (Rack Builder)", "selector": "button[data-control-id='confirm-rack']", "button": true, "generated": true },
+            "breaker-add-entry": { "label": "Add Status (Breakers Builder)", "selector": "button[data-control-id='breaker-add-entry']", "button": true, "generated": true },
+            "breaker-remove-entry": { "label": "Remove Status (Breakers Builder)", "selector": "button[data-control-id='breaker-remove-entry']", "button": true, "generated": true },
+            "breaker-save-panel": { "label": "Save Panel (Breakers Builder)", "selector": "button[data-control-id='breaker-save-panel']", "button": true, "generated": true },
+            "ems-mapper-add-store": { "label": "Add New Store (EMS Mapper)", "selector": "button[data-control-id='ems-mapper-add-store']", "button": true },
+            "ems-mapper-export": { "label": "Export Data (EMS Mapper)", "selector": "button[data-control-id='ems-mapper-export']", "button": true },
+            "ems-mapper-clear": { "label": "Clear Data (EMS Mapper)", "selector": "button[data-control-id='ems-mapper-clear']", "button": true },
+            "war-room-save-template": { "label": "Save Template (War Room)", "selector": "button[data-control-id='war-room-save-template']", "button": true },
+            "war-room-load-preset": { "label": "Load Preset (War Room)", "selector": "button[data-control-id='war-room-load-preset']", "button": true },
+            "war-room-reset-template": { "label": "Reset Template (War Room)", "selector": "button[data-control-id='war-room-reset-template']", "button": true },
+            "war-room-close-template": { "label": "Close Template (War Room)", "selector": "button[data-control-id='war-room-close-template']", "button": true },
+            "war-room-start-check": { "label": "Start Check (War Room)", "selector": "button[data-control-id='war-room-start-check']", "button": true },
+            "war-room-configure-template": { "label": "Configure Template (War Room)", "selector": "button[data-control-id='war-room-configure-template']", "button": true },
+            "war-room-verify-report": { "label": "Verify Report (War Room)", "selector": "button[data-control-id='war-room-verify-report']", "button": true },
+            "war-room-generate-report": { "label": "Generate Report (War Room)", "selector": "button[data-control-id='war-room-generate-report']", "button": true },
+            "war-room-add-rack": { "label": "Add Custom Rack (War Room)", "selector": "button[data-control-id='war-room-add-rack']", "button": true },
+            "war-room-add-order": { "label": "Add Work Order (War Room)", "selector": "button[data-control-id='war-room-add-order']", "button": true },
+            "war-room-previous-store": { "label": "Previous Store (War Room)", "selector": "button[data-control-id='war-room-previous-store']", "button": true },
+            "war-room-save-store": { "label": "Save & Continue (War Room)", "selector": "button[data-control-id='war-room-save-store']", "button": true },
+            "war-room-skip-store": { "label": "Skip Store (War Room)", "selector": "button[data-control-id='war-room-skip-store']", "button": true },
+            "war-room-copy-report": { "label": "Copy Report (War Room)", "selector": "button[data-control-id='war-room-copy-report']", "button": true },
+            "war-room-edit-report": { "label": "Edit or Save Report (War Room)", "selector": "button[data-control-id='war-room-edit-report']", "button": true },
+            "war-room-new-check": { "label": "Start New Check (War Room)", "selector": "button[data-control-id='war-room-new-check']", "button": true },
+            "war-room-remove-rack": { "label": "Remove Custom Rack (War Room rows)", "selector": "button[data-control-id='war-room-remove-rack']", "button": true, "generated": true },
+            "war-room-copy-order": { "label": "Copy Work Order Number (War Room rows)", "selector": "button[data-control-id='war-room-copy-order']", "button": true, "generated": true },
+            "war-room-edit-order": { "label": "Edit Work Order (War Room rows)", "selector": "button[data-control-id='war-room-edit-order']", "button": true, "generated": true },
+            "war-room-remove-order": { "label": "Remove Work Order (War Room rows)", "selector": "button[data-control-id='war-room-remove-order']", "button": true, "generated": true },
+            "clear-rack": { "label": "Clear current rack button", "selector": "#clear-current-rack" },
             "novar-clocks": { "label": "Novar clock buttons", "selector": ".system-novar" },
             "sporlan-restart": { "label": "Sporlan controller restart button", "selector": ".system-opus-cpc" },
             "diagnostics": { "label": "Diagnostics section", "selector": "[data-group='diagnostics']" },
@@ -6029,6 +6192,80 @@
     <script>
       const frostbyteCatalog = JSON.parse(document.getElementById("frostbyte-settings").textContent);
       const frostbyteSettings = frostbyteCatalog.settings;
+      for (const group of document.querySelectorAll("#quick-notes > .accordion-group[data-group]")) {
+        const customLabels = frostbyteCatalog.customQuickNotesLabels;
+        const placements = frostbyteCatalog.customQuickNotesPlacements;
+        const label = frostbyteSettings[`groupLabel-${group.dataset.group}`]?.value ??
+          customLabels?.[JSON.stringify([group.dataset.group, ""])] ?? group.dataset.customLabel ??
+          placements?.[JSON.stringify([group.dataset.group, ""])];
+        if (label !== undefined) group.querySelector(".accordion-header > span").textContent = label;
+        for (const tab of group.querySelectorAll(".sub-category-btn[data-subcategory]")) {
+          const tabLabel = frostbyteSettings[`groupTabLabel-${group.dataset.group}-${tab.dataset.subcategory}`]?.value ??
+            customLabels?.[JSON.stringify([group.dataset.group, tab.dataset.subcategory])] ?? tab.dataset.customLabel ??
+            placements?.[JSON.stringify([group.dataset.group, tab.dataset.subcategory])];
+          if (tabLabel !== undefined) tab.textContent = tabLabel;
+        }
+      }
+      for (const label of document.querySelectorAll("label[for]")) {
+        if (Object.hasOwn(frostbyteCatalog.formLabels ?? {}, label.htmlFor)) {
+          label.textContent = frostbyteCatalog.formLabels[label.htmlFor];
+        }
+      }
+      const contactMethodSelect = document.getElementById("contact-method");
+      const configuredContactOptions = frostbyteCatalog.contactOptions;
+      if (configuredContactOptions) {
+        contactMethodSelect.replaceChildren(...configuredContactOptions.map(({ id, label }) => new Option(label, id)));
+      }
+      const defaultContactMethod = configuredContactOptions?.[0].id ?? contactMethodSelect.value;
+
+      function selectContactMethod(id, previousLabel) {
+        contactMethodSelect.querySelector("[data-restored-contact]")?.remove();
+        if (id && !Array.from(contactMethodSelect.options).some(option => option.value === id)) {
+          const option = new Option(previousLabel || id, id);
+          option.dataset.restoredContact = "";
+          contactMethodSelect.add(option);
+        }
+        contactMethodSelect.value = id || defaultContactMethod;
+      }
+      const staticControls = new Map();
+      document.querySelectorAll("button[data-control-id]").forEach((button) => {
+        staticControls.set(button.dataset.controlId, button);
+        const label = frostbyteSettings[`controlLabel-${button.dataset.controlId}`]?.value;
+        if (label) {
+          if (button.hasAttribute("data-icon-only")) {
+            button.setAttribute("aria-label", label);
+            if (button.hasAttribute("title")) button.title = label;
+          } else {
+            button.textContent = label;
+          }
+        }
+        const style = frostbyteSettings[`controlStyle-${button.dataset.controlId}`]?.value;
+        if (style) {
+          button.classList.remove("primary-button", "success-button", "danger-button");
+          button.classList.add(`${style}-button`);
+        }
+      });
+      const noteControlsEnd = document.getElementById("tag-recommendations");
+      for (const id of frostbyteSettings.noteControlOrder?.value ?? []) {
+        const button = staticControls.get(id);
+        if (button && button.parentElement === noteControlsEnd?.parentElement) {
+          const help = document.getElementById(button.getAttribute("aria-describedby"));
+          noteControlsEnd.before(...(help ? [button, help] : [button]));
+        }
+      }
+      const frostbyteTabs = new Map([...document.querySelectorAll(".tab-btn[data-tab-id]")]
+        .map(button => [button.dataset.tabId, button]));
+      frostbyteTabs.forEach((button) => {
+        if (frostbyteSettings.visibleTabs && button.dataset.tabId !== "war-room") {
+          button.hidden = !frostbyteSettings.visibleTabs.value.includes(button.dataset.tabId);
+        }
+        const label = frostbyteSettings[`tabLabel-${button.dataset.tabId}`]?.value;
+        if (label !== undefined) button.textContent = label;
+      });
+      for (const id of frostbyteSettings.tabOrder?.value ?? []) {
+        const button = frostbyteTabs.get(id);
+        if (button) button.parentNode.append(button);
+      }
       const microphoneDetectionEnabled = frostbyteSettings.microphoneDetection?.value !== "disabled";
       const warRoomAvailable = frostbyteSettings.warRoomAvailability?.value !== "disabled";
       document.documentElement.classList.toggle("war-room-disabled", !warRoomAvailable);
@@ -6075,13 +6312,11 @@
         // War Room Schedule
         warRoomSchedule: {
           enabled: false,
-          shift: null, // '7am-1pm', '3pm-9pm', '7am-5pm'
+          shift: null,
           role: "primary", // 'primary' or 'backup'
           days: [], // ['Monday', 'Tuesday', etc.]
           nextCheck: null,
-          checkInterval: 2 * 60 * 60 * 1000, // 2 hours in milliseconds
           reminderTimeouts: [],
-          notificationShown: false,
           currentCheckDue: null,
           displayUpdateInterval: null,
         },
@@ -6098,8 +6333,8 @@
         connectedSystems: new Set(),
 
         // Visual dead air warnings
-        visualDeadAirWarnings: true,
-        youSpokeNotifications: true,
+        visualDeadAirWarnings: frostbyteSettings.visualDeadAirWarnings.value === "enabled",
+        youSpokeNotifications: frostbyteSettings.youSpokeNotifications.value === "enabled",
 
         // Microphone sensitivity and level tracking
         micSensitivity: frostbyteSettings.micSensitivity.value,
@@ -6485,7 +6720,7 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
             }
 
             // Check if database is enabled in settings
-            const enabled = localStorage.getItem("databaseEnabled") === "true";
+            const enabled = isDatabaseStorageEnabled();
             if (!enabled) {
               console.log("Database storage disabled in settings");
               return false;
@@ -6896,7 +7131,10 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
       };
 
       // Tag analysis system
-      const TAG_KEYWORDS = APP_CONFIG.TAG_KEYWORDS;
+      const TAG_KEYWORDS = frostbyteCatalog.tags
+        ? Object.fromEntries(frostbyteCatalog.tags.map(({ id, keywords }) => [id, keywords]))
+        : APP_CONFIG.TAG_KEYWORDS;
+      const tagLabels = new Map(frostbyteCatalog.tags?.map(({ id, label }) => [id, label]));
 
       function analyzeNotesForTags() {
         const notesContent = document
@@ -6966,7 +7204,8 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
           element.classList.add("tag-item", `${confidence}-confidence`);
           element.classList.toggle("selected", AppState.selectedTags.has(tag));
           element.title = "Click to select/deselect this tag";
-          element.textContent = tag;
+          element.dataset.tagId = tag;
+          element.textContent = tagLabels.get(tag) ?? tag;
           element.addEventListener("click", () => toggleTag(tag));
           return element;
         });
@@ -6993,7 +7232,7 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
         // Update visual state
         const tagElements = document.querySelectorAll(".tag-item");
         tagElements.forEach((element) => {
-          if (element.textContent.trim() === tagName) {
+          if (element.dataset.tagId === tagName) {
             element.classList.toggle("selected");
           }
         });
@@ -7002,7 +7241,7 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
         const action = AppState.selectedTags.has(tagName)
           ? "Selected"
           : "Deselected";
-        showNotification(`${action} tag: ${tagName}`, "success", 1500);
+        showNotification(`${action} tag: ${tagLabels.get(tagName) ?? tagName}`, "success", 1500);
       }
 
       function getSelectedTags() {
@@ -7591,7 +7830,7 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
           try {
             if (typeof SQLITE_STORAGE !== "undefined") {
               const isEnabled =
-                localStorage.getItem("databaseEnabled") === "true";
+                isDatabaseStorageEnabled();
               const isSupported = SQLITE_STORAGE.checkSupport();
               if (isEnabled && isSupported) {
                 databaseToggle.classList.add("active");
@@ -7643,10 +7882,9 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
 
         // Load microphone level display preference
         const savedMicLevel = localStorage.getItem("micLevelDisplay");
-        if (savedMicLevel !== null) {
-          const showMicLevel = savedMicLevel === "true";
-          toggleMicLevelDisplayState(showMicLevel);
-        }
+        toggleMicLevelDisplayState(savedMicLevel === null
+          ? frostbyteSettings.micLevelDisplay.value === "enabled"
+          : savedMicLevel === "true");
 
         // Update UI
         const sensitivitySlider = document.getElementById("sensitivity-slider");
@@ -7802,62 +8040,53 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
         saveWarRoomSchedule();
       }
 
-      function getShiftTimesInUserTimezone(shift) {
-        // CST shift times
-        const shiftTimes = {
-          "7am-1pm": { start: 7, end: 13 },
-          "3pm-9pm": { start: 15, end: 21 },
-          "7am-5pm": { start: 7, end: 17 },
-          "11pm-5am": { start: 23, end: 5, overnight: true },
+      // Keep the standalone Generator's rehearsal calculation in sync.
+      function warRoomOccurrences(shift, days, role, now) {
+        const shifts = {
+          "7am-1pm": [7, 13],
+          "3pm-9pm": [15, 21],
+          "7am-5pm": [7, 17],
+          "11pm-5am": [23, 5],
         };
-
-        if (!shiftTimes[shift]) return null;
-
-        // Create Date objects for today at the shift times in CST
-        // We'll create them as CST times and let JavaScript handle the conversion
-        const now = new Date();
-
-        // Get today's date in CST
+        const hours = shifts[shift];
+        if (!Array.isArray(hours) || !days.length) return [];
+        const minute = 60000;
+        const day = 1440 * minute;
+        const weekDays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
         const formatter = new Intl.DateTimeFormat("en-US", {
-          timeZone: "America/Chicago",
-          year: "numeric",
-          month: "2-digit",
-          day: "2-digit",
+          timeZone: "America/Chicago", year: "numeric", month: "numeric", day: "numeric",
+          hour: "numeric", hourCycle: "h23",
         });
-        const parts = formatter.formatToParts(now);
-        const cstYear = parts.find((p) => p.type === "year").value;
-        const cstMonth = parts.find((p) => p.type === "month").value;
-        const cstDay = parts.find((p) => p.type === "day").value;
-
-        // Create ISO string for CST date at shift start/end times
-        // Format: YYYY-MM-DDTHH:MM:SS-06:00 (CST is UTC-6, or -05:00 during CDT)
-        const isDST =
-          new Date(now.getFullYear(), 0, 1).getTimezoneOffset() !==
-          now.getTimezoneOffset();
-        const cstOffset = isDST ? "-05:00" : "-06:00";
-
-        const startISO = `${cstYear}-${cstMonth}-${cstDay}T${shiftTimes[shift].start.toString().padStart(2, "0")}:00:00${cstOffset}`;
-        const endISO = `${cstYear}-${cstMonth}-${cstDay}T${shiftTimes[shift].end.toString().padStart(2, "0")}:00:00${cstOffset}`;
-
-        const startTime = new Date(startISO);
-        const endTime = new Date(endISO);
-
-        return {
-          start: startTime.getHours(),
-          end: endTime.getHours(),
-          startMinutes: startTime.getHours() * 60 + startTime.getMinutes(),
-          endMinutes: endTime.getHours() * 60 + endTime.getMinutes(),
-          displayStart: startTime.toLocaleTimeString("en-US", {
-            hour: "numeric",
-            minute: "2-digit",
-            hour12: true,
-          }),
-          displayEnd: endTime.toLocaleTimeString("en-US", {
-            hour: "numeric",
-            minute: "2-digit",
-            hour12: true,
-          }),
+        const parts = instant => Object.fromEntries(formatter.formatToParts(instant).map(({ type, value }) => [type, Number(value)]));
+        const centralHourAsUTC = instant => {
+          const { year, month, day, hour } = parts(instant);
+          return Date.UTC(year, month - 1, day, hour);
         };
+        const current = parts(now);
+        const centralToday = Date.UTC(current.year, current.month - 1, current.day);
+        const localBoundary = wallTime => {
+          // These shift boundaries are outside Central's missing/repeated 1-3 AM hours.
+          const guess = wallTime + 6 * 60 * minute;
+          return guess + wallTime - centralHourAsUTC(guess);
+        };
+        const [startHour, endHour] = hours;
+        const occurrences = [];
+        for (let offset = -1; offset <= 7; offset++) {
+          const startDay = centralToday + offset * day;
+          if (!days.includes(weekDays[new Date(startDay).getUTCDay()])) continue;
+          const start = localBoundary(startDay + startHour * 60 * minute);
+          const end = localBoundary(startDay + (endHour < startHour ? day : 0) + endHour * 60 * minute);
+          for (let due = start; due <= end; due += 120 * minute) {
+            const earliestStart = due - 20 * minute;
+            const latestStart = due + 20 * minute;
+            if (latestStart <= now) continue;
+            const reminders = role === "backup"
+              ? [{ at: due + 15 * minute, type: "backup-check" }]
+              : [{ at: earliestStart, type: "can-start" }, { at: due, type: "due-now" }];
+            occurrences.push({ due, earliestStart, latestStart, reminders, shiftStart: start, shiftEnd: end });
+          }
+        }
+        return occurrences;
       }
 
       function saveWarRoomSchedule() {
@@ -7880,19 +8109,20 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
         // Save to localStorage
         localStorage.setItem(
           "warRoomSchedule",
-          JSON.stringify(AppState.warRoomSchedule),
+          JSON.stringify({ enabled, shift, role, days }),
         );
 
         // Update preview
         const preview = document.getElementById("war-room-schedule-preview");
         const previewText = document.getElementById("war-room-schedule-text");
 
-        if (enabled && shift && days.length > 0) {
-          const shiftDisplay = getShiftTimesInUserTimezone(shift);
+        const first = enabled && warRoomOccurrences(shift, days, role, Date.now())[0];
+        if (first) {
+          const formatTime = instant => new Date(instant).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
           preview.style.display = "block";
           previewText.innerHTML = `
                     <em>${days.join(", ")}</em><br>
-                    <em>${shiftDisplay.displayStart} - ${shiftDisplay.displayEnd} (your timezone)</em><br>
+                    <em>${formatTime(first.shiftStart)} - ${formatTime(first.shiftEnd)} (your timezone)</em><br>
                     <em>Role: ${role.charAt(0).toUpperCase() + role.slice(1)}</em>
                 `;
           initializeWarRoomSchedule();
@@ -7912,231 +8142,33 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
         console.log("War Room schedule saved:", AppState.warRoomSchedule);
       }
 
-      function initializeWarRoomSchedule(skipTimerClear = false) {
+      function initializeWarRoomSchedule() {
         if (!warRoomAvailable) return;
-        // Clear any existing timers (unless we're reinitializing after a check completion)
-        if (!skipTimerClear) {
-          stopWarRoomSchedule();
+        stopWarRoomSchedule();
+        const schedule = AppState.warRoomSchedule;
+        if (!schedule.enabled) return;
+        const now = Date.now();
+        const next = warRoomOccurrences(schedule.shift, schedule.days, schedule.role, now)
+          .find(({ due }) => due > (schedule.lastCompletedCheck || 0));
+        if (!next) return;
+        schedule.nextCheck = new Date(next.due);
+        const latestReminder = instant => next.reminders.filter(({ at }) => at <= instant).pop();
+        const notify = () => {
+          const instant = Date.now();
+          if (instant >= next.latestStart || schedule.currentCheckDue === next.due) return;
+          const reminder = latestReminder(instant);
+          if (reminder) showWarRoomNotification(reminder.type);
+        };
+        notify();
+        for (const { at } of next.reminders) {
+          if (at > now) schedule.reminderTimeouts.push(setTimeout(notify, at - now));
         }
-
-        if (
-          !AppState.warRoomSchedule.enabled ||
-          !AppState.warRoomSchedule.shift ||
-          AppState.warRoomSchedule.days.length === 0
-        ) {
-          return;
-        }
-
-        // Check if today is a War Room day
-        const now = new Date();
-        const dayName = now.toLocaleDateString("en-US", { weekday: "long" });
-
-        if (!AppState.warRoomSchedule.days.includes(dayName)) {
-          console.log(`📅 Today (${dayName}) is not a War Room day`);
-          scheduleNextWarRoomDay();
-          return;
-        }
-
-        console.log("📋 War Room schedule active - calculating check times");
-        scheduleAllWarRoomChecks();
+        schedule.reminderTimeouts.push(setTimeout(initializeWarRoomSchedule, next.latestStart - now));
+        updateWarRoomStatusDisplay();
       }
 
-      function scheduleAllWarRoomChecks() {
-        const now = new Date();
-        const shiftTimes = getShiftTimesInUserTimezone(
-          AppState.warRoomSchedule.shift,
-        );
-        if (!shiftTimes) return;
-
-        const currentMinutes = now.getHours() * 60 + now.getMinutes();
-
-        // Calculate all check times (every 2 hours starting from shift start)
-        const checkTimes = [];
-        for (
-          let checkMinutes = shiftTimes.startMinutes;
-          checkMinutes <= shiftTimes.endMinutes;
-          checkMinutes += 120
-        ) {
-          checkTimes.push(checkMinutes);
-        }
-
-        console.log(
-          "📋 War Room check times today:",
-          checkTimes.map((m) => {
-            const h = Math.floor(m / 60);
-            const min = m % 60;
-            return `${h}:${min.toString().padStart(2, "0")}`;
-          }),
-        );
-
-        // Get the last completed check time (if any)
-        const lastCompletedCheck =
-          AppState.warRoomSchedule.lastCompletedCheck || 0;
-        console.log(
-          `📋 Current time: ${Math.floor(currentMinutes / 60)}:${(currentMinutes % 60).toString().padStart(2, "0")} (${currentMinutes} minutes)`,
-        );
-        console.log(`📋 Last completed check: ${lastCompletedCheck} minutes`);
-
-        // Schedule each upcoming check
-        let nextCheckScheduled = false;
-        for (const checkMinutes of checkTimes) {
-          const latestStartTime = checkMinutes + 20; // Can start up to 20 min after due time
-
-          // Skip checks that:
-          // 1. Have been completed already (lastCompletedCheck tracks this)
-          // 2. Are in the past beyond the latest start time
-          const isAlreadyCompleted = lastCompletedCheck === checkMinutes;
-          const isPastDue = currentMinutes >= latestStartTime;
-
-          console.log(
-            `📋 Evaluating check at ${Math.floor(checkMinutes / 60)}:${(checkMinutes % 60).toString().padStart(2, "0")} - completed: ${isAlreadyCompleted}, pastDue: ${isPastDue}`,
-          );
-
-          if (!isAlreadyCompleted && !isPastDue) {
-            scheduleWarRoomCheck(checkMinutes);
-            if (!nextCheckScheduled) {
-              // This is the next check
-              const checkTime = new Date(now);
-              checkTime.setHours(
-                Math.floor(checkMinutes / 60),
-                checkMinutes % 60,
-                0,
-                0,
-              );
-              AppState.warRoomSchedule.nextCheck = checkTime;
-              AppState.warRoomSchedule.currentCheckDue = checkTime;
-              AppState.warRoomSchedule.notificationShown = false; // Reset for new check
-              nextCheckScheduled = true;
-              console.log(
-                "✅ Next War Room check scheduled for:",
-                checkTime.toLocaleTimeString(),
-              );
-            }
-          } else if (isAlreadyCompleted) {
-            console.log(
-              `⏭️ Skipping check at ${Math.floor(checkMinutes / 60)}:${(checkMinutes % 60).toString().padStart(2, "0")} - already completed`,
-            );
-          } else if (isPastDue) {
-            console.log(
-              `⏭️ Skipping check at ${Math.floor(checkMinutes / 60)}:${(checkMinutes % 60).toString().padStart(2, "0")} - past due`,
-            );
-          }
-        }
-
-        if (!nextCheckScheduled) {
-          console.log("📋 No more War Room checks today");
-          scheduleNextWarRoomDay();
-        } else {
-          // Update display and save state
-          updateWarRoomStatusDisplay();
-          localStorage.setItem(
-            "warRoomScheduleState",
-            JSON.stringify(AppState.warRoomSchedule),
-          );
-        }
-      }
-
-      function scheduleWarRoomCheck(checkMinutes) {
-        const now = new Date();
-        const currentMinutes = now.getHours() * 60 + now.getMinutes();
-
-        // Check if this is for today or a future day
-        const nextCheck = AppState.warRoomSchedule.nextCheck;
-        if (!nextCheck) return;
-
-        const nextCheckDate = new Date(nextCheck);
-        const isToday = nextCheckDate.toDateString() === now.toDateString();
-
-        // If the check is not today, don't trigger immediate notifications
-        if (!isToday) {
-          console.log(
-            `📋 Check at ${Math.floor(checkMinutes / 60)}:${(checkMinutes % 60).toString().padStart(2, "0")} is not today - skipping immediate notifications`,
-          );
-          return;
-        }
-
-        const earliestStartTime = checkMinutes - 20; // Can start 20 min early
-        const dueTime = checkMinutes;
-        const backupNotifyTime = checkMinutes + 15; // Backup notified 15 min after
-        const latestStartTime = checkMinutes + 20; // Must start by this time
-
-        const isBackup = AppState.warRoomSchedule.role === "backup";
-
-        // Reset notification shown state for this new check period
-        if (AppState.warRoomSchedule.currentCheckDue !== checkMinutes) {
-          AppState.warRoomSchedule.currentCheckDue = checkMinutes;
-          AppState.warRoomSchedule.notificationShown = false;
-        }
-
-        // Schedule primary notification (due time or 20 min before if we're ahead)
-        if (!isBackup) {
-          if (currentMinutes < earliestStartTime) {
-            // Schedule notification for 20 min before
-            const msUntil = (earliestStartTime - currentMinutes) * 60 * 1000;
-            const timeout = setTimeout(() => {
-              showWarRoomNotification("can-start", checkMinutes);
-            }, msUntil);
-            AppState.warRoomSchedule.reminderTimeouts.push(timeout);
-            console.log(
-              `📋 Primary can-start notification in ${Math.round(msUntil / 60000)} minutes`,
-            );
-          } else if (
-            currentMinutes < dueTime &&
-            !AppState.warRoomSchedule.notificationShown
-          ) {
-            // We're in the "can start early" window
-            showWarRoomNotification("can-start", checkMinutes);
-          }
-
-          // Schedule due time notification
-          if (currentMinutes < dueTime) {
-            const msUntilDue = (dueTime - currentMinutes) * 60 * 1000;
-            const timeout = setTimeout(() => {
-              if (!AppState.warRoomSchedule.notificationShown) {
-                showWarRoomNotification("due-now", checkMinutes);
-              }
-            }, msUntilDue);
-            AppState.warRoomSchedule.reminderTimeouts.push(timeout);
-            console.log(
-              `📋 Primary due notification in ${Math.round(msUntilDue / 60000)} minutes`,
-            );
-          } else if (
-            currentMinutes >= dueTime &&
-            currentMinutes < latestStartTime &&
-            !AppState.warRoomSchedule.notificationShown
-          ) {
-            // We're past due time but within deadline window
-            showWarRoomNotification("due-now", checkMinutes);
-          }
-        }
-
-        // Schedule backup notification (15 min after due time)
-        if (isBackup && currentMinutes < backupNotifyTime) {
-          const msUntilBackup = (backupNotifyTime - currentMinutes) * 60 * 1000;
-          const timeout = setTimeout(() => {
-            if (!AppState.warRoomSchedule.notificationShown) {
-              showWarRoomNotification("backup-check", checkMinutes);
-            }
-          }, msUntilBackup);
-          AppState.warRoomSchedule.reminderTimeouts.push(timeout);
-          console.log(
-            `📋 Backup notification in ${Math.round(msUntilBackup / 60000)} minutes`,
-          );
-        } else if (
-          isBackup &&
-          currentMinutes >= backupNotifyTime &&
-          currentMinutes < latestStartTime &&
-          !AppState.warRoomSchedule.notificationShown
-        ) {
-          // Backup notification time has arrived
-          showWarRoomNotification("backup-check", checkMinutes);
-        }
-      }
-
-      function showWarRoomNotification(type, checkMinutes) {
+      function showWarRoomNotification(type) {
         if (!warRoomAvailable) return;
-        // Don't show if already dismissed for this check period
-        if (AppState.warRoomSchedule.notificationShown) return;
 
         const statusDiv = document.getElementById("warRoomStatus");
         if (!statusDiv) return;
@@ -8157,148 +8189,8 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
         }
       }
 
-      function calculateLatestStart(checkMinutes) {
-        const latestTime = new Date();
-        const latestMinutes = checkMinutes + 20;
-        latestTime.setHours(
-          Math.floor(latestMinutes / 60),
-          latestMinutes % 60,
-          0,
-          0,
-        );
-        return latestTime.toLocaleTimeString("en-US", {
-          hour: "numeric",
-          minute: "2-digit",
-          hour12: true,
-        });
-      }
-
       function dismissWarRoomNotification() {
-        // Stop any flashing on the War Room status display
-        const statusDiv = document.getElementById("warRoomStatus");
-        if (statusDiv) {
-          statusDiv.classList.remove("flash-yellow", "flash-red");
-        }
-
-        // Mark notification as shown to prevent re-appearing
-        AppState.warRoomSchedule.notificationShown = true;
-
-        // Track the current check as completed so we don't reschedule it
-        if (AppState.warRoomSchedule.currentCheckDue) {
-          const checkTime = new Date(AppState.warRoomSchedule.currentCheckDue);
-          const checkMinutes =
-            checkTime.getHours() * 60 + checkTime.getMinutes();
-          AppState.warRoomSchedule.lastCompletedCheck = checkMinutes;
-          console.log(
-            `📋 Marking check at ${checkTime.toLocaleTimeString()} (${checkMinutes} minutes) as completed`,
-          );
-          console.log(`📋 lastCompletedCheck set to: ${checkMinutes}`);
-        } else {
-          console.log(
-            "⚠️ No currentCheckDue found - cannot track completed check",
-          );
-        }
-
-        // Save state to localStorage
-        localStorage.setItem(
-          "warRoomScheduleState",
-          JSON.stringify(AppState.warRoomSchedule),
-        );
-
-        // Clear existing timers and reschedule next check
-        console.log("📋 War Room check completed - scheduling next check");
-        if (AppState.warRoomSchedule.timers) {
-          AppState.warRoomSchedule.timers.forEach((timer) =>
-            clearTimeout(timer),
-          );
-          AppState.warRoomSchedule.timers = [];
-        }
-
-        // Reschedule all remaining checks for today
-        scheduleAllWarRoomChecks();
-      }
-
-      function scheduleNextWarRoomDay() {
-        const now = new Date();
-        const currentDay = now.getDay();
-
-        const dayMap = {
-          Sunday: 0,
-          Monday: 1,
-          Tuesday: 2,
-          Wednesday: 3,
-          Thursday: 4,
-          Friday: 5,
-          Saturday: 6,
-        };
-
-        const warRoomDays = AppState.warRoomSchedule.days
-          .map((day) => dayMap[day])
-          .sort((a, b) => a - b);
-
-        let nextDay = null;
-        for (const day of warRoomDays) {
-          if (day > currentDay) {
-            nextDay = day;
-            break;
-          }
-        }
-
-        if (nextDay === null && warRoomDays.length > 0) {
-          nextDay = warRoomDays[0];
-        }
-
-        if (nextDay === null) {
-          // No War Room days configured - clear display
-          AppState.warRoomSchedule.nextCheck = null;
-          updateWarRoomStatusDisplay();
-          return;
-        }
-
-        let daysUntilNext = nextDay - currentDay;
-        if (daysUntilNext <= 0) daysUntilNext += 7;
-
-        const nextDate = new Date(now);
-        nextDate.setDate(nextDate.getDate() + daysUntilNext);
-
-        // Get the shift start time for that next day
-        const shiftTimes = getShiftTimesInUserTimezone(
-          AppState.warRoomSchedule.shift,
-        );
-        if (shiftTimes) {
-          nextDate.setHours(
-            Math.floor(shiftTimes.startMinutes / 60),
-            shiftTimes.startMinutes % 60,
-            0,
-            0,
-          );
-        } else {
-          nextDate.setHours(0, 0, 0, 0);
-        }
-
-        // Set the nextCheck to the first check of the next War Room day
-        AppState.warRoomSchedule.nextCheck = nextDate;
-        AppState.warRoomSchedule.currentCheckDue = nextDate;
-
-        // Clear completed check tracking for new day
-        AppState.warRoomSchedule.lastCompletedCheck = null;
-
-        const msUntilNext = nextDate.getTime() - now.getTime();
-
-        const timeout = setTimeout(() => {
-          initializeWarRoomSchedule();
-        }, msUntilNext);
-        AppState.warRoomSchedule.reminderTimeouts.push(timeout);
-
-        const dayName = Object.keys(dayMap).find(
-          (key) => dayMap[key] === nextDay,
-        );
-        console.log(
-          `📋 Next War Room day: ${dayName} (${daysUntilNext} days from now)`,
-        );
-
-        // Update display to show next check date
-        updateWarRoomStatusDisplay();
+        document.getElementById("warRoomStatus")?.classList.remove("flash-yellow", "flash-red");
       }
 
       function stopWarRoomSchedule() {
@@ -8367,10 +8259,10 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
           if (hours >= 12) {
             const nextDate = new Date(next);
             const today = new Date(now);
+            const tomorrow = new Date(now);
+            tomorrow.setDate(tomorrow.getDate() + 1);
             const isToday = nextDate.toDateString() === today.toDateString();
-            const isTomorrow =
-              nextDate.toDateString() ===
-              new Date(today.getTime() + 86400000).toDateString();
+            const isTomorrow = nextDate.toDateString() === tomorrow.toDateString();
 
             const timeStr = nextDate.toLocaleTimeString("en-US", {
               hour: "numeric",
@@ -8408,8 +8300,13 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
 
       function loadWarRoomSchedule() {
         const saved = localStorage.getItem("warRoomSchedule");
+        const completed = Number(localStorage.getItem("warRoomLastCompletedCheck"));
+        if (Number.isSafeInteger(completed) && completed <= Date.now() + 20 * 60000) {
+          AppState.warRoomSchedule.lastCompletedCheck = completed;
+        }
         const applySchedule = (schedule) => {
-          Object.assign(AppState.warRoomSchedule, schedule);
+          const { enabled, shift, role, days } = schedule;
+          Object.assign(AppState.warRoomSchedule, { enabled, shift, role, days });
           document.getElementById("warRoomShift").value = schedule.shift || "";
           document.getElementById("warRoomRole").value = schedule.role || "primary";
           document.querySelectorAll(".warRoomDay").forEach((checkbox) => {
@@ -8433,10 +8330,6 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
               schedule.shift &&
               schedule.days?.length > 0
             ) {
-              initializeWarRoomSchedule();
-              console.log("📋 War Room schedule loaded and initialized");
-
-              // Update preview
               saveWarRoomSchedule();
             }
           } catch (e) {
@@ -8469,6 +8362,11 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
       // ============= Database Management Functions =============
 
       // Toggle Database storage on/off
+      function isDatabaseStorageEnabled() {
+        const saved = localStorage.getItem("databaseEnabled");
+        return saved === null ? frostbyteSettings.defaultDatabaseStorage.value === "enabled" : saved === "true";
+      }
+
       async function toggleDatabaseStorage() {
         try {
           // Validate that Database objects are properly defined
@@ -8481,8 +8379,7 @@ Please email acserv@wal-mart.com when service is complete. Please provide notes 
             return;
           }
 
-          const currentlyEnabled =
-            localStorage.getItem("databaseEnabled") === "true";
+          const currentlyEnabled = isDatabaseStorageEnabled();
           const newState = !currentlyEnabled;
 
           console.log(
@@ -8793,7 +8690,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
           "database-status-text",
         );
 
-        const isEnabled = localStorage.getItem("databaseEnabled") === "true";
+        const isEnabled = isDatabaseStorageEnabled();
         const isSupported = SQLITE_STORAGE.checkSupport();
 
         // Update toggle state
@@ -8839,7 +8736,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
             return;
           }
 
-          const enabled = localStorage.getItem("databaseEnabled") === "true";
+          const enabled = isDatabaseStorageEnabled();
           console.log(
             "Database startup check - enabled:",
             enabled,
@@ -8906,8 +8803,9 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
 
         // Add helpful keyboard shortcuts reminder
         setTimeout(() => {
+          const shortcut = frostbyteSettings["shortcut-startTimer"].value;
           showNotification(
-            "💡 VCC Tips: Use VCC button or Spacebar for manual control",
+            `💡 VCC Tips: Use the VCC button${shortcut ? ` or ${shortcut}` : ""} for manual control`,
             "success",
             4000,
           );
@@ -9092,38 +8990,31 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
       }
 
       // Tab System Functions
+      function fallbackFrostbyteTab() {
+        return ["quick-notes", ...(frostbyteSettings.tabOrder?.value ?? frostbyteTabs.keys())]
+          .find(id => id !== "war-room" && frostbyteTabs.get(id)?.hidden === false) ?? "quick-notes";
+      }
+
       function switchTab(tabName) {
+        if (frostbyteTabs.get(tabName)?.hidden) tabName = fallbackFrostbyteTab();
         if (tabName === "war-room" && !requireWarRoomAvailability()) return;
+        const selectedTab = document.getElementById(tabName);
+        if (!selectedTab?.classList.contains("tab-content")) return;
+        const tabButtons = document.querySelectorAll(".tab-btn");
         // Hide all tab contents
         const tabContents = document.querySelectorAll(".tab-content");
         tabContents.forEach((content) => {
           content.classList.remove("active");
         });
 
-        // Remove active class from all tab buttons
-        const tabButtons = document.querySelectorAll(".tab-btn");
         tabButtons.forEach((button) => {
-          button.classList.remove("active");
+          const matches = button.dataset.tabId
+            ? button.dataset.tabId === tabName
+            : button.getAttribute("onclick") === `switchTab('${tabName}')`;
+          button.classList.toggle("active", matches);
         });
 
-        // Show selected tab content
-        const selectedTab = document.getElementById(tabName);
-        if (selectedTab) {
-          selectedTab.classList.add("active");
-        }
-
-        // Add active class to clicked button
-        if (event && event.target) {
-          event.target.classList.add("active");
-        } else {
-          // Fallback: find button by tab name
-          const targetButton = document.querySelector(
-            `button[onclick="switchTab('${tabName}')"]`,
-          );
-          if (targetButton) {
-            targetButton.classList.add("active");
-          }
-        }
+        selectedTab.classList.add("active");
 
         // Special handling for war room tab
         if (
@@ -9142,6 +9033,59 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
       }
 
       // QA Checklist Functions
+      function initializeQaChecklist() {
+        if (!Object.hasOwn(frostbyteCatalog, "qaChecklist")) return;
+        const defaults = [...document.querySelectorAll("#qa-checklist [data-qa-id]")];
+        const rows = frostbyteCatalog.qaChecklist ?? defaults.map(item => ({
+          id: item.dataset.qaId,
+          text: item.querySelector(".checklist-text").textContent.trim().replace(/\s+/g, " "),
+        }));
+        let nameAvailable = true;
+        const list = document.createDocumentFragment();
+        for (const { id, text } of rows) {
+          const item = document.createElement("label");
+          item.className = "checklist-item";
+          item.dataset.qaId = id;
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.className = "checklist-checkbox";
+          checkbox.addEventListener("change", () => {
+            item.classList.toggle("completed", checkbox.checked);
+            saveChecklistState();
+          });
+          const wording = document.createElement("span");
+          wording.className = "checklist-text";
+          if (nameAvailable && text.includes("[NAME]")) {
+            const position = text.indexOf("[NAME]");
+            const name = document.createElement("span");
+            name.id = "agent-name-display";
+            name.textContent = "[NAME]";
+            wording.append(text.slice(0, position), name, text.slice(position + 6));
+            nameAvailable = false;
+          } else {
+            wording.textContent = text;
+          }
+          item.append(checkbox, wording);
+          list.append(item);
+        }
+        const parent = defaults[0]?.parentNode;
+        if (!parent) return;
+        const legacy = localStorage.getItem("qaChecklistState");
+        if (!localStorage.getItem("qaChecklistStateById") && legacy) {
+          try {
+            const states = JSON.parse(legacy);
+            if (Array.isArray(states) && states.length === defaults.length && states.every(state => typeof state === "boolean")) {
+              localStorage.setItem("qaChecklistStateById", JSON.stringify(
+                Object.fromEntries(defaults.map((item, index) => [item.dataset.qaId, states[index]]))));
+            }
+          } catch (error) {
+            console.warn("Could not read old QA checklist completion:", error);
+          }
+        }
+        parent.insertBefore(list, defaults[0]);
+        defaults.forEach(item => item.remove());
+      }
+
       function toggleChecklistItem(item) {
         const checkbox = item.querySelector(".checklist-checkbox");
 
@@ -9161,6 +9105,12 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
 
       function saveChecklistState() {
         const checklistItems = document.querySelectorAll(".checklist-item");
+        if (Object.hasOwn(frostbyteCatalog, "qaChecklist")) {
+          const states = Object.fromEntries(Array.from(checklistItems, item =>
+            [item.dataset.qaId, item.querySelector(".checklist-checkbox").checked]));
+          localStorage.setItem("qaChecklistStateById", JSON.stringify(states));
+          return;
+        }
         const states = [];
 
         checklistItems.forEach((item, index) => {
@@ -9172,6 +9122,19 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
       }
 
       function loadChecklistState() {
+        if (Object.hasOwn(frostbyteCatalog, "qaChecklist")) {
+          try {
+            const states = JSON.parse(localStorage.getItem("qaChecklistStateById") ?? "{}");
+            for (const item of document.querySelectorAll("#qa-checklist [data-qa-id]")) {
+              const checked = states && Object.hasOwn(states, item.dataset.qaId) && states[item.dataset.qaId] === true;
+              item.querySelector(".checklist-checkbox").checked = Boolean(checked);
+              item.classList.toggle("completed", Boolean(checked));
+            }
+          } catch (error) {
+            console.warn("Could not load QA checklist completion:", error);
+          }
+          return;
+        }
         const savedStates = localStorage.getItem("qaChecklistState");
         if (savedStates) {
           const states = JSON.parse(savedStates);
@@ -9201,6 +9164,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
         });
 
         localStorage.removeItem("qaChecklistState");
+        localStorage.removeItem("qaChecklistStateById");
       }
 
       // Agent name customization functions
@@ -9468,6 +9432,9 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
           showNotification("🎯 War Room check enabled", "success", 3000);
         } else {
           warRoomTab.style.display = "none";
+          if (document.getElementById("war-room").classList.contains("active")) {
+            switchTab("quick-notes");
+          }
           showNotification("🎯 War Room check disabled", "info", 3000);
         }
 
@@ -9677,55 +9644,11 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
           return;
         }
 
-        // Determine which scheduled check this is for
-        // Find the nearest upcoming check (including those that can be started early)
-        if (
-          AppState.warRoomSchedule.enabled &&
-          AppState.warRoomSchedule.shift
-        ) {
-          const now = new Date();
-          const currentMinutes = now.getHours() * 60 + now.getMinutes();
-          const shiftTimes = getShiftTimesInUserTimezone(
-            AppState.warRoomSchedule.shift,
-          );
-
-          if (shiftTimes) {
-            // Calculate all check times for today
-            const checkTimes = [];
-            for (
-              let checkMinutes = shiftTimes.startMinutes;
-              checkMinutes <= shiftTimes.endMinutes;
-              checkMinutes += 120
-            ) {
-              checkTimes.push(checkMinutes);
-            }
-
-            // Find the check we're doing (the earliest one that hasn't passed its latest start time)
-            for (const checkMinutes of checkTimes) {
-              const earliestStartTime = checkMinutes - 20;
-              const latestStartTime = checkMinutes + 20;
-
-              // If we're within the window for this check (20 min early to 20 min late)
-              if (
-                currentMinutes >= earliestStartTime &&
-                currentMinutes <= latestStartTime
-              ) {
-                const checkTime = new Date(now);
-                checkTime.setHours(
-                  Math.floor(checkMinutes / 60),
-                  checkMinutes % 60,
-                  0,
-                  0,
-                );
-                AppState.warRoomSchedule.currentCheckDue = checkTime;
-                console.log(
-                  `📋 Starting War Room check for scheduled time: ${checkTime.toLocaleTimeString()}`,
-                );
-                break;
-              }
-            }
-          }
-        }
+        const schedule = AppState.warRoomSchedule;
+        const now = Date.now();
+        const active = schedule.enabled && warRoomOccurrences(schedule.shift, schedule.days, schedule.role, now)
+          .find(({ due, earliestStart }) => due > (schedule.lastCompletedCheck || 0) && earliestStart <= now);
+        schedule.currentCheckDue = active?.due ?? null;
 
         // Initialize session
         WAR_ROOM_SYSTEM.state.currentStoreIndex = 0;
@@ -9736,8 +9659,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
 
         // Set 20-minute countdown timer for this check completion
         // Store completion deadline separately - don't overwrite the actual nextCheck time
-        const completionDeadline = new Date();
-        completionDeadline.setMinutes(completionDeadline.getMinutes() + 20);
+        const completionDeadline = new Date(Date.now() + 20 * 60000);
         AppState.warRoomSchedule.completionDeadline = completionDeadline;
 
         // Dismiss any active War Room notification and stop flashing (after setting currentCheckDue)
@@ -9838,6 +9760,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
           message.textContent = "Use Add Custom Rack to add a rack or component.";
           rackList.append(message);
         }
+        updateConditionalButtons();
       }
 
       function createWarRoomRackRow({ name, status = "No Alarms", emsType, details = "" }, custom) {
@@ -9880,8 +9803,9 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
           const remove = document.createElement("button");
           remove.type = "button";
           remove.className = "danger-button";
-          remove.textContent = "Remove rack";
-          remove.setAttribute("aria-label", `Remove rack ${name}`);
+          remove.dataset.controlId = "war-room-remove-rack";
+          remove.textContent = frostbyteSettings["controlLabel-war-room-remove-rack"].value;
+          remove.setAttribute("aria-label", `${remove.textContent} ${name}`);
           remove.onclick = () => row.remove();
           row.append(remove);
         }
@@ -9898,6 +9822,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
         }
         rackList.querySelector("p")?.remove();
         rackList.append(createWarRoomRackRow({ name }, true));
+        updateConditionalButtons();
       }
 
       function addWorkOrder() {
@@ -9992,23 +9917,25 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
           number.textContent = wo.number;
           const actions = document.createElement("div");
           actions.className = "work-order-actions";
-          for (const [label, action] of [
-            ["Copy number", () => copyWarRoomWorkOrder(wo.number)],
-            ["Edit", () => editWarRoomWorkOrder(wo)],
-            ["Remove", () => saveWarRoomWorkOrders(
+          for (const [id, action] of [
+            ["war-room-copy-order", () => copyWarRoomWorkOrder(wo.number)],
+            ["war-room-edit-order", () => editWarRoomWorkOrder(wo)],
+            ["war-room-remove-order", () => saveWarRoomWorkOrders(
               AppState.persistentWorkOrders.filter((item) => item !== wo), wo.store)],
           ]) {
             const button = document.createElement("button");
             button.type = "button";
-            button.className = label === "Remove" ? "danger-button" : "secondary-button";
-            button.textContent = label;
-            button.setAttribute("aria-label", `${label} for work order ${wo.number}`);
+            button.className = id === "war-room-remove-order" ? "danger-button" : "secondary-button";
+            button.dataset.controlId = id;
+            button.textContent = frostbyteSettings[`controlLabel-${id}`].value;
+            button.setAttribute("aria-label", `${button.textContent} for work order ${wo.number}`);
             button.onclick = action;
             actions.append(button);
           }
           row.append(number, ` - ${wo.description}`, actions);
           return row;
         }));
+        updateConditionalButtons();
       }
 
       function saveStoreData(autoSave = false) {
@@ -10240,7 +10167,12 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
         // Clear the completion deadline
         AppState.warRoomSchedule.completionDeadline = null;
 
-        // Dismiss any active War Room notification and mark as completed
+        const schedule = AppState.warRoomSchedule;
+        if (schedule.currentCheckDue) {
+          schedule.lastCompletedCheck = schedule.currentCheckDue;
+          localStorage.setItem("warRoomLastCompletedCheck", String(schedule.lastCompletedCheck));
+        }
+        schedule.currentCheckDue = null;
         dismissWarRoomNotification();
 
         // Hide progress and checker
@@ -10255,19 +10187,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
 
         showNotification("🎉 War Room check completed!", "success", 5000);
 
-        // Reschedule next War Room check
-        if (AppState.warRoomSchedule.enabled) {
-          // Clear all reminder timeouts (notifications)
-          AppState.warRoomSchedule.reminderTimeouts.forEach((timeout) =>
-            clearTimeout(timeout),
-          );
-          AppState.warRoomSchedule.reminderTimeouts = [];
-
-          // Re-initialize the schedule to calculate and set next check
-          // This will recalculate nextCheck and update the display properly
-          // Pass true to skip stopWarRoomSchedule() which would hide the display
-          initializeWarRoomSchedule(true);
-        }
+        initializeWarRoomSchedule();
       }
 
       function generateWarRoomTemplate() {
@@ -10313,7 +10233,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
           });
       }
 
-      function editWarRoomResults() {
+      function editWarRoomResults(event) {
         const resultsContent = document.getElementById("results-content");
 
         // Make the content editable
@@ -10323,12 +10243,12 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
         resultsContent.focus();
 
         // Change button text
-        const editBtn = event.target;
-        editBtn.textContent = "💾 Save Changes";
+        const editBtn = event.currentTarget;
+        editBtn.textContent = frostbyteSettings["controlLabel-war-room-save-report"].value;
         editBtn.onclick = function () {
           resultsContent.contentEditable = false;
           resultsContent.style.border = "1px solid #c8e6c9";
-          editBtn.textContent = "✏️ Edit Report";
+          editBtn.textContent = frostbyteSettings["controlLabel-war-room-edit-report"].value;
           editBtn.onclick = editWarRoomResults;
           showNotification("💾 Report changes saved", "success", 2000);
         };
@@ -10601,7 +10521,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
           // Update button aria-label
           button.setAttribute(
             "aria-label",
-            isDark ? "Switch to light mode" : "Switch to dark mode",
+            frostbyteSettings["controlLabel-toggle-theme"].value || (isDark ? "Switch to light mode" : "Switch to dark mode"),
           );
 
           showNotification(
@@ -10704,7 +10624,8 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
           techName: document.getElementById("tech-name").value.trim(),
           storeNumber: document.getElementById("store-number").value.trim(),
           workOrder: document.getElementById("work-order").value.trim(),
-          contactMethod: document.getElementById("contact-method").value || "Inbound",
+          contactMethod: contactMethodSelect.value || defaultContactMethod,
+          contactMethodLabel: contactMethodSelect.selectedOptions[0]?.text ?? defaultContactMethod,
           notes: document.getElementById("notes").value.trim(),
 
           // Infraction tracking
@@ -10717,7 +10638,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
       function hasValidData(data) {
         // contactMethod always has a default, so it does not count as user input.
         return Object.entries(data).some(
-          ([key, value]) => key !== "contactMethod" && value.length > 0,
+          ([key, value]) => key !== "contactMethod" && key !== "contactMethodLabel" && value.length > 0,
         );
       }
 
@@ -10731,10 +10652,8 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
       }
 
       function cleanOldEntries(history) {
-        const sevenDaysInMs = 7 * 24 * 60 * 60 * 1000;
-        return history.filter(
-          (entry) => Date.now() - entry.timestamp <= sevenDaysInMs,
-        );
+        const cutoff = Date.now() - frostbyteSettings.noteHistoryDays.value * 86400000;
+        return history.filter((entry) => entry.timestamp >= cutoff);
       }
 
       function generateId() {
@@ -10743,7 +10662,10 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
 
       function updateHistoryDropdown() {
         try {
-          const history = getNotesHistory();
+          const history = cleanOldEntries(getNotesHistory());
+          const days = frostbyteSettings.noteHistoryDays.value;
+          document.getElementById("history-help").textContent =
+            `Select from previously saved notes from the last ${days} ${days === 1 ? "day" : "days"}`;
           const historySelect = document.getElementById("history");
 
           if (!historySelect) return;
@@ -10796,7 +10718,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
           const selectedId = historySelect.value;
           if (!selectedId) return;
 
-          const history = getNotesHistory();
+          const history = cleanOldEntries(getNotesHistory());
           const entry = history.find((e) => e.id === selectedId);
 
           if (entry) {
@@ -10804,8 +10726,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
             document.getElementById("store-number").value =
               entry.storeNumber || "";
             document.getElementById("work-order").value = entry.workOrder || "";
-            document.getElementById("contact-method").value =
-              entry.contactMethod || "Inbound";
+            selectContactMethod(entry.contactMethod, entry.contactMethodLabel);
             document.getElementById("notes").value = entry.notes || "";
 
             // Restore infraction data
@@ -10846,28 +10767,22 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
       }
 
       // DAE Templates managed in JavaScript for maintainability
-      const DAE_TEMPLATES = APP_CONFIG.DAE_TEMPLATES;
+      const DAE_TEMPLATES = frostbyteCatalog.daeTemplates === null || frostbyteCatalog.daeTemplates === undefined
+        ? APP_CONFIG.DAE_TEMPLATES
+        : Object.fromEntries(frostbyteCatalog.daeTemplates.map(({ id, text }) => [id, text]));
 
       async function handleDefrostBtn() {
-        const circuitInput = document
-          .getElementById("quick-notes-circuit")
-          ?.value.trim();
-        if (circuitInput) {
-          addQuickNote("Forced defrost on " + circuitInput + ".");
-        } else {
-          addQuickNoteWithInput("Forced defrost on ", "ENTER_CIRCUIT");
-        }
+        const selected = document.getElementById("quick-notes-circuit")?.value.trim();
+        const circuit = selected || (await customPrompt("ENTER_CIRCUIT"))?.trim();
+        if (circuit) addQuickNote(frostbyteSettings.defrostStartNote.value.replaceAll("{CIRCUIT}", () => circuit));
       }
 
       function handleStopDefrostBtn() {
         const circuitInput = document
           .getElementById("quick-notes-circuit")
           ?.value.trim();
-        if (circuitInput) {
-          addQuickNote("Terminated Defrost on " + circuitInput + ".");
-        } else {
-          addQuickNote("Terminated Defrost.");
-        }
+        addQuickNote(circuitInput ? frostbyteSettings.defrostStopNote.value.replaceAll("{CIRCUIT}", () => circuitInput) :
+          frostbyteSettings.defrostStopWithoutCircuitNote.value);
       }
 
       async function addQuickNoteWithInput(prefix, promptText) {
@@ -10876,6 +10791,31 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
           addQuickNote(prefix + userInput.trim() + ".");
           // Tag analysis is handled by addQuickNote
         }
+      }
+
+      function runCatalogQuickAction(button) {
+        const entries = frostbyteCatalog.quickActionButtons ?? {};
+        const id = button.dataset.buttonId;
+        const action = Object.hasOwn(entries, id) ? entries[id] : undefined;
+        if (action?.system && frostbyteCatalog.loginSystems?.includes(action.system)) {
+          return selectSystem(action.system);
+        }
+        return runNamedQuickAction(typeof action === "string" ? action : undefined);
+      }
+
+      function runNamedQuickAction(id) {
+        const actions = {
+          "rtu-setpoint": addSetpointNote,
+          breakers: addCheckBreakersNote,
+          defrost: handleDefrostBtn,
+          "stop-defrost": handleStopDefrostBtn,
+          escalation: addEscalateNote,
+          "show-ping": showPingButtons,
+        };
+        if (Object.hasOwn(actions, id) && Object.hasOwn(frostbyteCatalog.namedQuickActions ?? {}, id)) {
+          return actions[id]();
+        }
+        showNotification("This Quick Notes action is not available in this build.", "error");
       }
 
       function getNoteActionRequirementMessage(action) {
@@ -11051,7 +10991,9 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
           // Header
           const modalHeader = document.createElement("div");
           modalHeader.className = "modal-header";
-          modalHeader.innerHTML = "<h3>Set Current Rack</h3>";
+          const heading = document.createElement("h3");
+          heading.textContent = frostbyteSettings.rackBuilderTitle.value;
+          modalHeader.append(heading);
 
           // Body
           const modalBody = document.createElement("div");
@@ -11147,30 +11089,28 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
           };
 
           // Create Groups
-          builderSection.appendChild(
-            createButtonGroup("Systems", ["HVAC", "HVACL", "AHM"], "systems")
-          );
-          builderSection.appendChild(
-            createButtonGroup("Prefix", ["C", "R", "CKT", "CKTS"], "prefix")
-          );
-          builderSection.appendChild(
-            createButtonGroup("Type", ["LT", "MT", "DT"], "type"),
-          );
-          const alphabet = Array.from({ length: 26 }, (_, i) =>
-            String.fromCharCode(65 + i),
-          );
-          builderSection.appendChild(
-            createButtonGroup("Letters", alphabet, "letters", true),
-          );
+          for (const [label, key, setting] of [
+            ["Systems", "systems", "rackBuilderSystems"],
+            ["Prefix", "prefix", "rackBuilderPrefixes"],
+            ["Type", "type", "rackBuilderTypes"],
+            ["Letters", "letters", "rackBuilderLetters"],
+          ]) {
+            const options = readBuilderOptions(setting);
+            if (options.length) builderSection.appendChild(createButtonGroup(label, options, key, key === "letters"));
+          }
+          builderSection.hidden = builderSection.childElementCount === 1;
 
           // Manual Entry Section (Result)
           const manualSection = document.createElement("div");
-          manualSection.innerHTML = "<h4>Result / Manual Entry</h4>";
+          const manualHeading = document.createElement("h4");
+          manualHeading.textContent = "Result / Manual Entry";
+          manualSection.append(manualHeading);
 
           const manualInput = document.createElement("input");
           manualInput.type = "text";
           manualInput.className = "form-control";
-          manualInput.placeholder = "e.g. Rack 1, HVACL, LTA...";
+          manualInput.placeholder = frostbyteSettings.rackBuilderPlaceholder.value;
+          manualInput.setAttribute("aria-label", manualHeading.textContent);
           manualInput.value = AppState.currentRack || "";
           manualInput.style.fontSize = "1.2em";
           manualInput.style.fontWeight = "bold";
@@ -11209,7 +11149,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
 
           const cancelBtn = document.createElement("button");
           cancelBtn.className = "modal-btn modal-btn-secondary";
-          cancelBtn.textContent = "Cancel";
+          cancelBtn.textContent = frostbyteSettings["controlLabel-cancel-rack"].value;
           cancelBtn.onclick = () => {
             modalOverlay.classList.remove("show");
             setTimeout(() => modalOverlay.remove(), 200);
@@ -11218,7 +11158,8 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
 
           const confirmBtn = document.createElement("button");
           confirmBtn.className = "modal-btn modal-btn-primary";
-          confirmBtn.textContent = "Set Rack";
+          confirmBtn.dataset.controlId = "confirm-rack";
+          confirmBtn.textContent = frostbyteSettings["controlLabel-confirm-rack"].value;
           confirmBtn.onclick = () => {
             const result = manualInput.value.trim();
             modalOverlay.classList.remove("show");
@@ -11235,6 +11176,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
 
           modalOverlay.appendChild(modalContent);
           document.body.appendChild(modalOverlay);
+          updateConditionalButtons();
 
           // Show
           setTimeout(() => modalOverlay.classList.add("show"), 10);
@@ -11417,6 +11359,10 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
       }
 
       // Specialized modal for breaker selection
+      function readBuilderOptions(setting) {
+        return frostbyteSettings[setting].value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+      }
+
       function showBreakerSelectionModal() {
         return new Promise((resolve) => {
           const modalOverlay = document.createElement("div");
@@ -11430,7 +11376,9 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
 
           const modalHeader = document.createElement("div");
           modalHeader.className = "modal-header";
-          modalHeader.innerHTML = "<h3>Breaker Details</h3>";
+          const heading = document.createElement("h3");
+          heading.textContent = frostbyteSettings.breakerDetailsTitle.value;
+          modalHeader.appendChild(heading);
 
           const modalBody = document.createElement("div");
           modalBody.className = "modal-body";
@@ -11547,39 +11495,21 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
 
           panelBuilderSection.appendChild(panelPreview);
 
-          panelBuilderSection.appendChild(
-            createButtonGroup(
-              "Prefix",
-              ["H", "L", "IOM"],
-              "panelPrefix",
-              false,
-              updatePanelPreview,
-            ),
-          );
-          panelBuilderSection.appendChild(
-            createButtonGroup(
-              "Number",
-              ["1", "2", "3", "4", "5"],
-              "panelNum",
-              false,
-              updatePanelPreview,
-            ),
-          );
-          panelBuilderSection.appendChild(
-            createButtonGroup(
-              "Suffix",
-              ["P", "P1", "P2", "P3", "P4", "P5"],
-              "panelSuffix",
-              false,
-              updatePanelPreview,
-            ),
-          );
+          for (const [label, key, setting] of [
+            ["Prefix", "panelPrefix", "breakerPanelPrefixes"],
+            ["Number", "panelNum", "breakerPanelNumbers"],
+            ["Suffix", "panelSuffix", "breakerPanelSuffixes"],
+          ]) {
+            const options = readBuilderOptions(setting);
+            if (options.length) panelBuilderSection.appendChild(createButtonGroup(label, options, key, false, updatePanelPreview));
+          }
 
           const customPanelContainer = document.createElement("div");
           customPanelContainer.style.marginTop = "10px";
           const panelInput = document.createElement("input");
           panelInput.type = "text";
-          panelInput.placeholder = "Or enter Custom Panel Name...";
+          panelInput.placeholder = frostbyteSettings.breakerPanelPlaceholder.value;
+          panelInput.setAttribute("aria-label", "Custom panel name");
           panelInput.className = "form-control";
           panelInput.style.width = "100%";
           panelInput.oninput = updatePanelPreview;
@@ -11600,7 +11530,8 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
           step2Title.style.marginTop = "0";
           statusesSection.appendChild(step2Title);
 
-          const breakerNumbers = Array.from({ length: 42 }, (_, i) => i + 1);
+          const breakerNumbers = readBuilderOptions("breakerNumberOptions");
+          const breakerStatuses = readBuilderOptions("breakerStatusOptions");
 
           // Keep references to redraw buttons when resetting selection
           let breakersContainer;
@@ -11611,20 +11542,20 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
               statusesSection.removeChild(breakersContainer);
             if (statusContainer) statusesSection.removeChild(statusContainer);
 
-            breakersContainer = createButtonGroup(
+            breakersContainer = breakerNumbers.length ? createButtonGroup(
               "Select Breakers",
               breakerNumbers,
               "breakers",
               true,
-            );
+            ) : null;
             statusContainer = createButtonGroup(
               "Select Status",
-              ["Not Present", "Faulted On", "Faulted Off"],
+              breakerStatuses,
               "status",
               false,
             );
 
-            statusesSection.insertBefore(
+            if (breakersContainer) statusesSection.insertBefore(
               breakersContainer,
               addStatusBtnContainer,
             );
@@ -11641,13 +11572,15 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
 
           const addCustomBreakerInput = document.createElement("input");
           addCustomBreakerInput.type = "text";
-          addCustomBreakerInput.placeholder = "Custom Breaker(s) (Optional)";
+          addCustomBreakerInput.placeholder = frostbyteSettings.breakerNumbersPlaceholder.value;
+          addCustomBreakerInput.setAttribute("aria-label", "Custom breakers");
           addCustomBreakerInput.className = "form-control";
           addCustomBreakerInput.style.flex = "1";
 
           const addStatusBtn = document.createElement("button");
           addStatusBtn.className = "primary-button";
-          addStatusBtn.textContent = "Add to Panel";
+          addStatusBtn.dataset.controlId = "breaker-add-entry";
+          addStatusBtn.textContent = frostbyteSettings["controlLabel-breaker-add-entry"].value;
           addStatusBtn.onclick = () => {
             const finalBreakers =
               addCustomBreakerInput.value.trim() ||
@@ -11702,10 +11635,18 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
               builderState.entries.forEach((entry, idx) => {
                 const li = document.createElement("li");
                 li.style.marginBottom = "8px";
-                li.innerHTML = `<strong>Breakers:</strong> ${entry.breakers} ➡️ <strong>Status:</strong> ${entry.status} `;
+                const breakersLabel = document.createElement("strong");
+                breakersLabel.textContent = "Breakers:";
+                const statusLabel = document.createElement("strong");
+                statusLabel.textContent = "Status:";
+                li.append(breakersLabel, ` ${entry.breakers} ➡️ `, statusLabel, ` ${entry.status} `);
 
                 const removeBtn = document.createElement("button");
+                removeBtn.dataset.controlId = "breaker-remove-entry";
                 removeBtn.textContent = "✖";
+                const removeLabel = frostbyteSettings["controlLabel-breaker-remove-entry"].value;
+                removeBtn.title = removeLabel;
+                removeBtn.setAttribute("aria-label", removeLabel);
                 removeBtn.style.background = "none";
                 removeBtn.style.border = "none";
                 removeBtn.style.color = "#ff4444";
@@ -11718,6 +11659,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
                 entriesList.appendChild(li);
               });
             }
+            if (entriesList.isConnected) updateConditionalButtons();
           };
           updateEntriesList(); // initial render
           entriesPreview.appendChild(entriesList);
@@ -11729,7 +11671,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
 
           const cancelBtn = document.createElement("button");
           cancelBtn.className = "modal-btn modal-btn-secondary";
-          cancelBtn.textContent = "Cancel";
+          cancelBtn.textContent = frostbyteSettings["controlLabel-breaker-cancel-panel"].value;
           cancelBtn.onclick = () => {
             modalOverlay.classList.remove("show");
             setTimeout(() => modalOverlay.remove(), 200);
@@ -11738,7 +11680,8 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
 
           const confirmBtn = document.createElement("button");
           confirmBtn.className = "modal-btn modal-btn-primary";
-          confirmBtn.textContent = "Save Panel Detailed Info";
+          confirmBtn.dataset.controlId = "breaker-save-panel";
+          confirmBtn.textContent = frostbyteSettings["controlLabel-breaker-save-panel"].value;
           confirmBtn.onclick = () => {
             const panelName = getPanelName(panelInput.value.trim());
 
@@ -11776,6 +11719,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
 
           modalOverlay.appendChild(modalContent);
           document.body.appendChild(modalOverlay);
+          updateConditionalButtons();
 
           setTimeout(() => modalOverlay.classList.add("show"), 10);
 
@@ -11791,41 +11735,43 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
 
       async function addCheckBreakersNote() {
         // First add the initial check breakers note
-        addQuickNote("Checked breakers.");
+        addQuickNote(frostbyteSettings.breakerInitialNote.value);
 
         // Ask if they want to add detailed breaker information
         const addDetails = await customConfirm(
-          "Add detailed breaker panel information?",
-          "Breaker Details",
+          frostbyteSettings.breakerDetailsQuestion.value,
+          frostbyteSettings.breakerDetailsTitle.value,
         );
         if (!addDetails) return;
 
-        let breakerPanels = [];
+        const breakerPanels = [];
+        const { panelLimit } = frostbyteCatalog.breakerWorkflow;
         let addMore = true;
 
-        while (addMore && breakerPanels.length < 5) {
-          // Limit to 5 panels max
+        while (addMore && breakerPanels.length < panelLimit) {
           const panelDetail = await showBreakerSelectionModal();
           if (!panelDetail) break;
 
           breakerPanels.push(panelDetail);
 
           // Ask if they want to add another panel
-          if (breakerPanels.length < 5) {
+          if (breakerPanels.length < panelLimit) {
             addMore = await customConfirm(
-              "Add another breaker panel?",
-              "Add Another Panel",
+              frostbyteSettings.breakerMoreQuestion.value,
+              frostbyteSettings.breakerMoreTitle.value,
             );
           } else {
             addMore = false;
-            showNotification("Maximum of 5 panels reached.", "info", 2000);
+            showNotification(`Maximum of ${panelLimit} panels reached.`, "info", 2000);
           }
         }
 
         // Add the detailed breaker information
         breakerPanels.forEach((panelObj) => {
           panelObj.entries.forEach((entry) => {
-            const note = `For breaker panel ${panelObj.panel}, breakers ${entry.breakers}, are showing as ${entry.status}.`;
+            const fields = { PANEL: panelObj.panel, BREAKERS: entry.breakers, STATUS: entry.status };
+            const note = frostbyteSettings.breakerDetailNote.value.replace(/\{(PANEL|BREAKERS|STATUS)\}/g,
+              (_, field) => fields[field]);
             addQuickNote(note);
           });
         });
@@ -11872,14 +11818,15 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
       }
 
       async function addSetpointNote() {
-        const { prompts, note } = frostbyteCatalog.rtuSetpointWorkflow;
-        const answers = [];
+        const { prompts } = frostbyteCatalog.rtuSetpointWorkflow;
+        const answers = new Map();
         for (const id of prompts) {
           const answer = (await customPrompt(id))?.trim();
           if (!answer) return;
-          answers.push(answer);
+          answers.set(id, answer);
         }
-        addQuickNote(note.replace(/\{(\d+)\}/g, (_, index) => answers[index - 1]));
+        addQuickNote(frostbyteSettings.rtuSetpointNote.value.replace(/\{([A-Z_]+)\}/g,
+          (token, id) => answers.get(id) ?? token));
       }
 
       async function addTestNote() {
@@ -11956,47 +11903,22 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
       }
 
       async function addEscalateNote() {
-        // Get the selected DAE option
-        const daeSelect = document.getElementById("autofill");
-        const selectedDAE = daeSelect.value;
+        const id = document.getElementById("autofill").value;
+        const daeName = frostbyteCatalog.daeTemplates?.find(row => row.id === id)?.label ?? id;
+        const stagingType = window.AppState?.stagingType;
+        const workOrder = await customPrompt("ESCALATION_WORK_ORDER");
+        const note = formatEscalationNote(daeName, stagingType, workOrder,
+          frostbyteSettings.escalationWithOrder.value, frostbyteSettings.escalationWithoutOrder.value);
+        if (note) addQuickNote(note);
+      }
 
-        let daeText = "Created DAE";
-        if (selectedDAE && selectedDAE.trim() !== "") {
-          // Extract short name from dropdown text
-          // For example, "Help Desk Post (For Emergencies or Urgent Issues)" -> "Help Desk Post"
-          let shortName = selectedDAE;
-          if (selectedDAE.includes("(")) {
-            shortName = selectedDAE
-              .substring(0, selectedDAE.indexOf("("))
-              .trim();
-          }
-
-          // Check if we have a staging type stored
-          if (window.AppState && window.AppState.stagingType) {
-            if (shortName.includes("Staging Changes")) {
-              shortName = window.AppState.stagingType + " Staging Changes";
-            }
-          }
-
-          daeText = "Created " + shortName + " DAE";
-        }
-
-        // Prompt for work order number
-        const workOrder = await customPrompt(
-          "Enter Work Order number:",
-          "",
-          "Work Order",
-        );
-
-        if (workOrder && workOrder.trim() !== "") {
-          addQuickNote(daeText + ". Created WO: " + workOrder.trim() + ".");
-          // Tag analysis is handled by addQuickNote
-        } else if (workOrder === "") {
-          // If WO is empty string (user clicked OK with empty field), just add the DAE part
-          addQuickNote(daeText + ".");
-          // Tag analysis is handled by addQuickNote
-        }
-        // If workOrder is null (user clicked Cancel), do nothing
+      function formatEscalationNote(daeName, stagingType, workOrder, withOrder, withoutOrder) {
+        if (workOrder === null || (workOrder !== "" && !workOrder.trim())) return "";
+        let shortName = daeName.split("(")[0].trim();
+        if (stagingType && shortName.includes("Staging Changes")) shortName = `${stagingType} Staging Changes`;
+        const summary = shortName ? `Created ${shortName} DAE` : "Created DAE";
+        return (workOrder ? withOrder : withoutOrder).replace(/\{(DAE_SUMMARY|WORK_ORDER)\}/g,
+          (_, field) => field === "DAE_SUMMARY" ? summary : workOrder.trim());
       }
 
       async function addModCommLossNote() {
@@ -12129,7 +12051,10 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
         const rackContext = getCurrentRackContext();
         const rackSuffix = rackContext ? ` on ${rackContext}` : "";
         const copy = frostbyteCatalog.copy[button.dataset.actionId];
-        const template = isOpusSystem(AppState.selectedSystem) ? copy.opusText : copy.noteText;
+        const system = canonicalEmsName(AppState.selectedSystem);
+        const override = system === "Opus Architect" ? copy.opusArchitectText :
+          (system === "Opus Magnum" ? copy.opusMagnumText : "");
+        const template = override || (isOpusSystem(system) ? copy.opusText : copy.noteText);
         addQuickNote(template.replaceAll("{rack}", () => rackSuffix));
       }
 
@@ -12226,7 +12151,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
         // Update tab buttons
         const tabs = accordionGroup.querySelectorAll(".sub-category-btn");
         tabs.forEach((tab) => {
-          if (tab.textContent.toLowerCase() === category) {
+          if ((tab.dataset.subcategory ?? tab.textContent.toLowerCase()) === category) {
             tab.classList.add("active");
           } else {
             tab.classList.remove("active");
@@ -12275,20 +12200,20 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
           // Update visual state if tag exists in DOM
           const tagElements = document.querySelectorAll(".tag-item");
           tagElements.forEach((element) => {
-            if (element.textContent.trim() === tagName) {
+            if (element.dataset.tagId === tagName) {
               element.classList.add("selected");
             }
           });
 
           // Show notification
-          showNotification(`Selected tag: ${tagName}`, "success", 1500);
+          showNotification(`Selected tag: ${tagLabels.get(tagName) ?? tagName}`, "success", 1500);
         }
       }
 
       // ============= Display Rules System =============
 
       document.addEventListener("click", (event) => {
-        if (!event.target.closest?.("#quick-notes button.display-rule-disabled")) return;
+        if (!event.target.closest?.("button.display-rule-disabled")) return;
         event.preventDefault();
         event.stopImmediatePropagation();
         showNotification("This button is unavailable in the current EMS and rack selection.", "info");
@@ -12308,22 +12233,29 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
             conditions.push(rule.systems.some((name) => canonicalEmsName(name) === system));
           }
           if (rule.requiresRack) conditions.push(Boolean(AppState.currentRack));
+          if (rule.withoutRack) conditions.push(!AppState.currentRack);
+          if (rule.withoutEms) conditions.push(!system || system === "None");
           const matches = rule.match === "any" ? conditions.some(Boolean) : conditions.every(Boolean);
           const button = buttonsByTarget.get(rule.target);
+          const target = Object.hasOwn(targets, rule.target) ? targets[rule.target] : undefined;
           if (rule.action === "enable" || rule.action === "disable") {
-            if (!button) {
+            if (!button && !target?.button) {
               console.warn("Unknown button enablement target:", rule.target);
               continue;
             }
             const disabled = rule.action === "enable" ? !matches : matches;
-            // Keep built-in native disabled states independent of display rules.
-            button.classList.toggle("display-rule-disabled", disabled);
-            if (disabled) button.setAttribute("aria-disabled", "true");
-            else button.removeAttribute("aria-disabled");
+            const controls = button ? [button] : document.querySelectorAll(target.selector);
+            if (!controls.length && !target.generated) {
+              console.warn("Missing button enablement target:", rule.target);
+            }
+            for (const control of controls) {
+              control.classList.toggle("display-rule-disabled", disabled);
+              if (disabled) control.setAttribute("aria-disabled", "true");
+              else control.removeAttribute("aria-disabled");
+            }
             continue;
           }
           const hidden = rule.action === "show" ? !matches : matches;
-          const target = Object.hasOwn(targets, rule.target) ? targets[rule.target] : undefined;
           if (!button && !target) {
             console.warn("Unknown display rule target:", rule.target);
             continue;
@@ -12383,9 +12315,9 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
         if (!daeSelect) return;
 
         for (let i = 0; i < daeSelect.options.length; i++) {
-          if (daeSelect.options[i].text === daeName) {
+          const option = daeSelect.options[i];
+          if (option.value === daeName || option.text === daeName) {
             daeSelect.selectedIndex = i;
-            daeSelect.value = daeName;
             break;
           }
         }
@@ -12489,6 +12421,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
             inputElement = document.createElement("input");
             inputElement.type = "text";
             inputElement.className = "modal-input";
+            inputElement.setAttribute("aria-label", "Answer");
             inputElement.placeholder = options.placeholder || "";
             inputElement.value = options.defaultValue || "";
             modalBody.appendChild(inputElement);
@@ -12611,9 +12544,9 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
           message: message,
           input: true,
           defaultValue: finalDefaultValue,
-          placeholder: "Enter value...",
-          confirmText: "OK",
-          cancelText: "Cancel",
+          placeholder: frostbyteSettings.promptPlaceholder.value,
+          confirmText: frostbyteSettings.promptConfirmLabel.value,
+          cancelText: frostbyteSettings.promptCancelLabel.value,
         });
       }
 
@@ -12622,8 +12555,8 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
           title: title,
           message: message,
           input: false,
-          confirmText: "Yes",
-          cancelText: "No",
+          confirmText: frostbyteSettings.confirmationAcceptLabel.value,
+          cancelText: frostbyteSettings.confirmationDeclineLabel.value,
         });
       }
 
@@ -12675,7 +12608,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
               !templateContent.includes("Store #") &&
               !templateContent.includes("Store number:")
             ) {
-              if (selectedOption.includes("Help Desk Post")) {
+              if (frostbyteCatalog.daeTemplates ? selectedOption === "Help Desk Post" : selectedOption.includes("Help Desk Post")) {
                 templateContent = templateContent.replace(
                   /Store #[\s]*/,
                   `Store # ${storeNumber}\n`,
@@ -12772,6 +12705,14 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
         try {
           const button = event.target;
           const formData = getFormData();
+          const required = frostbyteSettings.clipboardRequiredFields;
+          const missing = required.value.filter(key => !formData[key]);
+          if (missing.length) {
+            const inputs = { techName: "tech-name", storeNumber: "store-number", workOrder: "work-order", notes: "notes" };
+            showNotification(`Before copying notes, complete: ${missing.map(key => required.orderedItems[key]).join(", ")}.`, "error");
+            document.getElementById(inputs[missing[0]]).focus();
+            return;
+          }
 
           // Build the format: "Tech Name | Store # | Work Order # | EMS | Contact Type | Notes"
           const randomTechNames = [
@@ -12851,7 +12792,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
 
           const storeNumber = formData.storeNumber || "N/A";
           const workOrder = formData.workOrder || "NA";
-          const contactMethod = formData.contactMethod || "Inbound";
+          const contactMethod = formData.contactMethodLabel;
           let notes = formData.notes;
           if (notes && frostbyteSettings.clipboardCapitalization.value === "enabled") {
             notes = notes.charAt(0).toUpperCase() + notes.slice(1);
@@ -12868,10 +12809,13 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
             contactMethod,
             notes,
           };
-          const formattedNote = frostbyteSettings.clipboardFields.value
-            .map((field) => fields[field])
-            .filter(Boolean)
-            .join(frostbyteSettings.clipboardSeparator.value);
+          const template = frostbyteSettings.clipboardTemplate?.value;
+          const tokens = { TECHNICIAN: techName, STORE: storeNumber, WORK_ORDER: workOrder,
+            EMS: systemsStr, CONTACT_TYPE: contactMethod, NOTES: notes };
+          const formattedNote = template?.trim()
+            ? template.replace(/{([A-Z_]+)}/g, (match, token) => Object.hasOwn(tokens, token) ? tokens[token] : match)
+            : frostbyteSettings.clipboardFields.value.map(field => fields[field]).filter(Boolean)
+              .join(frostbyteSettings.clipboardSeparator.value);
 
           if (!formattedNote) {
             showNotification("No text in the configured fields to copy", "error");
@@ -13071,8 +13015,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
               element.value = "";
             }
           });
-          const contactMethod = document.getElementById("contact-method");
-          if (contactMethod) contactMethod.value = "Inbound";
+          selectContactMethod(defaultContactMethod);
 
           // Clear selected tags
           AppState.selectedTags.clear();
@@ -13299,65 +13242,53 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
 
       // Keyboard navigation enhancements
       function setupKeyboardNavigation() {
-        // Theme toggle with keyboard
-        document.addEventListener("keydown", function (e) {
-          // Only trigger if not typing in an input field
-          const isTyping =
-            e.target.tagName === "INPUT" ||
-            e.target.tagName === "TEXTAREA" ||
-            e.target.tagName === "SELECT";
-
-          if (!isTyping) {
-            if (e.key === " " || e.key === "Spacebar") {
-              e.preventDefault();
-              if (!AppState.timerRunning) {
-                startTimer();
-              }
-            }
-
-            if (e.key === "r" || e.key === "R") {
-              e.preventDefault();
-              resetTimer();
-            }
-
-            if (e.key === "p" || e.key === "P") {
-              e.preventDefault();
-              pauseTimer();
-            }
-
-            if (e.key === "c" || e.key === "C") {
-              e.preventDefault();
-              resetCallDetection();
-            }
-
-            if (e.key === "u" || e.key === "U") {
-              e.preventDefault();
-              checkForUpdates();
-            }
+        const actions = {
+          startTimer: () => { if (!AppState.timerRunning) startTimer(); },
+          resetTimer: () => resetTimer(),
+          pauseTimer: () => pauseTimer(),
+          resetCall: () => resetCallDetection(),
+          checkUpdates: () => checkForUpdates(),
+          toggleTheme: () => toggleTheme(),
+          copyNotes: () => document.querySelector("button[data-control-id='copy-notes']").click(),
+          githubToken: () => setGitHubToken(),
+          showHelp: () => toggleKeyboardHelp(),
+        };
+        const bindings = new Map();
+        const list = document.getElementById("keyboard-shortcuts-list");
+        for (const [id, action] of Object.entries(actions)) {
+          const { label, value } = frostbyteSettings[`shortcut-${id}`];
+          if (!value) continue;
+          bindings.set(value, action);
+          const row = document.createElement("div");
+          row.className = "keyboard-shortcut";
+          const description = document.createElement("span");
+          description.className = "keyboard-shortcut-desc";
+          description.textContent = id === "copyNotes" ? frostbyteSettings["controlLabel-copy-notes"].value : label;
+          const keys = document.createElement("div");
+          keys.className = "keyboard-shortcut-keys";
+          for (const part of value.split("+")) {
+            const key = document.createElement("kbd");
+            key.className = "keyboard-key";
+            key.textContent = part;
+            keys.append(key);
           }
-
-          if (e.key === "F2") {
-            e.preventDefault();
-            toggleTheme();
-          }
-
-          // Quick copy with Ctrl+Shift+C
-          if (e.ctrlKey && e.shiftKey && e.key === "C") {
-            e.preventDefault();
-            copyAdditionalNotes();
-          }
-
-          // GitHub token setup with Ctrl+Shift+G
-          if (e.ctrlKey && e.shiftKey && e.key === "G") {
-            e.preventDefault();
-            setGitHubToken();
-          }
-
-          // Toggle keyboard shortcuts help with Ctrl+K
-          if (e.ctrlKey && e.key === "k") {
-            e.preventDefault();
-            toggleKeyboardHelp();
-          }
+          row.append(description, keys);
+          list.append(row);
+        }
+        if (!bindings.size) list.textContent = "No keyboard shortcuts are enabled.";
+        document.addEventListener("keydown", (event) => {
+          if (event.defaultPrevented || event.metaKey || event.isComposing) return;
+          const { key, target, ctrlKey, altKey, shiftKey } = event;
+          const space = key === " " || key === "Spacebar";
+          const plain = !ctrlKey && !altKey && (key.length === 1 || space);
+          if (plain && target.closest?.("input, textarea, select, [contenteditable]:not([contenteditable='false'])")) return;
+          if (space && target.closest?.("button, a[href], [role='button']")) return;
+          const chord = [ctrlKey && "Ctrl", altKey && "Alt", shiftKey && (!plain || space) && "Shift",
+            space ? "Space" : key.toUpperCase()].filter(Boolean).join("+");
+          const action = bindings.get(chord);
+          if (!action) return;
+          event.preventDefault();
+          action();
         });
       }
 
@@ -13367,8 +13298,16 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
         const woInput = document.getElementById("work-order");
         const storeInput = document.getElementById("store-number");
         const techNameInput = document.getElementById("tech-name");
+        const serviceChannelEnabled = frostbyteSettings.serviceChannelLookup.value === "enabled";
+        const saOneEnabled = frostbyteSettings.saOneLookup.value === "enabled";
+        const crystalEnabled = frostbyteSettings.crystalLookup.value === "enabled";
+        const crystalStatus = crystalEnabled ? "Pending Crystal sync..." : "Crystal lookup off";
+        const notifyLookupError = (setting, error, duration) => {
+          const detail = typeof error === "string" ? error : "Request failed.";
+          showNotification(frostbyteSettings[setting].value.replaceAll("{ERROR}", () => detail), "error", duration);
+        };
 
-        if(woInput) {
+        if(woInput && serviceChannelEnabled) {
           woInput.addEventListener("blur", () => {
             const woVal = woInput.value.trim();
             if(woVal) {
@@ -13377,20 +13316,21 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
           });
         }
         
-        if(storeInput) {
+        if(storeInput && (saOneEnabled || crystalEnabled)) {
           storeInput.addEventListener("blur", () => {
             const storeVal = storeInput.value.trim();
             if(storeVal) {
-              window.dispatchEvent(new CustomEvent('fetchFromSAOne', { detail: { storeNumber: storeVal } }));
-              window.dispatchEvent(new CustomEvent('fetchFromCrystal', { detail: { storeNumber: storeVal } }));
+              if (saOneEnabled) window.dispatchEvent(new CustomEvent('fetchFromSAOne', { detail: { storeNumber: storeVal } }));
+              if (crystalEnabled) window.dispatchEvent(new CustomEvent('fetchFromCrystal', { detail: { storeNumber: storeVal } }));
             }
           });
         }
 
         window.addEventListener('serviceChannelDataReady', (e) => {
+          if (!serviceChannelEnabled) return;
           if (e.detail && e.detail.error) {
               console.error("ServiceChannel Proxy Error:", e.detail.error);
-              showNotification(`ServiceChannel Error: ${e.detail.error}`, 'error');
+              notifyLookupError("serviceChannelLookupError", e.detail.error);
               return;
           }
           if (e.detail && e.detail.woData) {
@@ -13529,12 +13469,12 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
                               woData.modulesWithSensors.forEach(modData => {
                                   // Append placeholders that crystalDataReady can populate later if matched
                                   const safeMod = modData.module.replace(/\s+/g, '-');
-                                  let htmlBlock = `<div id="sc-mod-${safeMod}" style="margin-top: 5px;">- ${modData.module}: <span class="mod-status" style="color:#aaa;">Pending Crystal sync...</span></div>`;
+                                  let htmlBlock = `<div id="sc-mod-${safeMod}" style="margin-top: 5px;">- ${modData.module}: <span class="mod-status" style="color:#aaa;">${crystalStatus}</span></div>`;
                                   
                                   if (modData.sensors && modData.sensors.length > 0) {
                                       modData.sensors.forEach(sen => {
                                           const safeSen = sen.replace(/[^a-zA-Z0-9_-]/g, '-');
-                                          htmlBlock += `<div id="sc-sen-${safeSen}" style="margin-left: 15px; margin-top: 2px;">- ${sen}: <span class="sen-status" style="color:#aaa;">Pending Crystal sync...</span></div>`;
+                                          htmlBlock += `<div id="sc-sen-${safeSen}" style="margin-left: 15px; margin-top: 2px;">- ${sen}: <span class="sen-status" style="color:#aaa;">${crystalStatus}</span></div>`;
                                       });
                                   }
                                   
@@ -13551,11 +13491,11 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
                               scModulesContainer.innerHTML = '<strong>Associated Points of Interest:</strong><br>';
                               woData.modules.forEach(mod => {
                                   // Append placeholders that crystalDataReady can populate later if matched
-                                  scModulesContainer.innerHTML += `<div id="sc-mod-${mod.replace(/\s+/g, '-')}">- ${mod}: <span class="mod-status" style="color:#aaa;">Pending Crystal sync...</span></div>`;
+                                  scModulesContainer.innerHTML += `<div id="sc-mod-${mod.replace(/\s+/g, '-')}">- ${mod}: <span class="mod-status" style="color:#aaa;">${crystalStatus}</span></div>`;
                               });
                               if (woData.sensors && woData.sensors.length > 0) {
                                   woData.sensors.forEach(sen => {
-                                      scModulesContainer.innerHTML += `<div id="sc-sen-${sen.replace(/[^a-zA-Z0-9_-]/g, '-')}">- Sensor [${sen}]: <span class="sen-status" style="color:#aaa;">Pending Crystal sync...</span></div>`;
+                                      scModulesContainer.innerHTML += `<div id="sc-sen-${sen.replace(/[^a-zA-Z0-9_-]/g, '-')}">- Sensor [${sen}]: <span class="sen-status" style="color:#aaa;">${crystalStatus}</span></div>`;
                                   });
                               }
                           }
@@ -13567,6 +13507,12 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
             }
           });
         
+        window.addEventListener('saOneDataReady', (e) => {
+          if (!saOneEnabled || !e.detail?.error) return;
+          console.warn("SAOne Proxy Error:", e.detail.error);
+          notifyLookupError("saOneLookupError", e.detail.error);
+        });
+
         // Crystal payload: { refrigeration, hvac, readings }. Both hierarchies are trees of { id, label, type, assetNode[] }.
         const buildCrystalIndex = (data) => {
             const readings = data.readings || {};
@@ -13667,9 +13613,10 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
         };
 
         window.addEventListener('crystalDataReady', (e) => {
+           if (!crystalEnabled) return;
            if (e.detail && e.detail.error) {
                 console.warn("Crystal Proxy Error:", e.detail.error);
-                showNotification(`Crystal Error: ${e.detail.error}`, 'error', 6000);
+                notifyLookupError("crystalLookupError", e.detail.error, 6000);
                 return;
            }
            if(e.detail && e.detail.data) {
@@ -13707,6 +13654,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
 
         // Looks up work order modules/sensors in the Crystal payload and updates the placeholders in the DOM.
         window.addEventListener('syncModulesWithCrystal', (e) => {
+             if (!crystalEnabled) return;
              const mods = e.detail.modules || [];
              const sens = e.detail.sensors || [];
              const index = window._lastCrystalPayload;
@@ -13874,7 +13822,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
           if (themeButton) {
             themeButton.setAttribute(
               "aria-label",
-              isDark ? "Switch to light mode" : "Switch to dark mode",
+              frostbyteSettings["controlLabel-toggle-theme"].value || (isDark ? "Switch to light mode" : "Switch to dark mode"),
             );
           }
 
@@ -13950,8 +13898,16 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
           initializeDatabaseOnStartup();
 
           // Load QA checklist state
+          initializeQaChecklist();
           loadChecklistState();
           loadAgentName();
+
+          const startingTab = frostbyteSettings.startingTab?.value;
+          if (startingTab) {
+            const button = frostbyteTabs.get(startingTab);
+            const available = button && !button.hidden && getComputedStyle(button).display !== "none";
+            switchTab(available ? startingTab : fallbackFrostbyteTab());
+          }
 
           console.log("Frostbyte(Digital Assets) App initialized successfully");
         } catch (error) {
@@ -14990,7 +14946,12 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
         // Header
         const modalHeader = document.createElement("div");
         modalHeader.className = "modal-header";
-        modalHeader.innerHTML = `<h3><i class="fas fa-network-wired"></i> EMS Mapping Builder - Store ${storeInput}</h3>`;
+        const heading = document.createElement("h3");
+        const networkIcon = document.createElement("i");
+        networkIcon.className = "fas fa-network-wired";
+        networkIcon.setAttribute("aria-hidden", "true");
+        heading.append(networkIcon, ` ${frostbyteSettings.mappingBuilderTitle.value} - Store ${storeInput}`);
+        modalHeader.append(heading);
 
         // Body
         const modalBody = document.createElement("div");
@@ -15011,13 +14972,9 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
         emsSelect.className = "form-control";
         emsSelect.style.width = "100%";
         emsSelect.style.marginBottom = "15px";
-        const emsOptions = ["Select EMS...", "Novar", "Opus Architect", "Opus Magnum", "CPC", "AKA65", "Danfoss", "Carel Boss", "Connect+", "Ultrasite", "Emerson", "E2", "E3"];
-        emsOptions.forEach(opt => {
-          const option = document.createElement("option");
-          option.value = opt === "Select EMS..." ? "" : opt;
-          option.textContent = opt;
-          emsSelect.appendChild(option);
-        });
+        const emsOptions = readBuilderOptions("mappingBuilderEmsOptions").map(canonicalEmsName);
+        emsSelect.setAttribute("aria-label", "EMS System");
+        emsSelect.append(new Option("Select EMS...", ""), ...emsOptions.map(name => new Option(name, name)));
         systemGroup.appendChild(emsSelect);
 
         // Rack Quick Builder
@@ -15090,12 +15047,15 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
           }
         };
 
-        rackGroup.appendChild(createMultiGroup(["HVAC", "HVACL", "AHM"], "prefix"));
-        rackGroup.appendChild(createMultiGroup(["C", "R", "CKT", "CKTS"], "prefix"));
-        rackGroup.appendChild(createMultiGroup(["LT", "MT", "DT"], "type"));
-        
-        const alphabet = Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i));
-        rackGroup.appendChild(createMultiGroup(alphabet, "letters", true));
+        for (const [setting, part] of [
+          ["mappingBuilderQuickSystems", "prefix"],
+          ["mappingBuilderQuickPrefixes", "prefix"],
+          ["mappingBuilderQuickTypes", "type"],
+          ["mappingBuilderQuickLetters", "letters"],
+        ]) {
+          const options = readBuilderOptions(setting);
+          if (options.length) rackGroup.append(createMultiGroup(options, part, part === "letters"));
+        }
 
         const rackInputContainer = document.createElement("div");
         rackInputContainer.style.display = "flex";
@@ -15105,12 +15065,17 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
         const rackInput = document.createElement("input");
         rackInput.type = "text";
         rackInput.className = "form-control";
-        rackInput.placeholder = "Rack Name (e.g. LTA)";
+        rackInput.placeholder = frostbyteSettings.mappingBuilderRackPlaceholder.value;
+        rackInput.setAttribute("aria-label", "Rack name");
         rackInput.style.flex = "1";
 
         const addBtn = document.createElement("button");
         addBtn.className = "primary-button";
-        addBtn.innerHTML = "<i class='fas fa-plus'></i> Add";
+        addBtn.dataset.controlId = "save-ems-mapping";
+        const addIcon = document.createElement("i");
+        addIcon.className = "fas fa-plus";
+        addIcon.setAttribute("aria-hidden", "true");
+        addBtn.append(addIcon, ` ${frostbyteSettings["controlLabel-save-ems-mapping"].value}`);
         
         rackInputContainer.appendChild(rackInput);
         rackInputContainer.appendChild(addBtn);
@@ -15129,13 +15094,15 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
         const circuitInput = document.createElement("input");
         circuitInput.type = "text";
         circuitInput.className = "form-control";
-        circuitInput.placeholder = "Circuit Name (e.g. A01)";
+        circuitInput.placeholder = frostbyteSettings.mappingBuilderCircuitPlaceholder.value;
+        circuitInput.setAttribute("aria-label", "Circuit name");
         circuitInput.style.flex = "1";
 
         const circuitTypeSelect = document.createElement("select");
         circuitTypeSelect.className = "form-control";
         circuitTypeSelect.style.flex = "1";
-        const cOptions = ["Regular", "Sporlan", "KE2"];
+        const cOptions = readBuilderOptions("mappingBuilderCircuitTypes");
+        circuitTypeSelect.setAttribute("aria-label", "Circuit type");
         cOptions.forEach(opt => {
           const option = document.createElement("option");
           option.value = opt;
@@ -15263,7 +15230,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
            // Clear ONLY the rack input and builder state
            rackInput.value = "";
            circuitInput.value = "";
-           circuitTypeSelect.value = "Regular";
+           circuitTypeSelect.selectedIndex = 0;
            builderState = { prefix: "", type: "", letters: [] };
            Array.from(rackGroup.querySelectorAll("button.secondary-button")).forEach(b => {
              b.classList.remove("active-rack-btn");
@@ -15281,7 +15248,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
 
         const closeBtn = document.createElement("button");
         closeBtn.className = "modal-btn modal-btn-primary";
-        closeBtn.textContent = "Done";
+        closeBtn.textContent = frostbyteSettings["controlLabel-close-ems-mapping"].value;
         closeBtn.onclick = () => {
           modalOverlay.classList.remove("show");
           setTimeout(() => modalOverlay.remove(), 200);
@@ -15295,6 +15262,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
         modalOverlay.appendChild(modalContent);
 
         document.body.appendChild(modalOverlay);
+        updateConditionalButtons();
         
         const qRack = document.getElementById("quick-notes-rack")?.value.trim();
         if (qRack) {
@@ -15458,7 +15426,7 @@ Last Updated: ${new Date(stats.lastUpdated).toLocaleString()}`;
         switchTab("quick-notes");
         document.getElementById("store-number").focus();
         showNotification(
-          'To add a new store, enter it here and click "+ Add Mapping".',
+          `To add a new store, enter it here and click "${frostbyteSettings["controlLabel-add-ems-mapping"].value}".`,
           "info",
         );
       }

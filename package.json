@@ -1,5 +1,6 @@
 {
   "scripts": {
+    "test:frostbyte": "node --test scripts/frostbyte-workflows.test.js",
     "test:all-in-one": "node --test development/programs/tests/all-in-one-v7.test.js"
   },
   "dependencies": {

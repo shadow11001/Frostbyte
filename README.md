@@ -19,7 +19,7 @@ A comprehensive, self-contained web application designed for Upstream Digital As
 - **Responsive design** - Mobile-friendly with adaptive layout and touch-optimized controls
 
 ### �📑 Tab-Based Interface
-- **Four-tab system** - Quick Notes, QA Checklist, Email Processing, and War Room
+- **Four-tab system** - Quick Notes, QA Checklist, War Room, and EMS Mapper
 - **Smooth transitions** - CSS-based tab switching with visual feedback
 - **Independent workflows** - Each tab maintains its own state and functionality
 - **Responsive design** - Tabs adapt to screen size and device type
@@ -38,14 +38,6 @@ A comprehensive, self-contained web application designed for Upstream Digital As
 - **Persistent state** - Checklist progress saved automatically across sessions
 - **Visual indicators** - Clear checkmarks and progress tracking
 - **Professional standards** - Covers greeting, verification, troubleshooting, resolution, and closing
-
-### 📧 Email Processing System
-- **Intelligent email parsing** - Automatically extracts work orders, store numbers, case numbers, and tech names
-- **Template-based responses** - Pre-built templates for defrost, PDR, PCR, escalation, and general responses
-- **Time-based greetings** - Automatic morning/afternoon/evening greetings based on current time
-- **Work order detection** - Recognizes 9-digit work order patterns and auto-populates main form
-- **Smart form integration** - Seamlessly transfers parsed data to the main Quick Notes form
-- **Response management** - Copy to clipboard or edit responses before sending
 
 ### 🎯 War Room System
 - **Systematic store checking** - Configure templates for comprehensive store monitoring
@@ -122,9 +114,12 @@ The EMS Mapper defaults newly discovered OPUS racks to **Opus Magnum** unless it
 
 ### Frostbyte Generator
 
+To run the standalone app and Generator integration tests, use Node.js 22.13+ with `npm ci`, then `npm run test:frostbyte`. The tests use local fixtures and do not require live integrations.
+If Node runs out of heap during the full suite, rerun with `NODE_OPTIONS=--max-old-space-size=4608 npm run test:frostbyte` on a machine with sufficient available memory.
+
 Open `FrostbyteGenerator.html` and load a trusted `Frostbyte.html` template. In **General Settings → Full-source editor**, you can edit the complete HTML, CSS, and JavaScript. **Download source** uses those edits without applying visual settings. **Preview source layout** and **Preview layout** show a static view without scripts, navigation, or external assets; they do not test runtime behavior. To start source editing from the visual settings, choose **Load visual output into editor**. The original template is not modified.
 
-To change Power Cycle without code, open **Buttons Manager → Special Cases → Power Cycle**, keep the built-in action, and edit **Note wording** and **Opus wording**. Use `{rack}` to include the current rack or controller context. Preview the visual output before downloading it. Some other built-in workflows still have settings that aren't available visually.
+To change Power Cycle without code, open **Buttons Manager → Special Cases → Power Cycle**, keep the built-in action, and edit **Note wording** and **Opus wording**. You can also override the shared Opus wording independently for Architect and Magnum. Use `{rack}` to include the current rack or controller context. Preview the visual output before downloading it. Some other built-in workflows still have settings that aren't available visually.
 
 To create a workflow button with the current template, choose **Buttons Manager → Add New Button**, select **Build a note workflow**, and pick a built-in category. Add questions if you need input; to run without questions, remove the initial prompt. Use **Insert answer into note** to place a question's answer in the text. Reordering questions preserves their answer references.
 
@@ -138,21 +133,90 @@ Use **General Settings → Save visual project** to keep a portable snapshot of 
 
 Use **Review visual changes** to compare the current visual configuration with the loaded template or project. It shows before and after values for fields, tag keywords, prompt wording, DAE templates, category order, feature visibility, display rules, and workflow question order, requirements, and completion steps. Full-source edits are not included.
 
+The editor shows when visual edits have not been saved to a project. **Download Frostbyte.html** exports the customized app; use **Save visual project** separately to keep editing later.
+
+Use **Find an app setting** in General Settings to jump to a setting by name or help text, including settings in Features and Notes Format.
+When an older template has button placements the Generator cannot edit, **Buttons Manager** names the read-only locations. Their existing buttons are kept on export.
+Current templates keep custom Quick Notes category and tab names in the catalog under stable IDs. Display label edits do not change where a button is placed. Older templates without these entries still reopen from their HTML.
+
+**Note history retention** controls how far back the history dropdown shows notes. Expired entries are pruned from the local history list on the next note save; previously exported backups are not changed.
+
+In **Features**, turn the automatic ServiceChannel, SAOne, or Crystal notes-form lookups on or off independently. Turning off Crystal also stops sensor refreshes. Manual notes entry and EMS Mapper tools are unchanged.
+You can edit each lookup's failure message in **Features**. Use **Error details** to insert the proxy's text, or omit it to show only your instructions. A disabled lookup does not show failure notifications.
+
+Rename **Export JSON**, **Import JSON**, and **View Stats** in **General Settings → App Settings**, or select them under **Display Rules**. Rules cannot enable database storage or bypass import validation and confirmation.
+
+In **Form Fields**, edit the Technician, Store, Work Order, DAE, and Contact Type labels. These are display labels only; they do not change saved note fields or how those fields are validated.
+
+Under **Contact Type Choices**, add, rename, remove, or reorder choices. The first choice is selected for new calls. Copied notes use the display label, while saved notes retain the choice's stable value. Restoring a note can still show a choice that was removed from the dropdown.
+
+In **Notes Format → Custom copy layout**, insert fields by name and add your own text or line breaks. Check the sample before exporting. Leave the layout blank to keep the ordered fields and separator. Neither format changes what is saved in note history.
+In **Required before copying notes**, choose the fields **Copy Notes** must have. Use **Leave a sample field blank** to rehearse the check. If a required field is missing, Frostbyte focuses it without copying or saving the note through that action. Automatic saving is unchanged.
+
+In **Modals → Shared prompt and confirmation controls**, edit the button labels and placeholder for typed prompts, or rename the Yes/No buttons in Frostbyte confirmations independently. Browser dialogs are unchanged.
+
+The same editor includes the Rack Builder title, manual-entry placeholder, and confirm/cancel labels. Display Rules can restrict **Confirm Rack** without restricting the cancel button.
+
+In **Modals → Defrost Notes**, edit the wording and use **Insert Circuit name** to keep the circuit in notes that use it. Try Defrost and Stop Defrost with a sample circuit, or leave the sample blank to check the prompt, cancellation, and no-circuit wording. The rehearsal only shows the note that would result.
+
+In **Modals → RTU Setpoint Notes**, use the named insert buttons to arrange the five answers in the note. The question order and cancellation behavior stay the same.
+
+In **Modals → Escalation Notes**, edit the note with or without a work order, then rehearse with a sample DAE. Use the **Escalation: work order** prompt entry to change its title, question, or default answer. Accepting an empty answer adds only the DAE note; submitting only spaces or cancelling adds nothing.
+
+In **Modals**, the Rack Builder system, prefix, type, and letter lists take one choice per line. The choices appear in that order. Leaving a list blank hides its buttons and does not disable manual rack entry.
+
+The EMS Mapping Builder title, rack and circuit hints, and Add and Done button labels are also editable in **Modals**. **Display Rules** can restrict saving a mapping without preventing users from closing the builder.
+Its rack quick-select lists are separate from the Rack Builder lists. Edit them one choice per line; a blank list leaves manual entry available.
+The mapping dialog also lets you set its controller choices and circuit types. Both lists require at least one choice, and the first circuit type is the default. These lists do not change EMS login buttons or the standalone Mapper.
+
+In **Modals → Breakers Notes and Confirmations**, edit the initial check note, the note for each breaker status entry, and the two confirmation questions. Declining details keeps the initial note. Cancelling a later panel keeps details from panels already saved.
+You can also edit the builder's input hints and action labels. Use **Display Rules** to restrict adding or removing a status or saving a panel; cancelling remains available.
+Use **Start Breakers rehearsal** to enter fictional panel names and status entries and see the notes that Frostbyte would add. The rehearsal keeps completed panels when you cancel another and stops after five. It does not save notes, set timers, or apply Display Rules.
+Breakers also accepts ordered lists for panel prefixes, numbers, suffixes, breaker numbers, and statuses. Quick-select breaker numbers must be positive whole numbers, and at least one status is required. Enter one choice per line.
+
 In **Recover visual edits**, turn on **Keep a recovery draft in this browser** to save valid visual changes automatically. If an edit cannot be exported, the last valid draft is kept. Use **Restore draft** after reopening the generator, or **Discard draft** to remove that local copy and stop automatic saving. **Reset to loaded template** discards current edits without deleting the recovery draft. Save a visual project for a portable backup.
 
-In **Buttons Manager**, use **Duplicate** on a plain note or configurable prompt button to start from its existing wording and prompts. The copy has its own identity and does not inherit individual display rules. When editing **Power Cycle**, expand **Preview sample notes** to check the current wording for a default EMS and both Opus types, with or without sample rack context.
+In **Buttons Manager**, use **Duplicate** on a plain note, configurable workflow, or supported built-in action. The copy has its own identity and does not inherit individual display rules. Copies of built-in actions still share their built-in wording settings. When editing **Power Cycle**, expand **Preview sample notes** to check the current wording for a default EMS and both Opus types, with or without sample rack context.
+
+Search Quick Notes buttons by label, group, or tooltip. Editing a button's label, tooltip, icon, or style does not change its built-in action. Rack and EMS login buttons can use individual display rules without overriding their built-in availability.
+
+Display Rules also supports the notes form's **Copy DAE**, **Copy Notes**, **Clear Form**, and **Clear Everything** buttons. Rules can hide or restrict them without changing their underlying actions or confirmations.
+Use **Notes Format → Notes form buttons** to rename or style buttons and reorder the three actions below the call notes. **Copy DAE** stays with its field. **Clear Everything** keeps its warning style and confirmation.
+Display rules can also match when no EMS or rack is selected, using the same All/Any logic as other conditions.
+
+To add another EMS selection button, choose **Select an EMS** as its action and choose the system. It behaves like the built-in login buttons, including showing the Novar Downloads section when applicable. Current visual projects bind both built-in and added EMS selection buttons by stable IDs, so their labels can change independently of the selected system.
+
+Choose **Use a built-in action** to add another button for RTU setpoints, breaker checks, defrost notes, escalation notes, or showing ping controls. The app uses the original workflow and prompts. Current visual projects bind these actions to stable button IDs; supported older templates still open with their original actions.
+
+Use **General Settings → App Settings → Frostbyte tabs** to rename, reorder, hide, or choose the starting tab. Keep at least one ordinary tab visible. If the starting tab is unavailable, Frostbyte opens Quick Notes or the first visible tab. War Room tab visibility is set separately in **Features** and still requires the user's opt-in.
+
+Under **Keyboard shortcuts**, reassign or turn off Frostbyte's shortcuts. The exported app's shortcut help lists the enabled bindings. Browser or OS shortcuts may take precedence.
+
+Plain note buttons can also use custom categories and subcategories. In **Categories**, reorder accordions or edit **Built-in Category and Tab Labels** without moving their buttons or changing rule targets. Common rack controls stay above the accordions. To remove a custom category, delete or move its last button. The exported app can be reopened to edit the same categories.
+
+Use **Custom Category and Tab Labels** to rename what Frostbyte shows for a custom placement. Clear the override to restore its original name. The original placement name remains in Buttons Manager.
+
+In **Buttons Manager**, use the arrows or drag a button onto another in the same category and subcategory to change their runtime order. To move a button to a different location, edit its category or subcategory. **Review visual changes** shows before-and-after order by location and names any changed button action.
 
 Use **Undo visual edit** and **Redo visual edit** above the editors to step through committed changes. This includes button deletion and its individual display rule, settings, prompt wording, and DAE templates. Text fields commit when you leave the field. Edit history stays in the current session and resets when you load, restore, or reset a template or project. It does not include full-source edits.
 
-In **DAE Templates**, add, edit, rename, delete, or reorder the templates in the exported app's DAE dropdown. Use **Move up** and **Move down** or drag a row; the original text moves with its template. Multiline text is preserved. In **Tags**, select a tag and edit one keyword or phrase per line. Remove a completion tag from its prompt buttons before deleting the tag itself.
+In **DAE Templates**, add, edit, rename, delete, or reorder the templates in the exported app's DAE dropdown. Use **Move up** and **Move down** or drag a row; the original text moves with its template. Multiline text is preserved, and renaming a template keeps its internal identity in current Frostbyte templates. In **Tags**, select a tag and edit one keyword or phrase per line. In current templates you can rename a tag's display name without changing the workflows that use it. Remove a completion tag from its prompt buttons before deleting the tag itself.
+
+In **QA Checklist**, add, edit, move, or remove individual checklist rows. A renamed or moved row keeps its checked state, and a new row starts unchecked. Use `[NAME]` in the greeting to insert the saved agent name. The default legacy checklist's saved checks migrate by its original order; old customized lists saved only positions, so their prior item identities can't be recovered reliably.
 
 In **Notes Format**, select which fields **Copy Notes** includes and use **Move up** or **Move down** to change their order. You can also choose the separator, capitalization, and punctuation. The sample updates as you edit. These options do not change which data is saved in note history or affect clipboard actions attached to individual quick buttons.
 
-In **Features**, set **War Room availability** to **Off** to disable checks, report verification, and scheduled reminders in the exported app without deleting saved War Room data. **Show War Room** only controls the tab's visibility. The preview explains which behavior applies. Email visibility is offered only for templates that include an Email Processor tab; the current Frostbyte template does not include a working extractor.
+In **Features**, set **War Room availability** to **Off** to disable checks, report verification, and scheduled reminders in the exported app without deleting saved War Room data. **Show War Room** only controls the tab's visibility. The preview explains which behavior applies. Frostbyte no longer processes email. The Generator preserves the legacy tab and its visibility settings when editing older templates that contain it.
 
 Under **Default War Room Report**, edit the wording for each store, insert fields for store number, EMS, racks, or work orders, and choose the rack results format and whether to include the session summary. The preview shows a two-store session with fictional data and never runs a check or copies anything. The exported default does not replace a user's saved report template.
 
-Under **Default War Room Schedule**, choose a shift, role, and check days. The preview shows the configuration in Central time without scheduling reminders. The exported app fills in these choices only for users without a saved schedule; each user still decides whether to enable reminders.
+Use **Features → War Room Button Labels** to rename the template, store check, and report buttons. **Display Rules** can restrict when those buttons are shown or clickable. Edit Report and Save Report Edits have separate labels and share one rule target. Rack and work-order row edits apply to every generated button for that action. The combined scenario checks row rules without generating live rows. Rules do not reveal buttons hidden by War Room itself or bypass its confirmations.
+
+Under **Default War Room Schedule**, choose a shift, role, and check days. The rehearsal lists dated checks and reminder times in Central time without starting timers. Enter a sample date and time in UTC to check an overnight or daylight-saving scenario. Overnight shifts use the weekday they start on in Central time. Checks are two elapsed hours apart until the Central shift ends, even when the clock changes. The exported app fills in these choices only for users without a saved schedule; each user still decides whether to enable reminders.
+
+Use **Features → EMS Mapper Button Labels** and **Display Rules** to rename or restrict Add New Store, Export Data, and Clear Data in Frostbyte's embedded Mapper tab. Clear Data still asks for confirmation. These settings do not change the separate EMS Mapper app.
+
+Use **General Settings → App Settings** to rename the global and settings buttons. Icon-only buttons keep their icons; the name announced by assistive technology and any existing tooltip use the edited label.
 
 In **Display Rules**, choose a built-in target, a section, or an individual Quick Notes button by name, then select one or more EMS types, require a selected rack, or both. Choose whether all conditions or any condition must match, and whether to show only on a match or hide on a match. If any applicable rule hides a button, it stays hidden. Rules do not override existing restrictions (for example, Downloads still requires Novar). Renaming a button keeps its rule; deleting the button also deletes its individual rule. EMS login and common rack controls aren't offered as individual targets. Older templates may only support named targets or may preserve their existing rules without letting you edit them.
 
@@ -162,11 +226,14 @@ For an individual Quick Notes button, the current template also supports **Allow
 
 Under **General Settings → App Settings**, change the default theme, dead-air infraction threshold and early warning, auto-save delay, or default microphone sensitivity. The critical alert follows the infraction threshold. Set the early warning to **0 seconds** to keep the critical alert without an advance warning. A user's saved theme and sensitivity preferences take precedence. Set **Microphone voice detection** to **Off** to prevent microphone access and automatic speech detection while keeping the manual timer reset.
 
+Set first-run defaults for the dead-air warning overlay, “You Spoke” notifications, and microphone meter and sensitivity controls in the same section. Saved preferences take precedence. Hiding the overlay leaves the timer and browser tab alerts intact; disabling microphone detection hides the microphone controls regardless of the meter default.
+
 In **Modals**, search for a built-in prompt and edit its title, message, or default answer. Keep any placeholders the editor lists; Frostbyte fills those in when the prompt opens. With the current template, **Start RTU rehearsal** uses the edited wording to walk through all five RTU Setpoint questions and display the resulting note. It does not save or copy sample answers. Changing wording does not change the order of prompts or what the workflow does with an answer.
 
 Set **Automatically save notes to history** to **Off** to stop saving after inactivity. **Copy Notes** still saves when used.
+Set **Default database storage** in **Features** to choose the first-run database preference. Existing user choices take precedence. The default does not erase data or disable local note history.
 
-**Export app settings** saves the catalog settings, including Notes Format and feature availability, all 24 built-in prompt entries, and Power Cycle wording to a JSON file. Use **Import app settings** after loading a compatible template; older backups still import. To keep other visual edits, save a visual project or generate a new HTML file and reopen it as the template. Settings files contain no runtime user data.
+**Export app settings** saves the catalog settings, including Notes Format, feature availability, built-in prompt entries, and Power Cycle wording to a JSON file. Use **Import app settings** after loading a compatible template; older backups still import. To keep other visual edits, save a visual project or generate a new HTML file and reopen it as the template. Settings files contain no runtime user data.
 
 Run the rack, mapper, and generator regression tests with Node.js 22.13 or later:
 
@@ -201,7 +268,7 @@ npm run test:all-in-one
 ## 📖 Usage Guide
 
 ### Basic Workflow
-1. **Choose your tab** - Quick Notes for call documentation, QA Checklist for quality assurance, Email Processing for automated responses
+1. **Choose your tab** - Quick Notes for call documentation, QA Checklist for quality assurance, War Room for store checks, or EMS Mapper for rack mappings
 2. **Use Quick Notes buttons** on the left for rapid note entry
 3. **Monitor the dead air timer** in the top-right during calls
 4. **Fill in technician information** (Name, Store Number, Work Order)
@@ -224,13 +291,6 @@ npm run test:all-in-one
 - **Work through checklist** - 10 quality standards for professional calls
 - **Track progress** - Visual indicators show completion status
 - **Persistent state** - Progress saved automatically between sessions
-
-#### Email Processing Tab
-- **Paste email content** into the large text area
-- **Click "Process Email"** to analyze and generate response
-- **Review parsed information** - Work orders, store numbers, case numbers, tech names
-- **Use generated response** - Copy to clipboard or edit as needed
-- **Auto-form population** - Parsed work orders automatically fill main form
 
 #### War Room Tab
 - **Enable in Settings** - Toggle War Room functionality through settings menu
@@ -325,15 +385,6 @@ Click the **"Advanced Settings"** button in the settings panel to access:
 - **H** - Show help
 - **T** - Toggle theme
 - **Esc** - Close modals
-
-### Email Processing Features
-- **Work Order Detection** - Recognizes 9-digit patterns (e.g., 123456789)
-- **Store Number Extraction** - Finds 1-4 digit store numbers
-- **Case Number Parsing** - Identifies patterns like A2, B1, C3, etc.
-- **Tech Name Recognition** - Extracts technician names from email signatures
-- **Email Classification** - Automatically categorizes email types (defrost, PDR, PCR, escalation)
-- **Template Selection** - Chooses appropriate response template based on content
-- **Time-Aware Greetings** - Morning (before 12 PM), Afternoon (12-5 PM), Evening (after 5 PM)
 
 ### QA Checklist Items
 1. **Professional greeting** - Used appropriate greeting and identified myself
@@ -474,7 +525,6 @@ Frostbyte/
 - **Local only** - Data never leaves your device (except for GitHub integration when configured)
 - **Encrypted tokens**
 - **QA checklist persistence** - Checklist state and agent names stored locally
-- **Email processing** - All email parsing and analysis happens locally
 - **War Room data** - Store checking progress and templates stored locally
 - **Feedback submission** - Only submitted when user explicitly requests through suggestion system
 - **Optional GitHub integration** - Feedback and usage reports only sent when user chooses to submit
